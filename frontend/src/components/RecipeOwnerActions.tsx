@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useAuth } from "../auth";
 import { backend } from "../backend";
 import { hrefFor, navigate, refreshRecipes } from "../router";
+import "./RecipeOwnerActions.css";
 
 /** The `canEditRecipe` reply for one recipe id and one signed-in user. */
 type CanEditState = { key: string; canEdit: boolean };

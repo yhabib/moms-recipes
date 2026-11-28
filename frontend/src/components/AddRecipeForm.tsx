@@ -5,6 +5,7 @@ import { Difficulty, type NewRecipe, type Photo } from "../backend/api/backend";
 import type { RecipeFormValues } from "../recipeFormValues";
 import { resizePhoto } from "../resizePhoto";
 import { hrefFor, navigate, refreshRecipes } from "../router";
+import "./AddRecipeForm.css";
 
 type Field =
   | "name"
