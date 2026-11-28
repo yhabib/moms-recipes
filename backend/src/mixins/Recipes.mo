@@ -1,11 +1,12 @@
 import Array "mo:core/Array";
 import List "mo:core/List";
 import Map "mo:core/Map";
+import Nat "mo:core/Nat";
 import Principal "mo:core/Principal";
 import Result "mo:core/Result";
-import Runtime "mo:core/Runtime";
 import Text "mo:core/Text";
 import Favourites "../lib/Favourites";
+import Pantry "../lib/Pantry";
 import RecipesLib "../lib/Recipes";
 import Search "../lib/Search";
 import Summary "../lib/Summary";
@@ -65,7 +66,29 @@ mixin (
   /// written. Blank entries and entries over 100 characters are ignored, at most 50
   /// are used; no usable entries returns [].
   public query func matchIngredients(have : [Text]) : async [Types.IngredientMatch] {
-    Runtime.trap("not implemented");
+    let entries = Pantry.cleanHave(have);
+    if (entries.size() == 0) return [];
+    let all = Array.concat(placeholders, List.toArray(added));
+    let found = List.empty<(Nat, Types.IngredientMatch)>();
+    for (r in all.vals()) {
+      let parts = Pantry.split(r, entries);
+      if (parts.matched.size() > 0) {
+        List.add(found, (List.size(found), { recipe = summary(r); matched = parts.matched; missing = parts.missing }));
+      };
+    };
+    let sorted = Array.sort<(Nat, Types.IngredientMatch)>(
+      List.toArray(found),
+      func((i, a), (j, b)) {
+        switch (Nat.compare(b.matched.size(), a.matched.size())) {
+          case (#equal) switch (Nat.compare(a.missing.size(), b.missing.size())) {
+            case (#equal) Nat.compare(i, j);
+            case o o;
+          };
+          case o o;
+        };
+      },
+    );
+    Array.map<(Nat, Types.IngredientMatch), Types.IngredientMatch>(sorted, func(_, m) = m);
   };
 
   public query func getRecipe(id : Text) : async ?Types.Recipe {
