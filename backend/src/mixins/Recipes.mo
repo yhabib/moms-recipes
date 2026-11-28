@@ -3,6 +3,7 @@ import List "mo:core/List";
 import Map "mo:core/Map";
 import Principal "mo:core/Principal";
 import Result "mo:core/Result";
+import Runtime "mo:core/Runtime";
 import Text "mo:core/Text";
 import Favourites "../lib/Favourites";
 import RecipesLib "../lib/Recipes";
@@ -55,6 +56,16 @@ mixin (
       Array.map<Types.Recipe, Types.RecipeSummary>(Array.filter<Types.Recipe>(placeholders, isMatch), summary),
       List.toArray(List.map<Types.Recipe, Types.RecipeSummary>(List.filter<Types.Recipe>(added, isMatch), summary)),
     );
+  };
+
+  /// Recipes that use at least one of the ingredients in `have`, best match first:
+  /// most matched lines, then fewest missing, then `listRecipes` order. Matching
+  /// ignores case and plurals such as eggs/egg. Each result lists the recipe's
+  /// ingredient lines the caller has (`matched`) and does not have (`missing`), as
+  /// written. Blank entries and entries over 100 characters are ignored, at most 50
+  /// are used; no usable entries returns [].
+  public query func matchIngredients(have : [Text]) : async [Types.IngredientMatch] {
+    Runtime.trap("not implemented");
   };
 
   public query func getRecipe(id : Text) : async ?Types.Recipe {

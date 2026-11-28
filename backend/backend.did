@@ -47,6 +47,12 @@ type NewRecipe =
    steps: vec text;
    tags: opt vec text;
  };
+type IngredientMatch = 
+ record {
+   matched: vec text;
+   missing: vec text;
+   recipe: RecipeSummary;
+ };
 type Difficulty = 
  variant {
    easy;
@@ -77,6 +83,13 @@ service : {
   /// and callers without favourites get []; ids of missing recipes are skipped.
   listFavourites: () -> (vec RecipeSummary) query;
   listRecipes: () -> (vec RecipeSummary) query;
+  /// Recipes that use at least one of the ingredients in `have`, best match first:
+  /// most matched lines, then fewest missing, then `listRecipes` order. Matching
+  /// ignores case and plurals such as eggs/egg. Each result lists the recipe's
+  /// ingredient lines the caller has (`matched`) and does not have (`missing`), as
+  /// written. Blank entries and entries over 100 characters are ignored, at most 50
+  /// are used; no usable entries returns [].
+  matchIngredients: (have: vec text) -> (vec IngredientMatch) query;
   /// Removes a recipe from the caller's favourites. Anonymous callers get
   /// `#err`; removing an id that is not a favourite is `#ok`.
   removeFavourite: (recipeId: text) -> (Result);

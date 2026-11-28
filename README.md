@@ -14,6 +14,7 @@ listRecipes : () -> (vec RecipeSummary) query;     // { id; title; description; 
 getRecipe   : (id : text) -> (opt Recipe) query;   // { id; title; markdown; servings; tags : vec text; prepMinutes : opt nat; cookMinutes : opt nat; difficulty : opt Difficulty; author : opt principal }
 getRecipePhoto : (id : text) -> (opt Photo) query; // Photo = { contentType : text; data : blob }
 searchRecipes : (searchText : text) -> (vec RecipeSummary) query;
+matchIngredients : (have : vec text) -> (vec IngredientMatch) query;   // IngredientMatch = { recipe : RecipeSummary; matched : vec text; missing : vec text }
 addRecipe   : (NewRecipe) -> (variant { ok : text; err : text });
               // NewRecipe = { name; description; servings : nat; ingredients : vec text; steps : vec text; tags : opt vec text;
               //             prepMinutes : opt nat; cookMinutes : opt nat; difficulty : opt Difficulty; photo : opt Photo }
