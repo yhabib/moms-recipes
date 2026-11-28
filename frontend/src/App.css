@@ -864,7 +864,8 @@
 }
 
 .add-recipe-link,
-.shopping-list-link {
+.shopping-list-link,
+.cook-link {
   box-sizing: border-box;
   min-height: 40px;
   display: flex;
@@ -883,7 +884,9 @@
 .add-recipe-link:hover,
 .add-recipe-link.active,
 .shopping-list-link:hover,
-.shopping-list-link.active {
+.shopping-list-link.active,
+.cook-link:hover,
+.cook-link.active {
   background: var(--accent);
   color: var(--accent-fg);
 }
