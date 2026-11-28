@@ -52,7 +52,7 @@ const UNICODE_CLASS = `[${Object.keys(UNICODE_FRACTIONS).join("")}]`;
  * form wins: mixed numbers ("1 1/2", "1½"), fractions ("1/2"), decimals
  * ("1.5", "1,5"), integers ("3") and unicode fractions ("½").
  */
-const AMOUNT_PATTERN = new RegExp(
+export const AMOUNT_PATTERN = new RegExp(
   [
     String.raw`(?<mixedWhole>\d+)\s+(?<mixedNum>\d+)\/(?<mixedDen>\d+)`,
     String.raw`(?<uniWhole>\d+)\s*(?<uniFrac>${UNICODE_CLASS})`,
@@ -63,7 +63,7 @@ const AMOUNT_PATTERN = new RegExp(
   "u",
 );
 
-function parseAmount(groups: Record<string, string | undefined>): number | null {
+export function parseAmount(groups: Record<string, string | undefined>): number | null {
   const ratio = (num: string, den: string): number | null =>
     Number(den) === 0 ? null : Number(num) / Number(den);
 
@@ -116,15 +116,14 @@ function isIngredientsHeading(text: string | undefined): boolean {
 }
 
 /**
- * Returns `markdown` with every ingredient amount multiplied by `factor`.
- *
- * Only list items (`-` or `*`) under an "Ingredients" heading (any level,
- * case-insensitive) are changed, up to the next heading. In each of those
- * lines the first amount is scaled and the rest of the line is kept.
+ * Applies `fn` to the text (after the list marker) of every list item under an
+ * "Ingredients" heading (any level, case-insensitive) up to the next heading,
+ * skipping fenced code blocks. Other lines and a trailing "\r" are kept.
  */
-export function scaleRecipeMarkdown(markdown: string, factor: number): string {
-  if (factor === 1) return markdown;
-
+export function mapIngredientLines(
+  markdown: string,
+  fn: (text: string) => string,
+): string {
   let inIngredients = false;
   let fence: string | null = null;
 
@@ -156,9 +155,21 @@ export function scaleRecipeMarkdown(markdown: string, factor: number): string {
       const cr = line.endsWith("\r") ? "\r" : "";
       const item = LIST_ITEM.exec(cr ? line.slice(0, -1) : line);
       if (!item) return line;
-      return item[1] + scaleFirstAmount(item[2], factor) + cr;
+      return item[1] + fn(item[2]) + cr;
     })
     .join("\n");
+}
+
+/**
+ * Returns `markdown` with every ingredient amount multiplied by `factor`.
+ *
+ * Only list items (`-` or `*`) under an "Ingredients" heading (any level,
+ * case-insensitive) are changed, up to the next heading. In each of those
+ * lines the first amount is scaled and the rest of the line is kept.
+ */
+export function scaleRecipeMarkdown(markdown: string, factor: number): string {
+  if (factor === 1) return markdown;
+  return mapIngredientLines(markdown, (text) => scaleFirstAmount(text, factor));
 }
 
 const SERVINGS_LINE = /^(\*\*Servings:\*\* )\d+([ \t]*)$/;
