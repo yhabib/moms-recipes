@@ -45,6 +45,16 @@ module {
     hasPhoto : Bool;
   };
 
+  /// One recipe that uses at least one of the ingredients the user has.
+  public type IngredientMatch = {
+    /// The recipe, as returned by `listRecipes`.
+    recipe : RecipeSummary;
+    /// The recipe's ingredient lines that the user has, exactly as written in the recipe (e.g. "1 egg"), in recipe order.
+    matched : [Text];
+    /// The recipe's ingredient lines that the user does not have, exactly as written, in recipe order.
+    missing : [Text];
+  };
+
   /// Input for `addRecipe`. The backend validates it, builds the Markdown
   /// body and assigns the id.
   public type NewRecipe = {
