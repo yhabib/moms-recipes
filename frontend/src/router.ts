@@ -11,6 +11,7 @@ export type Route =
   | { name: "recipe"; id: string }
   | { name: "editRecipe"; id: string }
   | { name: "shoppingList" }
+  | { name: "cook" }
   | { name: "notFound"; path: string };
 
 /** Parses a location hash such as `#/recipes/apple-cake` into a route. */
@@ -22,6 +23,8 @@ export function parseRoute(hash: string): Route {
   if (/^\/recipes\/new\/?$/.test(path)) return { name: "newRecipe" };
 
   if (/^\/shopping-list\/?$/.test(path)) return { name: "shoppingList" };
+
+  if (/^\/cook\/?$/.test(path)) return { name: "cook" };
 
   const recipe = /^\/recipes\/([^/]+)\/?$/.exec(path);
   if (recipe) {
@@ -57,6 +60,8 @@ export function hrefFor(route: Route): string {
       return `#/recipes/${encodeURIComponent(route.id)}/edit`;
     case "shoppingList":
       return "#/shopping-list";
+    case "cook":
+      return "#/cook";
     case "notFound":
       return `#${route.path}`;
   }
