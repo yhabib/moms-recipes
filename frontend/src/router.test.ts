@@ -50,6 +50,12 @@ describe("parseRoute", () => {
     expect(parseRoute("#/shopping-list/")).toEqual({ name: "shoppingList" });
   });
 
+  it("reads the what can I cook page, with or without a trailing slash", () => {
+    expect(parseRoute("#/cook")).toEqual({ name: "cook" });
+    expect(parseRoute("#/cook/")).toEqual({ name: "cook" });
+    expect(parseRoute("#/cook/extra")).toEqual({ name: "notFound", path: "/cook/extra" });
+  });
+
   it("reads anything else as not found", () => {
     expect(parseRoute("#/nowhere")).toEqual({ name: "notFound", path: "/nowhere" });
     expect(parseRoute("#/shopping-list/extra")).toEqual({
@@ -77,6 +83,7 @@ describe("hrefFor", () => {
     expect(hrefFor({ name: "home" })).toBe("#/");
     expect(hrefFor({ name: "newRecipe" })).toBe("#/recipes/new");
     expect(hrefFor({ name: "shoppingList" })).toBe("#/shopping-list");
+    expect(hrefFor({ name: "cook" })).toBe("#/cook");
   });
 
   it("encodes a recipe id", () => {
@@ -103,6 +110,7 @@ describe("hrefFor", () => {
       { name: "editRecipe", id: "mom's pie/best" },
       { name: "editRecipe", id: "new" },
       { name: "shoppingList" },
+      { name: "cook" },
       { name: "notFound", path: "/nowhere" },
     ] as const;
     for (const route of routes) expect(parseRoute(hrefFor(route))).toEqual(route);
