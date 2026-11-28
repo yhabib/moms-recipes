@@ -1,0 +1,54 @@
+.cook-page {
+  max-width: 40rem;
+}
+
+.cook-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.cook-form label {
+  font-weight: 600;
+}
+
+.cook-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 0.5rem;
+}
+
+.cook-results {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cook-match {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.cook-match-photo {
+  flex: none;
+  width: 4rem;
+}
+
+.cook-match-title {
+  font-weight: 600;
+}
+
+.cook-match-count {
+  margin: 0.125rem 0;
+}
+
+.cook-missing {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}

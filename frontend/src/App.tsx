@@ -20,6 +20,7 @@ import { RecipeSearch } from "./components/RecipeSearch";
 import { RecipeTags } from "./components/RecipeTags";
 import { ShoppingListPage } from "./components/ShoppingList";
 import { TagFilter } from "./components/TagFilter";
+import { WhatCanICookPage } from "./components/WhatCanICookPage";
 import { pickRandomRecipeId } from "./randomRecipe";
 import { splitTitle } from "./recipeMarkdown";
 import { hrefFor, onRefreshRecipes, useRoute, type Route } from "./router";
@@ -157,6 +158,13 @@ function App() {
         >
           Shopping list
         </a>
+        <a
+          className={route.name === "cook" ? "cook-link active" : "cook-link"}
+          href={hrefFor({ name: "cook" })}
+          aria-current={route.name === "cook" ? "page" : undefined}
+        >
+          What can I cook?
+        </a>
         <FavouritesList activeId={activeId} />
         <RecipeSearch value={query} onChange={changeQuery} />
         <TagFilter tags={tags} selected={selectedTag} onChange={setSelectedTag} />
@@ -205,6 +213,8 @@ function Page({
       return <EditRecipePage id={route.id} />;
     case "shoppingList":
       return <ShoppingListPage />;
+    case "cook":
+      return <WhatCanICookPage />;
     case "notFound":
       return <NotFound message="Page not found." />;
   }
