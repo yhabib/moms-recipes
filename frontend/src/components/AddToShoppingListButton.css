@@ -1,0 +1,38 @@
+.add-to-shopping-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.add-to-shopping-list-button {
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-4);
+  background: var(--accent);
+  color: var(--accent-fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-to-shopping-list-button:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.add-to-shopping-list-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.add-to-shopping-list-button:disabled {
+  background: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.add-to-shopping-list-note,
+.add-to-shopping-list-status {
+  font-size: var(--text-sm);
+}

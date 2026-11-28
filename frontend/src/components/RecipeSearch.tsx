@@ -1,3 +1,4 @@
+import "./RecipeSearch.css";
 /** The longest query the backend's `searchRecipes` accepts. */
 const MAX_SEARCH_LENGTH = 100;
 

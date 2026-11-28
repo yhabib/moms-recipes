@@ -1,0 +1,107 @@
+.recipe-form h2 {
+  font-family: var(--font-serif);
+  margin-top: 0;
+}
+
+.recipe-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-5);
+}
+
+.recipe-form label {
+  font-weight: 600;
+}
+
+.recipe-form input,
+.recipe-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
+
+.recipe-form textarea {
+  resize: vertical;
+}
+
+.recipe-form .servings-input {
+  max-width: 120px;
+}
+
+.recipe-form input:focus,
+.recipe-form textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  border-color: var(--accent);
+}
+
+.recipe-form [aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.recipe-form .photo-preview {
+  display: block;
+  max-width: min(240px, 100%);
+  height: auto;
+  margin-top: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.recipe-form .button-remove-photo {
+  align-self: flex-start;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-3);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.recipe-form .button-remove-photo:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.field-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.field-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 640px) {
+  .recipe-form h2 {
+    font-size: var(--text-lg);
+  }
+
+  .recipe-form input,
+  .recipe-form textarea,
+  .recipe-form select {
+    /* At least 16px so that iOS Safari does not zoom in on focus. */
+    font-size: max(1rem, 16px);
+    min-height: 44px;
+  }
+
+  .recipe-form input,
+  .recipe-form textarea {
+    padding: 10px var(--space-3);
+  }
+
+  .recipe-form .button-remove-photo {
+    min-height: 44px;
+  }
+}
