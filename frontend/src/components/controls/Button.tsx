@@ -5,8 +5,8 @@ export type ControlSize = "small" | "default";
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "icon";
 
 // The class name helper lives next to Button so the two stay in sync.
-// eslint-disable-next-line react-refresh/only-export-components
 /** Class names of a button. Use it to give an <a> the look of a button. */
+// eslint-disable-next-line react-refresh/only-export-components
 export function buttonClassName(
   options: { variant?: ButtonVariant; size?: ControlSize; className?: string } = {},
 ): string {
