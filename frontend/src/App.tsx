@@ -20,12 +20,15 @@ import { RecipeSearch } from "./components/RecipeSearch";
 import { RecipeTags } from "./components/RecipeTags";
 import { ShoppingListPage } from "./components/ShoppingList";
 import { TagFilter } from "./components/TagFilter";
+import { UnitSwitch } from "./components/UnitSwitch";
 import { WhatCanICookPage } from "./components/WhatCanICookPage";
 import { pickRandomRecipeId } from "./randomRecipe";
 import { splitTitle } from "./recipeMarkdown";
 import { hrefFor, onRefreshRecipes, useRoute, type Route } from "./router";
 import ServingScaler from "./ServingScaler";
 import { scaleRecipeMarkdown, withServings } from "./scaleIngredients";
+import { convertRecipeMarkdown, type UnitSystem } from "./convertUnits";
+import { loadUnitSystem, saveUnitSystem } from "./unitSystemPreference";
 import { distinctTags, filterByTag } from "./tagFilter";
 import "./App.css";
 
@@ -279,10 +282,18 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
   const [cooking, setCooking] = useState(false);
   const startButtonRef = useRef<HTMLButtonElement>(null);
   const wasCookingRef = useRef(false);
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>(() => loadUnitSystem());
+  const changeUnitSystem = (system: UnitSystem) => {
+    setUnitSystem(system);
+    saveUnitSystem(system);
+  };
   const markdown =
     baseServings > 0
-      ? withServings(scaleRecipeMarkdown(recipe.markdown, servings / baseServings), servings)
-      : recipe.markdown;
+      ? withServings(
+          convertRecipeMarkdown(scaleRecipeMarkdown(recipe.markdown, servings / baseServings), unitSystem),
+          servings,
+        )
+      : convertRecipeMarkdown(recipe.markdown, unitSystem);
   // The header shows the title, so the Markdown body leaves out its `# Title` line.
   const { body } = splitTitle(markdown);
 
@@ -305,6 +316,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
           {baseServings > 0 && (
             <ServingScaler servings={servings} onChange={setServings} baseServings={baseServings} />
           )}
+          <UnitSwitch value={unitSystem} onChange={changeUnitSystem} />
         </div>
         <RecipeOwnerActions id={recipe.id} title={recipe.title} />
         <RecipeFacts
