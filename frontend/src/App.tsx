@@ -13,6 +13,7 @@ import { FavouriteButton } from "./components/FavouriteButton";
 import { FavouritesList } from "./components/FavouritesList";
 import { RecipeActions } from "./components/RecipeActions";
 import { RecipeCards } from "./components/RecipeCards";
+import { RecipeCardSkeletons } from "./components/RecipeCardSkeletons";
 import { RecipeFacts } from "./components/RecipeFacts";
 import { RecipeOwnerActions } from "./components/RecipeOwnerActions";
 import { RecipePhoto } from "./components/RecipePhoto";
@@ -231,7 +232,7 @@ function HomePage({ recipes, failed }: { recipes: RecipeSummary[] | null; failed
   let body: ReactNode;
   if (recipes === null) {
     // When loading failed, the error above the page already says so.
-    body = failed ? null : <p className="muted">Loading…</p>;
+    body = failed ? null : <RecipeCardSkeletons />;
   } else {
     body = <RecipeCards recipes={recipes} />;
   }
