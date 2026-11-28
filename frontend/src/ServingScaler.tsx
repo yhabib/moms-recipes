@@ -1,3 +1,4 @@
+import "./ServingScaler.css";
 const MIN_SERVINGS = 1;
 const MAX_SERVINGS = 99;
 
