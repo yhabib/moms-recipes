@@ -2,6 +2,12 @@
   max-width: 40rem;
 }
 
+.cook-page p,
+.cook-missing,
+.cook-match-title {
+  max-inline-size: var(--measure);
+}
+
 .cook-form {
   display: flex;
   flex-direction: column;
@@ -10,7 +16,7 @@
 }
 
 .cook-form label {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .cook-form textarea {
@@ -41,14 +47,44 @@
 }
 
 .cook-match-title {
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  letter-spacing: var(--tracking-lg);
 }
 
 .cook-match-count {
   margin: var(--space-0-5) 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  letter-spacing: var(--tracking-sm);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .cook-missing {
   margin: var(--space-1) 0 0;
   padding-left: var(--space-4-5);
+}
+
+.cook-missing li {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.cook-loading {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cook-skeleton-photo {
+  flex: none;
+}
+
+.cook-skeleton-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }

@@ -1,4 +1,5 @@
 import { shortPrincipal, useAuth } from "../auth";
+import { Button } from "./controls/Button";
 import "./AuthButton.css";
 
 /** Signs the user in or out with Internet Identity. */
@@ -16,9 +17,9 @@ export function AuthButton() {
   if (status === "signedOut" || principal === null) {
     return (
       <div className="auth">
-        <button type="button" className="auth-button" onClick={() => void signIn()}>
+        <Button variant="secondary" className="auth-action" onClick={() => void signIn()}>
           Sign in
-        </button>
+        </Button>
       </div>
     );
   }
@@ -29,9 +30,9 @@ export function AuthButton() {
       <span className="auth-principal" title={text}>
         {shortPrincipal(text)}
       </span>
-      <button type="button" className="auth-button" onClick={() => void signOut()}>
+      <Button variant="secondary" className="auth-action" onClick={() => void signOut()}>
         Sign out
-      </button>
+      </Button>
     </div>
   );
 }

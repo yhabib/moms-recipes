@@ -3,7 +3,8 @@ import { formatMinutes } from "../formatMinutes";
 import "./RecipeFacts.css";
 
 /** "easy" becomes "Easy". */
-function difficultyLabel(difficulty: Difficulty): string {
+// eslint-disable-next-line react-refresh/only-export-components
+export function difficultyLabel(difficulty: Difficulty): string {
   return difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
 }
 

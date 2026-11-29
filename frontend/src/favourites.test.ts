@@ -6,7 +6,14 @@ import { createFavouritesStore, type FavouritesActor } from "./favourites";
 vi.mock("./backend", () => ({ agent: {}, backend: {}, rootKey: undefined }));
 
 function summary(id: string): RecipeSummary {
-  return { id, title: id, description: "", hasPhoto: false, servings: 1n, tags: [] };
+  return {
+    id,
+    title: id,
+    description: "",
+    hasPhoto: false,
+    servings: 1n,
+    tags: [],
+  };
 }
 
 const ok: Result = { __kind__: "ok", ok: null };
@@ -41,7 +48,12 @@ async function signedInStore(actor: FavouritesActor) {
 describe("favourites store", () => {
   it("starts signed out with no favourites", () => {
     const store = createFavouritesStore(fakeActor());
-    expect(store.getState()).toEqual({ user: null, favourites: null, pending: [], error: null });
+    expect(store.getState()).toEqual({
+      user: null,
+      favourites: null,
+      pending: [],
+      error: null,
+    });
     expect(store.isFavourite("soup")).toBe(false);
   });
 
@@ -97,7 +109,10 @@ describe("favourites store", () => {
 
   it("keeps the old state and sets the error on #err", async () => {
     const actor = fakeActor(["soup"]);
-    actor.removeFavourite.mockResolvedValueOnce({ __kind__: "err", err: "Not allowed" });
+    actor.removeFavourite.mockResolvedValueOnce({
+      __kind__: "err",
+      err: "Not allowed",
+    });
     const store = await signedInStore(actor);
     await store.toggleFavourite("soup");
     expect(store.isFavourite("soup")).toBe(true);
@@ -138,7 +153,12 @@ describe("favourites store", () => {
     const toggle = store.toggleFavourite("soup");
     store.setUser(null);
     await toggle;
-    expect(store.getState()).toEqual({ user: null, favourites: null, pending: [], error: null });
+    expect(store.getState()).toEqual({
+      user: null,
+      favourites: null,
+      pending: [],
+      error: null,
+    });
   });
 
   it("notifies listeners on changes", async () => {
@@ -152,5 +172,74 @@ describe("favourites store", () => {
     listener.mockClear();
     store.setUser(null);
     expect(listener).not.toHaveBeenCalled();
+  });
+  describe("reload", () => {
+    function deferred<T>() {
+      let resolve!: (value: T) => void;
+      const promise = new Promise<T>((r) => (resolve = r));
+      return { promise, resolve };
+    }
+
+    it("clears the error, shows null while loading, then the favourites", async () => {
+      const actor = fakeActor(["soup"]);
+      actor.listFavourites.mockRejectedValueOnce(new Error("down"));
+      const store = await signedInStore(actor);
+      expect(store.getState().error).toBe("down");
+      const pending = deferred<RecipeSummary[]>();
+      actor.listFavourites.mockReturnValueOnce(pending.promise);
+      store.reload();
+      expect(store.getState().error).toBe(null);
+      expect(store.getState().favourites).toBe(null);
+      pending.resolve([summary("soup")]);
+      await flush();
+      expect(store.getState().favourites?.map((r) => r.id)).toEqual(["soup"]);
+    });
+
+    it("ignores a reply that arrives after sign-out", async () => {
+      const actor = fakeActor();
+      const store = await signedInStore(actor);
+      const pending = deferred<RecipeSummary[]>();
+      actor.listFavourites.mockReturnValueOnce(pending.promise);
+      store.reload();
+      store.setUser(null);
+      pending.resolve([summary("soup")]);
+      await flush();
+      expect(store.getState().favourites).toBe(null);
+    });
+
+    it("ignores a reply for an earlier user or an earlier reload", async () => {
+      const actor = fakeActor();
+      const store = await signedInStore(actor);
+      const old = deferred<RecipeSummary[]>();
+      actor.listFavourites.mockReturnValueOnce(old.promise);
+      store.reload();
+      store.setUser("bob");
+      await flush();
+      old.resolve([summary("soup")]);
+      await flush();
+      expect(store.getState().user).toBe("bob");
+      expect(store.getState().favourites).toEqual([]);
+
+      const first = deferred<RecipeSummary[]>();
+      const second = deferred<RecipeSummary[]>();
+      actor.listFavourites
+        .mockReturnValueOnce(first.promise)
+        .mockReturnValueOnce(second.promise);
+      store.reload();
+      store.reload();
+      second.resolve([summary("cake")]);
+      await flush();
+      first.resolve([summary("soup")]);
+      await flush();
+      expect(store.getState().favourites?.map((r) => r.id)).toEqual(["cake"]);
+    });
+
+    it("does nothing when signed out", () => {
+      const actor = fakeActor();
+      const store = createFavouritesStore(actor);
+      store.reload();
+      expect(actor.listFavourites).not.toHaveBeenCalled();
+      expect(store.getState().favourites).toBe(null);
+    });
   });
 });
