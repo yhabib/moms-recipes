@@ -10,3 +10,6 @@ candid = "backend.did"
 
 [dependencies]
 core = "2.7.0"
+
+[dev-dependencies]
+test = "2.1.2"
