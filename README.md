@@ -30,6 +30,7 @@ addNote    : (recipeId : text, text : text) -> (variant { ok : nat; err : text }
 listNotes  : (recipeId : text) -> (vec Note) query;   // Note = { id : nat; recipeId; author : principal; text; createdAt : int }
 deleteNote : (noteId : nat) -> (variant { ok; err : text });
 canEditRecipe : (id : text) -> (bool) query;
+getApiDoc : () -> (text) query;   // public; returns a Markdown guide to this API for AI agents
 updateRecipe : (id : text, NewRecipe) -> (variant { ok; err : text });
 deleteRecipe : (id : text) -> (variant { ok; err : text });
 listRecipeVersions : (id : text) -> (vec RecipeVersionSummary) query;   // { version : nat; replacedAt : int; title }
@@ -88,6 +89,7 @@ Code layout follows the multi-file Motoko convention: `types.mo` (types), `lib/`
 - [icp-cli](https://cli.internetcomputer.org/)
 - [Node.js](https://nodejs.org/) and npm
 - [mops](https://cli.mops.one/) (`npm i -g ic-mops`), then `mops toolchain init`
+- `envsubst` (GNU gettext, e.g. `apt install gettext-base` or `brew install gettext`). `icp deploy` of the frontend needs it to generate the discovery manifest, see [AI agent discovery](#ai-agent-discovery-icp-mcp).
 
 ## Run it locally
 
@@ -104,6 +106,7 @@ Call the backend directly:
 icp canister call backend listRecipes '()'
 icp canister call backend getRecipe '("apple-cake")'
 icp canister call backend searchRecipes '("lentil")'
+icp canister call backend getApiDoc '()'
 icp canister call backend addRecipe '(record { name = "Pancakes"; description = "Quick breakfast"; servings = 4; ingredients = vec { "2 eggs"; "1 cup flour" }; steps = vec { "Mix"; "Fry" }; tags = opt vec { "breakfast" }; prepMinutes = opt 5; cookMinutes = opt 10; difficulty = opt variant { easy } })'
 icp canister call backend addRecipe '(record { name = "Toast"; description = ""; servings = 1; ingredients = vec { "1 slice bread" }; steps = vec { "Toast" }; photo = opt record { contentType = "image/jpeg"; data = blob "\ff\d8\ff" } })'
 icp canister call backend getRecipePhoto '("toast")'
@@ -180,7 +183,49 @@ mops build
 cp .mops/.build/backend.did backend.did
 ```
 
+When you add, remove or change a public method or its rules, also update the guide in `backend/src/lib/ApiDoc.mo` and the method list in `backend/test/ApiDoc.test.mo`.
+
 Stop the network with `icp network stop`.
+
+## AI agent discovery (ICP MCP)
+
+The app is discoverable by AI agents through the ICP MCP connector, following the [service-discoverability skill](https://skills.internetcomputer.org/skills/service-discoverability/SKILL.md). An agent reads, in order:
+
+1. `/.well-known/ic-architecture` on the frontend: the list of the app's canisters.
+2. The backend's `candid:service` metadata, which the Motoko recipe embeds in the wasm. Do not strip it.
+3. `getApiDoc()` on the backend: a Markdown guide to the API (see [`backend/src/lib/ApiDoc.mo`](./backend/src/lib/ApiDoc.mo)).
+
+### How the manifest is made
+
+- The templates are in [`frontend/ic-architecture/`](./frontend/ic-architecture/), one per environment: `tmpl.<environment>.json` (`tmpl.local.json` and `tmpl.ic.json`).
+- On each `icp deploy`, the `presync` step in [`frontend/canister.yaml`](./frontend/canister.yaml) picks the template for `$ICP_CLI_ENVIRONMENT`, fills in the canister ids with `envsubst` and writes `dist/.well-known/ic-architecture`. It fails the deploy if the template is missing or an id is left empty.
+- [`frontend/public/_headers`](./frontend/public/_headers) makes the frontend serve that extensionless file as `Content-Type: application/json`.
+
+Adding a new environment needs a new template. To make another canister visible to agents, add it to every template. List only canisters the app operator runs.
+
+### Check it
+
+```bash
+curl -s https://xr3gt-2yaaa-aaack-aabsq-cai.icp.net/.well-known/ic-architecture | jq '.canisters[].id'
+icp canister metadata backend candid:service -e ic      # should list getApiDoc
+icp canister call backend getApiDoc '()' -e ic
+```
+
+Locally:
+
+```bash
+curl http://frontend.local.localhost:8000/.well-known/ic-architecture
+```
+
+### What publishing the manifest means
+
+Publishing the manifest opts the app into ICP MCP and, for the operator, accepts the [ICP MCP App Operator Terms](https://internetcomputer.org/icp-mcp/app-operator-terms/). ICP MCP may then read and index the manifest, the Candid interface and `getApiDoc`, list the app, and make query calls, plus update calls for users who authorize them, using per-app Internet Identity principals. While the manifest is published, the operator must keep the interface docs and `getApiDoc` accurate.
+
+- Registration is optional. To register, email `mcp@dfinity.org` with the operator's legal name and country, the origin domain, the declared canister ids, the privacy-policy URL and the terms version.
+- To opt out, stop publishing the manifest (remove the `presync` step and the templates) and redeploy.
+- Ending the agreement, or stopping ICP MCP from fetching the public site, needs a notice to `mcp@dfinity.org`.
+
+`/.well-known/ii-derivation-origin` is not published, because the app signs in on its own default `icp.net` origin. It is only needed with a custom domain.
 
 ## Deploy to a Cloud Engine (opencloud.org)
 
