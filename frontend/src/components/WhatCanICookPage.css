@@ -19,13 +19,6 @@
   font-weight: var(--weight-strong);
 }
 
-.cook-form textarea {
-  width: 100%;
-  box-sizing: border-box;
-  font: inherit;
-  padding: var(--space-2);
-}
-
 .cook-results {
   list-style: none;
   padding: 0;
