@@ -13,6 +13,16 @@ recipe:
       - npm install
       - npm run build
     dir: dist
+    # Publishes the ICP MCP discovery manifest at /.well-known/ic-architecture.
+    # This is `presync`, not `build`: the manifest needs the canister ids, which
+    # only exist after the canisters are created, and `build` runs before that.
+    # `presync` runs from frontend/ before the assets are uploaded. It fails if
+    # the template is missing or if the output has an unfilled or empty id.
+    presync:
+      - test -f ic-architecture/tmpl."$ICP_CLI_ENVIRONMENT".json
+      - mkdir -p dist/.well-known
+      - envsubst '$ICP_CLI_CID_FRONTEND $ICP_CLI_CID_BACKEND' < ic-architecture/tmpl."$ICP_CLI_ENVIRONMENT".json > dist/.well-known/ic-architecture
+      - if grep -q -e '[$]{' -e 'id.:[ ]..,' dist/.well-known/ic-architecture; then echo 'ic-architecture has an unfilled or empty canister id' >&2; exit 1; fi
     # Version metadata embedded in the wasm (readable with `icp canister metadata`).
     # Values are expanded by the shell, so $(...) works.
     metadata:

@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "canisters": [
+    {
+      "id": "${ICP_CLI_CID_FRONTEND}",
+      "name": "frontend",
+      "role": "the frontend",
+      "description": "Mom's Recipes web app: browse, search, scale and cook recipes; sign in with Internet Identity to add recipes, favourites and notes"
+    },
+    {
+      "id": "${ICP_CLI_CID_BACKEND}",
+      "name": "backend",
+      "role": "the backend",
+      "description": "recipes API: list, search, match ingredients, favourites, notes, versions and stats; call getApiDoc() first"
+    }
+  ]
+}
