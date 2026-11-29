@@ -5,6 +5,7 @@ import Nat "mo:core/Nat";
 import Principal "mo:core/Principal";
 import Result "mo:core/Result";
 import Text "mo:core/Text";
+import Time "mo:core/Time";
 import Favourites "../lib/Favourites";
 import Pantry "../lib/Pantry";
 import RecipesLib "../lib/Recipes";
@@ -15,12 +16,14 @@ import Types "../types";
 /// Public recipe API. main.mo injects the hard-coded `placeholders` and the
 /// persistent `added` list, which keeps user-added recipes in insertion order,
 /// the persistent `photos` map from recipe id to that recipe's photo, and the
-/// persistent `favourites` store, keyed by the caller's principal.
+/// persistent `favourites` store, keyed by the caller's principal, and the
+/// persistent `addedAt` map from recipe id to the time the recipe was added.
 mixin (
   placeholders : [Types.Recipe],
   added : List.List<Types.Recipe>,
   photos : Map.Map<Text, Types.Photo>,
   favourites : Favourites.Store,
+  addedAt : Map.Map<Text, Int>,
 ) {
   let signInError = "Sign in to save favourites.";
 
@@ -104,6 +107,7 @@ mixin (
       case (#err(e)) #err(e);
       case (#ok(recipe)) {
         List.add(added, recipe);
+        Map.add(addedAt, Text.compare, recipe.id, Time.now());
         switch (input.photo) {
           case (?photo) Map.add(photos, Text.compare, recipe.id, photo);
           case null {};
@@ -200,6 +204,7 @@ mixin (
       case (#ok(_)) {
         List.retain<Types.Recipe>(added, func r = r.id != id);
         Map.remove(photos, Text.compare, id);
+        Map.remove(addedAt, Text.compare, id);
         #ok;
       };
     };
