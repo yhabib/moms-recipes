@@ -25,8 +25,11 @@
 
 .cook-mode .cook-mode-title {
   margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
   font-size: var(--text-xl);
-  line-height: var(--leading-tight);
+  line-height: var(--leading-xl);
+  letter-spacing: var(--tracking-xl);
   overflow-wrap: anywhere;
 }
 
@@ -34,6 +37,9 @@
   margin: var(--space-0-5) 0 0;
   color: var(--muted);
   font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  letter-spacing: var(--tracking-sm);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .cook-mode-exit {
@@ -79,13 +85,16 @@
   width: 100%;
   margin: 0 auto;
   text-align: center;
-  font-size: var(--text-cook-step);
-  line-height: var(--leading-step);
+  font-size: clamp(var(--text-xl), 4vw, var(--text-2xl));
+  line-height: var(--leading-lg);
+  letter-spacing: var(--tracking-xl);
   overflow-wrap: anywhere;
 }
 
 .cook-mode-step p {
-  margin: 0 0 0.5em;
+  margin: 0 auto 0.5em;
+  max-inline-size: var(--measure);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .cook-mode-step p:last-child {
@@ -114,7 +123,9 @@
   color: var(--accent);
   font: inherit;
   font-size: var(--text-lg);
-  font-weight: 600;
+  line-height: var(--leading-lg);
+  letter-spacing: var(--tracking-lg);
+  font-weight: var(--weight-strong);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -157,7 +168,9 @@
   margin: 0;
   text-align: center;
   color: var(--muted);
-  font-size: var(--text-ui-sm);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  letter-spacing: var(--tracking-sm);
 }
 
 .cook-mode-panel {
@@ -173,6 +186,8 @@
 @media (max-width: 640px) {
   .cook-mode .cook-mode-title {
     font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+    letter-spacing: var(--tracking-lg);
   }
 
   .cook-mode-header {
