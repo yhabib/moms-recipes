@@ -1,52 +1,69 @@
+.sidebar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
 .add-recipe-link,
+.surprise-button,
 .shopping-list-link,
 .cook-link {
   box-sizing: border-box;
+  width: 100%;
   min-height: 40px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  margin-bottom: var(--space-4);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
-  color: var(--accent);
-  font-weight: var(--weight-strong);
-  text-decoration: none;
-  text-align: center;
-}
-
-.add-recipe-link:hover,
-.add-recipe-link.active,
-.shopping-list-link:hover,
-.shopping-list-link.active,
-.cook-link:hover,
-.cook-link.active {
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-
-.surprise-button {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 40px;
-  /* Sits 8px below the add recipe link, which has a 16px bottom margin. */
-  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
-  border: 1px solid var(--accent);
+  justify-content: flex-start;
+  gap: var(--space-2);
+  border: 1px solid transparent;
   border-radius: var(--radius);
   padding: var(--space-2) var(--space-3);
   background: transparent;
-  color: var(--accent);
+  color: var(--fg);
   font: inherit;
-  font-weight: var(--weight-strong);
-  text-align: center;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+}
+
+.surprise-button {
   cursor: pointer;
 }
 
-.surprise-button:hover:not(:disabled) {
+.add-recipe-link svg,
+.surprise-button svg,
+.shopping-list-link svg,
+.cook-link svg {
+  flex: none;
+}
+
+/* The primary action keeps an accent border. */
+.add-recipe-link {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.add-recipe-link:hover,
+.surprise-button:hover:not(:disabled),
+.shopping-list-link:hover,
+.cook-link:hover {
+  background: var(--accent-soft);
+}
+
+.add-recipe-link.active,
+.shopping-list-link.active,
+.cook-link.active {
   background: var(--accent);
   color: var(--accent-fg);
+  font-weight: 600;
+}
+
+.add-recipe-link:focus-visible,
+.surprise-button:focus-visible,
+.shopping-list-link:focus-visible,
+.cook-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .surprise-button:disabled {
@@ -56,7 +73,10 @@
 }
 
 @media (max-width: 640px) {
-  .add-recipe-link {
+  .add-recipe-link,
+  .surprise-button,
+  .shopping-list-link,
+  .cook-link {
     min-height: 44px;
   }
 }

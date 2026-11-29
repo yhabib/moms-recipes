@@ -17,8 +17,9 @@
   padding: var(--space-5) var(--space-4);
 }
 
-/* The menu button only shows on phones, see the media query below. */
-.menu-button {
+/* The menu button and scrim only show when collapsed, see the media queries below. */
+.menu-button,
+.sidebar-scrim {
   display: none;
 }
 
@@ -34,7 +35,7 @@
   text-decoration: none;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1024px) {
   .layout {
     grid-template-columns: 1fr;
     /* Keep the bar's row as short as its content. */
@@ -112,14 +113,39 @@
     /* Just below the bar and its 1px bottom border. */
     top: calc(100% + 1px);
     left: 0;
-    right: 0;
     box-sizing: border-box;
-    max-height: calc(100dvh - var(--bar-height) - 1px);
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--space-4);
     background: var(--panel);
-    border-bottom: 1px solid var(--border);
     box-shadow: var(--shadow-menu);
+  }
+}
+
+/* Tablets: the opened panel is a drawer on the left with a scrim behind it. */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .sidebar.menu-open .sidebar-panel {
+    width: min(320px, 85vw);
+    height: calc(100dvh - var(--bar-height) - 1px);
+    border-right: 1px solid var(--border);
+  }
+
+  .sidebar.menu-open .sidebar-scrim {
+    display: block;
+    position: fixed;
+    top: calc(var(--bar-height) + 1px);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgb(0 0 0 / 0.3);
+  }
+}
+
+/* Phones: the opened panel is a full-width dropdown. */
+@media (max-width: 640px) {
+  .sidebar.menu-open .sidebar-panel {
+    right: 0;
+    max-height: calc(100dvh - var(--bar-height) - 1px);
+    border-bottom: 1px solid var(--border);
   }
 }

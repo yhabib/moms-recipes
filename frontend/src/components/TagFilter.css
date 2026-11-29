@@ -22,11 +22,21 @@
   max-width: 100%;
   overflow-wrap: anywhere;
   text-align: left;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
 .tag-filter-chip:hover {
+  background: var(--accent-soft);
   border-color: var(--accent);
   color: inherit;
+}
+
+.tag-filter-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
 }
 
 .tag-filter-chip:focus-visible {
@@ -34,10 +44,12 @@
   outline-offset: 2px;
 }
 
-.tag-filter-chip.selected {
+.tag-filter-chip.selected,
+.tag-filter-chip.selected:hover {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-fg);
+  font-weight: 600;
 }
 
 @media (max-width: 640px) {
