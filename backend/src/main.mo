@@ -5,10 +5,12 @@ import Principal "mo:core/Principal";
 import Set "mo:core/Set";
 import LegacyRecipes "lib/LegacyRecipes";
 import Notes "lib/Notes";
+import RecipeVersionsLib "lib/RecipeVersions";
 import PlaceholderRecipes "lib/PlaceholderRecipes";
 import SeedRecipes "lib/SeedRecipes";
 import NotesMixin "mixins/Notes";
 import RecipeImportMixin "mixins/RecipeImport";
+import RecipeVersionsMixin "mixins/RecipeVersions";
 import RecipesMixin "mixins/Recipes";
 import StatsMixin "mixins/Stats";
 import Types "types";
@@ -59,6 +61,9 @@ actor {
   // when listing.
   let favouritesByUser = Map.empty<Principal, Set.Set<Text>>();
 
+  // Previous versions of each recipe in `addedRecipesWithAuthor`, keyed by recipe id, oldest first, at most 20 per recipe. Written by `updateRecipe`, dropped by `deleteRecipe`. Starts empty on the upgrade that introduces it.
+  let recipeVersions = RecipeVersionsLib.empty();
+
   // Recipe notes written by `addNote`: the notes of each recipe, which recipe
   // each note id belongs to, the next note id and each author's count of notes
   // added on the current UTC day.
@@ -70,7 +75,10 @@ actor {
   // The placeholder and seed recipes are hard-coded in the code, not stored in
   // actor state; they are served first, followed by the added recipes. They
   // have no photos.
-  include RecipesMixin(Array.concat(PlaceholderRecipes.all, SeedRecipes.all), addedRecipesWithAuthor, recipePhotos, favouritesByUser, recipeAddedAt);
+  include RecipesMixin(Array.concat(PlaceholderRecipes.all, SeedRecipes.all), addedRecipesWithAuthor, recipePhotos, favouritesByUser, recipeAddedAt, recipeVersions);
+
+  // Previous versions of recipes: list and get.
+  include RecipeVersionsMixin(recipeVersions);
 
   // Recipe statistics: counts, top tags, top favourites, newest add time.
   include StatsMixin(Array.concat(PlaceholderRecipes.all, SeedRecipes.all), addedRecipesWithAuthor, favouritesByUser, recipeAddedAt);

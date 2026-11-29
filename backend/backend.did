@@ -28,6 +28,18 @@ type Result =
    err: text;
    ok;
  };
+type RecipeVersionSummary = 
+ record {
+   replacedAt: int;
+   title: text;
+   version: nat;
+ };
+type RecipeVersion = 
+ record {
+   recipe: Recipe;
+   replacedAt: int;
+   version: nat;
+ };
 type RecipeSummary = 
  record {
    description: text;
@@ -131,13 +143,16 @@ service : {
   canEditRecipe: (id: text) -> (bool) query;
   /// Deletes a note. Only its author, who must be signed in, may do so.
   deleteNote: (noteId: nat) -> (Result);
-  /// Deletes the recipe with this id and its photo. Only the recipe's author
+  /// Deletes the recipe with this id, its photo and its versions. Only the recipe's author
   /// may call it (see `canEditRecipe`); the other recipes keep their order.
   /// Returns `#err` with a short message otherwise.
   deleteRecipe: (id: text) -> (Result);
   getRecipe: (id: text) -> (opt Recipe) query;
   /// The photo of the recipe with this id, or null if it has none or does not exist.
   getRecipePhoto: (id: text) -> (opt Photo) query;
+  /// Version number `n` of the recipe with this id, or null if the id or the
+  /// number is unknown or the version was dropped.
+  getRecipeVersion: (id: text, n: nat) -> (opt RecipeVersion) query;
   /// Statistics about the recipe catalog; anyone may call it. `totalRecipes`
   /// counts placeholder, seed and added recipes; `userRecipes` counts added
   /// recipes that still exist. `topTags` lists up to 10 tags by number of
@@ -159,6 +174,10 @@ service : {
   /// The notes of a recipe, newest first. Unknown recipes and recipes without
   /// notes return an empty list.
   listNotes: (recipeId: text) -> (vec Note) query;
+  /// The kept previous versions of the recipe with this id, newest first.
+  /// Returns [] for unknown ids, placeholder and seed recipes and recipes that
+  /// were never edited.
+  listRecipeVersions: (id: text) -> (vec RecipeVersionSummary) query;
   listRecipes: () -> (vec RecipeSummary) query;
   /// Recipes that use at least one of the ingredients in `have`, best match first:
   /// most matched lines, then fewest missing, then `listRecipes` order. Matching
@@ -182,6 +201,8 @@ service : {
   /// `addRecipe`. Only the recipe's author may call it (see `canEditRecipe`).
   /// The id, author and position in the list stay the same, even when the name
   /// changes, so links keep working. A new `photo` replaces the stored one;
-  /// `photo = null` keeps it. Returns `#err` with a short message otherwise.
+  /// `photo = null` keeps it. Each successful call first keeps the recipe as it
+  /// was before as a new version (see `listRecipeVersions`). Returns `#err`
+  /// with a short message otherwise and keeps no version.
   updateRecipe: (id: text, input: NewRecipe) -> (Result);
 }
