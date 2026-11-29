@@ -1,0 +1,58 @@
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--muted);
+  font: inherit;
+  line-height: var(--leading-tight);
+}
+
+/* One line is exactly the size's height; a wrapped tag grows. */
+.ui-chip--small {
+  height: auto;
+  min-height: var(--control-height-sm);
+  padding: 0 var(--control-padding-x-sm);
+  font-size: var(--control-font-size-sm);
+}
+
+.ui-chip--default {
+  height: auto;
+  min-height: var(--control-height);
+  padding: 0 var(--control-padding-x);
+  font-size: var(--control-font-size);
+}
+
+button.ui-chip {
+  cursor: pointer;
+}
+
+button.ui-chip:hover:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+button.ui-chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+button.ui-chip[aria-pressed="true"]:hover:not(:disabled, [aria-disabled="true"]) {
+  color: var(--accent-fg);
+}
+
+button.ui-chip:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+button.ui-chip:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
