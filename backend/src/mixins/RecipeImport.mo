@@ -42,7 +42,7 @@ mixin () {
   transient let ic : actor { http_request : HttpRequestArgs -> async HttpRequestResult } = actor "aaaaa-aa";
 
   // The IC maximum; it covers the response headers and body.
-  let maxResponseBytes = 2_000_000;
+  transient let maxResponseBytes = 2_000_000;
 
   /// Transform function of the outcall in `importRecipeFromUrl`. It makes all
   /// replicas agree even when the page has per-request content: it returns no
