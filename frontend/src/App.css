@@ -31,12 +31,12 @@
   padding: var(--space-6) var(--space-7) var(--space-8);
 }
 
-/* The home page grid may use more of the main column. */
 /* Focused only by script after navigation, so it needs no ring. */
 .content:focus {
   outline: none;
 }
 
+/* The home page grid may use more of the main column. */
 .content.content-wide {
   max-width: calc(1200px + 2 * var(--space-7));
 }

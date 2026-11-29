@@ -49,16 +49,14 @@ type SearchState =
 function App() {
   const route = useRoute();
   const mainRef = useRef<HTMLElement>(null);
-  const firstRender = useRef(true);
+  const lastRouteKey = useRef(hrefFor(route));
   const routeKey = hrefFor(route);
 
   // After a route change, move focus to the page so keyboard and screen reader users
   // land on it instead of on a link that may have vanished. Not on the first render.
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    if (lastRouteKey.current === routeKey) return;
+    lastRouteKey.current = routeKey;
     mainRef.current?.focus();
   }, [routeKey]);
   const [recipes, setRecipes] = useState<RecipeSummary[] | null>(null);
@@ -154,7 +152,15 @@ function App() {
 
   return (
     <div className="layout">
-      <a className="skip-link" href="#main-content">
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          // The hash router would read "#main-content" as a page path, so focus <main> instead.
+          event.preventDefault();
+          mainRef.current?.focus();
+        }}
+      >
         Skip to main content
       </a>
       <AppNav route={route}>
