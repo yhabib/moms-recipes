@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "./IngredientChecklist.css";
 
 /**
@@ -12,6 +12,14 @@ export function IngredientChecklist({ ingredients }: { ingredients: string[] }) 
   if (shownIngredients !== ingredients) {
     setShownIngredients(ingredients);
     setChecked(new Set());
+  }
+
+  const firstBoxRef = useRef<HTMLInputElement>(null);
+
+  // The button disappears once nothing is checked, so keep keyboard focus in the list.
+  function uncheckAll() {
+    setChecked(new Set());
+    firstBoxRef.current?.focus();
   }
 
   function toggle(index: number) {
@@ -31,7 +39,7 @@ export function IngredientChecklist({ ingredients }: { ingredients: string[] }) 
           <button
             type="button"
             className="ingredient-checklist-clear"
-            onClick={() => setChecked(new Set())}
+            onClick={uncheckAll}
           >
             Uncheck all
           </button>
@@ -53,6 +61,7 @@ export function IngredientChecklist({ ingredients }: { ingredients: string[] }) 
                   }
                 >
                   <input
+                    ref={index === 0 ? firstBoxRef : undefined}
                     type="checkbox"
                     className="ingredient-checklist-box"
                     checked={isChecked}
