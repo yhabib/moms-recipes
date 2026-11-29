@@ -28,7 +28,7 @@
 @media (max-width: 640px) {
   .recipe-search-input {
     /* At least 16px so that iOS Safari does not zoom in on focus. */
-    font-size: max(1rem, 16px);
-    padding: 10px var(--space-3);
+    font-size: var(--text-input-min);
+    padding: var(--space-2-5) var(--space-3);
   }
 }
