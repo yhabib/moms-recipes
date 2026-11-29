@@ -189,8 +189,13 @@ service : {
   /// Removes a recipe from the caller's favourites. Anonymous callers get
   /// `#err`; removing an id that is not a favourite is `#ok`.
   removeFavourite: (recipeId: text) -> (Result);
-  /// Recipes whose title or ingredient lines contain `searchText` (trimmed,
-  /// case-insensitive), in `listRecipes` order. Empty or over-long queries return [].
+  /// Recipes whose title or ingredient lines match `searchText`, best match first.
+  /// Case, surrounding whitespace and simple plurals (egg/eggs, tomatoes/tomato) are
+  /// ignored. Order: whole-word match in the title, part-of-word match in the title
+  /// (`tom` in "Tomato soup"), whole-word match in an ingredient line, part-of-word
+  /// match in an ingredient line; a recipe gets its best rank, and recipes with the
+  /// same rank keep `listRecipes` order. Steps and description are not searched.
+  /// Blank or over-long (more than 100 characters) queries return [].
   searchRecipes: (searchText: text) -> (vec RecipeSummary) query;
   /// Transform function of the outcall in `importRecipeFromUrl`. It makes all
   /// replicas agree even when the page has per-request content: it returns no
