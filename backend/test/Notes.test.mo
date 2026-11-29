@@ -28,6 +28,7 @@ suite("Notes", func() {
     expect.bool(Notes.add(s, alice, "a", "  \n ", 0) == #err("Note is empty.")).isTrue();
     var long = "";
     for (_ in Nat.range(0, 500)) long #= "é";
+    expect.nat(idOf(Notes.add(s, alice, "a", long, 0))).equal(0);
     expect.bool(Notes.add(s, alice, "a", long # "x", 0) == #err("Note is longer than 500 characters.")).isTrue();
     expect.nat(Notes.list(s, "a").size()).equal(1);
   });
