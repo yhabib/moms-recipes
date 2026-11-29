@@ -3,6 +3,11 @@ type TransformArgs =
    context: blob;
    response: HttpRequestResult;
  };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
 type Result_2 = 
  variant {
    err: text;
@@ -44,6 +49,14 @@ type Photo =
    contentType: text;
    data: blob;
  };
+type Note = 
+ record {
+   author: principal;
+   createdAt: int;
+   id: nat;
+   recipeId: text;
+   "text": text;
+ };
 type NewRecipe = 
  record {
    cookMinutes: opt nat;
@@ -84,6 +97,10 @@ service : {
   /// Adds a recipe to the caller's favourites. Anonymous callers and unknown
   /// recipe ids get `#err`; adding a recipe that is already a favourite is `#ok`.
   addFavourite: (recipeId: text) -> (Result);
+  /// Adds a note (trimmed, at most 500 characters) to a recipe and returns its id.
+  /// The caller must be signed in and may add at most 20 notes per UTC day;
+  /// deleting a note does not free a slot.
+  addNote: (recipeId: text, "text": text) -> (Result_3);
   /// Adds a recipe and returns its id, or a readable error if the input is invalid.
   /// The caller must be signed in (not the anonymous principal) and is stored as
   /// the recipe's `author`.
@@ -93,6 +110,8 @@ service : {
   /// recipes, recipes added before authors were stored, and unknown ids
   /// return false.
   canEditRecipe: (id: text) -> (bool) query;
+  /// Deletes a note. Only its author, who must be signed in, may do so.
+  deleteNote: (noteId: nat) -> (Result);
   /// Deletes the recipe with this id and its photo. Only the recipe's author
   /// may call it (see `canEditRecipe`); the other recipes keep their order.
   /// Returns `#err` with a short message otherwise.
@@ -110,6 +129,9 @@ service : {
   /// The caller's favourite recipes, in `listRecipes` order. Anonymous callers
   /// and callers without favourites get []; ids of missing recipes are skipped.
   listFavourites: () -> (vec RecipeSummary) query;
+  /// The notes of a recipe, newest first. Unknown recipes and recipes without
+  /// notes return an empty list.
+  listNotes: (recipeId: text) -> (vec Note) query;
   listRecipes: () -> (vec RecipeSummary) query;
   /// Recipes that use at least one of the ingredients in `have`, best match first:
   /// most matched lines, then fewest missing, then `listRecipes` order. Matching

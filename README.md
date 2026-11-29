@@ -22,6 +22,9 @@ addRecipe   : (NewRecipe) -> (variant { ok : text; err : text });
 addFavourite    : (recipeId : text) -> (variant { ok; err : text });
 removeFavourite : (recipeId : text) -> (variant { ok; err : text });
 listFavourites  : () -> (vec RecipeSummary) query;
+addNote    : (recipeId : text, text : text) -> (variant { ok : nat; err : text });
+listNotes  : (recipeId : text) -> (vec Note) query;   // Note = { id : nat; recipeId; author : principal; text; createdAt : int }
+deleteNote : (noteId : nat) -> (variant { ok; err : text });
 canEditRecipe : (id : text) -> (bool) query;
 updateRecipe : (id : text, NewRecipe) -> (variant { ok; err : text });
 deleteRecipe : (id : text) -> (variant { ok; err : text });
@@ -53,6 +56,8 @@ transformRecipePage : (record { response : HttpRequestResult; context : blob }) 
 `matchIngredients` takes the ingredients the user has (already split into a list by the caller) and ranks recipes by how many of their ingredient lines are covered. Each entry is trimmed; blank entries and entries longer than 100 characters are ignored, and only the first 50 remaining entries are used. If none remain, the result is an empty list. A recipe's ingredient lines are the same `- ` bullets under `## Ingredients` that `searchRecipes` looks at. A line counts as had when at least one entry matches it. Matching ignores case and simple plurals: the entry and the line are split into words (runs of letters and digits, lowercased), and the entry matches when its words appear as consecutive words of the line, where two words are equal if they are the same after removing a plural ending (`eggs`/`egg`, `tomatoes`/`tomato`, `berries`/`berry`, `peaches`/`peach`, `olives`/`olive`). So `Egg` matches `2 eggs`, `olive oil` matches `2 tbsp olive oil` (but not `100 g kalamata olives`), and `tomatoes` matches `4 ripe tomatoes, cut into wedges`. The result has one entry for every placeholder, seed and added recipe with at least one matched line: `recipe` is the same summary `listRecipes` returns, `matched` holds the ingredient lines the user has and `missing` the ones they do not, both exactly as written in the recipe and in recipe order, so together they are all of the recipe's ingredient lines. Results are sorted best match first: most matched lines, then fewest missing lines, then `listRecipes` order.
 
 `addFavourite`, `removeFavourite` and `listFavourites` keep a list of favourite recipes for each caller, identified by `msg.caller` (the principal the frontend gets from Internet Identity). The list is stored in the canister and survives upgrades. An anonymous caller gets `#err("Sign in to save favourites.")` from `addFavourite` and `removeFavourite`, and `vec {}` from `listFavourites`. `addFavourite` returns `#err("Recipe not found.")` for an id that is not a placeholder, seed or added recipe; adding a recipe that is already a favourite, or removing one that is not, returns `#ok` and changes nothing. `listFavourites` returns the caller's favourites as `RecipeSummary` values in the same order as `listRecipes`, skipping ids of recipes that no longer exist.
+
+`addNote`, `listNotes` and `deleteNote` let signed-in users attach short notes (a tip, a change they made) to a recipe. `addNote` stores the trimmed text with the caller as `author` and returns the note's id; ids start at 0, grow by 1 for every note ever added and are never reused. It checks, in this order, and stores nothing on error: an anonymous caller gets `#err("Sign in to add a note.")`; an id that is not a placeholder, seed or added recipe gets `#err("Recipe not found.")`; a note that is empty after trimming gets `#err("Note is empty.")` and one over 500 characters after trimming (Unicode characters, not bytes) gets `#err("Note is longer than 500 characters.")`; and a caller who already added 20 notes during the current UTC day gets `#err("You can add at most 20 notes a day.")`. The limit counts notes added that day, so deleting a note does not free a slot; it resets when the UTC day changes. `listNotes` is a public query that works for anonymous callers and returns a recipe's notes newest first; unknown recipes and recipes without notes return `vec {}`. `createdAt` is the time the note was added, in nanoseconds since 1970-01-01 UTC. `deleteNote` returns `#err("Sign in to delete a note.")` for an anonymous caller, `#err("Note not found.")` for an unknown or already deleted id, and `#err("Only the author can delete this note.")` for anyone but the author; otherwise it removes the note and returns `#ok`. Notes are stored in the canister and survive upgrades; deleting a recipe does not delete its notes.
 
 `importRecipeFromUrl` needs a signed-in caller (the anonymous principal gets `#err("Sign in to import a recipe")`) and accepts only `https://` URLs of up to 8192 bytes; other input returns `#err` before anything is fetched. It fetches the page with one replicated HTTPS outcall, paid with cycles from the canister, and returns `#err` for pages over 2 MB (2,000,000 bytes, headers included), non-2xx statuses (redirects are not followed, so a 3xx fails too) and fetch errors. It reads the first schema.org `Recipe` in the page's `application/ld+json` scripts and returns a `NewRecipe` draft: `name`, `description`, `ingredients` and `steps` come from the page, `servings` is the first whole number of `recipeYield` (1 if there is none), `tags` come from the recipe's category, cuisine and keywords, and every text is cut to `addRecipe`'s limits. `prepMinutes`, `cookMinutes`, `difficulty` and `photo` are `null`. Nothing is stored: the caller reviews the draft and passes it to `addRecipe`. A page without recipe data returns `#err("No recipe data found on this page")`. `transformRecipePage` is the outcall's transform function: it parses the page on each replica so they all agree; callers do not need it.
 
@@ -99,6 +104,14 @@ Favourites need a non-anonymous identity (`icp identity new alice` once, then pa
 icp canister call backend addFavourite '("apple-cake")' --identity alice
 icp canister call backend listFavourites '()' --identity alice
 icp canister call backend removeFavourite '("apple-cake")' --identity alice
+```
+
+Notes need a non-anonymous identity to add or delete; anyone can list them:
+
+```bash
+icp canister call backend addNote '("apple-cake", "Use half the sugar")' --identity alice
+icp canister call backend listNotes '("apple-cake")'
+icp canister call backend deleteNote '(0)' --identity alice
 ```
 
 ### Backend tests
