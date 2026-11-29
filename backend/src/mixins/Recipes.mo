@@ -9,6 +9,7 @@ import Catalog "../lib/Catalog";
 import Favourites "../lib/Favourites";
 import RecipesLib "../lib/Recipes";
 import RecipeVersionsLib "../lib/RecipeVersions";
+import Search "../lib/Search";
 import Summary "../lib/Summary";
 import Types "../types";
 
@@ -51,10 +52,15 @@ mixin (
     );
   };
 
-  /// Recipes whose title or ingredient lines contain `searchText` (trimmed,
-  /// case-insensitive), in `listRecipes` order. Empty or over-long queries return [].
+  /// Recipes whose title or ingredient lines match `searchText`, best match first.
+  /// Case, surrounding whitespace and simple plurals (egg/eggs, tomatoes/tomato) are
+  /// ignored. Order: whole-word match in the title, part-of-word match in the title
+  /// (`tom` in "Tomato soup"), whole-word match in an ingredient line, part-of-word
+  /// match in an ingredient line; a recipe gets its best rank, and recipes with the
+  /// same rank keep `listRecipes` order. Steps and description are not searched.
+  /// Blank or over-long (more than 100 characters) queries return [].
   public query func searchRecipes(searchText : Text) : async [Types.RecipeSummary] {
-    Array.map<Types.Recipe, Types.RecipeSummary>(Catalog.search(Array.concat(placeholders, List.toArray(added)), searchText), summary);
+    Array.map<Types.Recipe, Types.RecipeSummary>(Search.search(Array.concat(placeholders, List.toArray(added)), searchText), summary);
   };
 
   /// Recipes that use at least one of the ingredients in `have`, best match first:
