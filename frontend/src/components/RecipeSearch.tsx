@@ -1,3 +1,4 @@
+import { TextInput } from "./controls/TextInput";
 import "./RecipeSearch.css";
 /** The longest query the backend's `searchRecipes` accepts. */
 const MAX_SEARCH_LENGTH = 100;
@@ -13,8 +14,7 @@ type RecipeSearchProps = {
 export function RecipeSearch({ value, onChange }: RecipeSearchProps) {
   return (
     <div className="recipe-search" role="search">
-      <input
-        className="recipe-search-input"
+      <TextInput
         type="search"
         placeholder="Search by name or ingredient"
         aria-label="Search recipes by name or ingredient"

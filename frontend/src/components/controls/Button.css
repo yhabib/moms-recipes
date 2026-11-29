@@ -1,0 +1,113 @@
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  font: inherit;
+  font-weight: 600;
+  line-height: var(--leading-none);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: var(--control-radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ui-button--small {
+  height: var(--control-height-sm);
+  padding: 0 var(--control-padding-x-sm);
+  font-size: var(--control-font-size-sm);
+}
+
+.ui-button--default {
+  height: var(--control-height);
+  padding: 0 var(--control-padding-x);
+  font-size: var(--control-font-size);
+}
+
+.ui-button--primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.ui-button--secondary {
+  background: var(--bg);
+  border-color: var(--border);
+  color: inherit;
+}
+
+.ui-button--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: inherit;
+}
+
+.ui-button--danger {
+  background: var(--danger);
+  color: var(--bg);
+}
+
+.ui-button--icon {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.ui-button--icon.ui-button--small {
+  width: var(--control-height-sm);
+  padding: 0;
+}
+
+.ui-button--icon.ui-button--default {
+  width: var(--control-height);
+  padding: 0;
+}
+
+/* Hover */
+.ui-button--primary:hover:not(:disabled, [aria-disabled="true"]),
+.ui-button--danger:hover:not(:disabled, [aria-disabled="true"]) {
+  filter: brightness(1.12);
+}
+
+.ui-button--secondary:hover:not(:disabled, [aria-disabled="true"]),
+.ui-button--ghost:hover:not(:disabled, [aria-disabled="true"]),
+.ui-button--icon:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--border);
+}
+
+/* Selected */
+.ui-button--secondary[aria-pressed="true"],
+.ui-button--secondary[aria-current="page"],
+.ui-button--ghost[aria-pressed="true"],
+.ui-button--ghost[aria-current="page"],
+.ui-button--secondary[aria-pressed="true"]:hover:not(:disabled, [aria-disabled="true"]),
+.ui-button--secondary[aria-current="page"]:hover:not(:disabled, [aria-disabled="true"]),
+.ui-button--ghost[aria-pressed="true"]:hover:not(:disabled, [aria-disabled="true"]),
+.ui-button--ghost[aria-current="page"]:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+.ui-button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.ui-button:disabled,
+.ui-button[aria-disabled="true"] {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-button {
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease,
+      filter 0.15s ease;
+  }
+}
