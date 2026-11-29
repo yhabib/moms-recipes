@@ -35,6 +35,28 @@ interface ChosenPhoto {
   previewUrl: string;
 }
 
+/** Ids of the form controls, in the order the fields appear on the form. */
+const FIELD_IDS: Record<RecipeField, string> = {
+  name: "recipe-name",
+  tags: "recipe-tags",
+  servings: "recipe-servings",
+  prepMinutes: "recipe-prep-minutes",
+  cookMinutes: "recipe-cook-minutes",
+  difficulty: "recipe-difficulty",
+  photo: "recipe-photo",
+  ingredients: "recipe-ingredients",
+  steps: "recipe-steps",
+};
+
+/** The first field with an error, in the order the fields appear on the form. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function firstInvalidField(errors: FieldErrors): RecipeField | null {
+  for (const field of Object.keys(FIELD_IDS) as RecipeField[]) {
+    if (errors[field]) return field;
+  }
+  return null;
+}
+
 export interface RecipeFormProps {
   /** Values to prefill; textareas show one item per line, tags are joined with ", ". */
   initial?: RecipeFormValues;
@@ -176,7 +198,8 @@ export function RecipeForm({
       setSubmitError(null);
     });
     if (!recipe) {
-      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      const first = firstInvalidField(found);
+      if (first) document.getElementById(FIELD_IDS[first])?.focus();
       return;
     }
 

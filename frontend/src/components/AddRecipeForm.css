@@ -15,10 +15,11 @@
 }
 
 .recipe-form input,
-.recipe-form textarea {
+.recipe-form textarea,
+.recipe-form select {
   box-sizing: border-box;
   width: 100%;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   padding: var(--space-2) var(--space-3);
   background: var(--bg);
@@ -34,10 +35,26 @@
   max-width: 120px;
 }
 
+.recipe-form input[type="text"],
+.recipe-form input[type="number"],
+.recipe-form select,
+.recipe-form input[type="file"],
+.button-remove-photo {
+  min-height: var(--tap-target);
+}
+
 .recipe-form input:focus,
-.recipe-form textarea:focus {
-  outline: 2px solid var(--accent);
+.recipe-form textarea:focus,
+.recipe-form select:focus,
+.recipe-form input[type="file"]:focus-visible,
+.button-remove-photo:focus-visible {
+  outline: var(--focus-ring);
   outline-offset: -1px;
+}
+
+.recipe-form input:focus,
+.recipe-form textarea:focus,
+.recipe-form select:focus {
   border-color: var(--accent);
 }
 
@@ -156,7 +173,7 @@
   .recipe-form select {
     /* At least 16px so that iOS Safari does not zoom in on focus. */
     font-size: var(--text-input-min);
-    min-height: 44px;
+    min-height: var(--tap-target);
   }
 
   .recipe-form input,
