@@ -66,8 +66,13 @@
   --control-font-size-sm: var(--text-ui-sm);
   --control-font-size: var(--text-ui-md);
   --control-radius: var(--radius);
-  --focus-ring: 2px solid var(--accent);
+  /* Minimum width and height of any tap target. */
+  --tap-target: 44px;
+  /* Keyboard focus ring: width, gap to the element, color (the accent) and the full outline. */
+  --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
+  --focus-ring-color: var(--accent);
+  --focus-ring: var(--focus-ring-width) solid var(--focus-ring-color);
   --disabled-opacity: 0.5;
 
   /* Shadows. The dark theme swaps all four for warm near-black shadows. */
@@ -82,8 +87,8 @@
   --muted: #6e5847;
   --panel: #f4e8d6;
   --border: #e5d5bd;
-  /* Outline of interactive controls (inputs, outlined buttons, chips, toggles). */
-  --border-strong: #e5d5bd;
+  /* Border of form fields (inputs, textareas, selects, search box): at least 3:1 on --bg, --panel and --accent-soft. */
+  --border-strong: #8c7560;
   /* Background fill of a hovered, pressed or disabled neutral control. */
   --hover-bg: #e5d5bd;
   /* CSS filter for real recipe photos (not the letter placeholders). */
@@ -110,8 +115,8 @@
     --muted: #b8a693;
     --panel: #2a211a;
     --border: #5c4b3d;
-    /* Outline of interactive controls: at least 3:1 on --bg and --panel. */
-    --border-strong: #8a7766;
+    /* Border of form fields: at least 3:1 on --bg, --panel and --accent-soft. */
+    --border-strong: #8a7663;
     /* Background fill of a hovered, pressed or disabled neutral control. */
     --hover-bg: #3d3128;
     /* Slightly dims real recipe photos so they do not glare on dark. */
