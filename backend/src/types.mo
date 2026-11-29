@@ -88,4 +88,18 @@ module {
     /// no photo. JPEG, PNG or WebP, at most 1 MiB.
     photo : ?Photo;
   };
+
+  /// A note a signed-in user added to a recipe, such as a tip or a change they made.
+  public type Note = {
+    /// Unique id, assigned in order from 0 and never reused.
+    id : Nat;
+    /// Id of the recipe the note belongs to.
+    recipeId : Text;
+    /// Principal of the user who added the note.
+    author : Principal;
+    /// The note, trimmed, at most 500 characters.
+    text : Text;
+    /// Time the note was added: nanoseconds since 1970-01-01 UTC.
+    createdAt : Int;
+  };
 };
