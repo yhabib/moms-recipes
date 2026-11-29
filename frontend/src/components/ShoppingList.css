@@ -107,6 +107,8 @@
 .shopping-list-count {
   color: var(--muted);
   font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  letter-spacing: var(--tracking-sm);
   font-weight: normal;
   font-variant-numeric: tabular-nums lining-nums;
 }
