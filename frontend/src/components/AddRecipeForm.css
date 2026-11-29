@@ -47,32 +47,6 @@
   border-color: var(--danger);
 }
 
-.recipe-form .photo-preview {
-  display: block;
-  max-width: min(240px, 100%);
-  height: auto;
-  margin-top: var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.recipe-form .button-remove-photo {
-  align-self: flex-start;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--space-1) var(--space-3);
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.recipe-form .button-remove-photo:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
 .field-hint {
   max-inline-size: var(--measure);
   margin: 0;
@@ -188,10 +162,6 @@
   .recipe-form input,
   .recipe-form textarea {
     padding: var(--space-2-5) var(--space-3);
-  }
-
-  .recipe-form .button-remove-photo {
-    min-height: 44px;
   }
 
   .recipe-form-bar-row a,

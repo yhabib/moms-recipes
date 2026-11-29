@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { useAuth } from "../auth";
 import { backend } from "../backend";
@@ -14,6 +14,7 @@ import {
 } from "../recipeFormValidation";
 import { resizePhoto } from "../resizePhoto";
 import { hrefFor, navigate, refreshRecipes } from "../router";
+import { PhotoDropZone } from "./PhotoDropZone";
 import { RecipeFormSkeleton } from "./RecipeFormSkeleton";
 import "./AddRecipeForm.css";
 
@@ -77,7 +78,6 @@ export function RecipeForm({
   const [saving, setSaving] = useState(false);
   const [chosenPhoto, setChosenPhoto] = useState<ChosenPhoto | null>(null);
   const [preparingPhoto, setPreparingPhoto] = useState(false);
-  const photoInput = useRef<HTMLInputElement>(null);
   // Counts photo choices and removals, so a resize that finishes after the
   // user picked another file or removed the photo is ignored.
   const photoRequest = useRef(0);
@@ -128,15 +128,10 @@ export function RecipeForm({
   const clearError = (field: RecipeField) =>
     setErrors((current) => ({ ...current, [field]: undefined }));
 
-  async function handlePhotoChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+  async function handlePhotoFile(file: File) {
     const request = ++photoRequest.current;
     setChosenPhoto(null);
     clearError("photo");
-    if (!file) {
-      setPreparingPhoto(false);
-      return;
-    }
     setPreparingPhoto(true);
     try {
       const photo = await resizePhoto(file);
@@ -149,7 +144,6 @@ export function RecipeForm({
       if (request !== photoRequest.current) return;
       const message = e instanceof Error ? e.message : String(e);
       setErrors((current) => ({ ...current, photo: message }));
-      if (photoInput.current) photoInput.current.value = "";
     } finally {
       if (request === photoRequest.current) setPreparingPhoto(false);
     }
@@ -160,7 +154,6 @@ export function RecipeForm({
     setChosenPhoto(null);
     setPreparingPhoto(false);
     clearError("photo");
-    if (photoInput.current) photoInput.current.value = "";
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -388,36 +381,20 @@ export function RecipeForm({
           <div className="field">
             <label htmlFor="recipe-photo">Photo</label>
             <p className="field-hint" id="recipe-photo-hint">
-              Optional. One photo; it is resized to at most 1200 px.
+              Optional. Drag a photo in or choose one; it is resized to at most 1200 px.
             </p>
-            <input
+            <PhotoDropZone
               id="recipe-photo"
-              ref={photoInput}
-              type="file"
-              accept="image/*"
-              onChange={handlePhotoChange}
-              aria-invalid={errors.photo ? true : undefined}
-              aria-describedby={
+              describedBy={
                 errors.photo ? "recipe-photo-hint recipe-photo-error" : "recipe-photo-hint"
               }
+              invalid={!!errors.photo}
+              previewUrl={chosenPhoto?.previewUrl ?? null}
+              previewAlt="Preview of the chosen photo"
+              busy={preparingPhoto}
+              onFile={(file) => void handlePhotoFile(file)}
+              onRemove={removePhoto}
             />
-            {preparingPhoto && (
-              <p className="field-hint" role="status">
-                Preparing photo…
-              </p>
-            )}
-            {chosenPhoto && (
-              <img
-                className="photo-preview"
-                src={chosenPhoto.previewUrl}
-                alt="Preview of the chosen photo"
-              />
-            )}
-            {(chosenPhoto || preparingPhoto) && (
-              <button type="button" className="button-remove-photo" onClick={removePhoto}>
-                Remove photo
-              </button>
-            )}
             {errors.photo && (
               <p id="recipe-photo-error" className="field-error">
                 {errors.photo}
