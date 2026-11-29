@@ -1,3 +1,4 @@
+import { TagChip } from "./controls/TagChip";
 import "./TagFilter.css";
 type TagFilterProps = {
   /** The tags to offer, in display order. */
@@ -19,13 +20,7 @@ export function TagFilter({ tags, selected, onChange }: TagFilterProps) {
       {tags.map((tag) => {
         const pressed = tag === selected;
         return (
-          <button
-            key={tag}
-            type="button"
-            className={pressed ? "tag-filter-chip selected" : "tag-filter-chip"}
-            aria-pressed={pressed}
-            onClick={() => onChange(pressed ? null : tag)}
-          >
+          <TagChip key={tag} pressed={pressed} onClick={() => onChange(pressed ? null : tag)}>
             {pressed && (
               <svg
                 className="tag-filter-icon"
@@ -44,7 +39,7 @@ export function TagFilter({ tags, selected, onChange }: TagFilterProps) {
               </svg>
             )}
             {tag}
-          </button>
+          </TagChip>
         );
       })}
     </div>

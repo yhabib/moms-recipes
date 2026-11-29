@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useAuth } from "../auth";
 import { backend } from "../backend";
 import { hrefFor, navigate, refreshRecipes } from "../router";
+import { Button, buttonClassName } from "./controls/Button";
 import "./RecipeOwnerActions.css";
 
 /** The `canEditRecipe` reply for one recipe id and one signed-in user. */
@@ -106,19 +107,19 @@ function OwnerActions({ id, title }: { id: string; title: string }) {
   return (
     <div className="owner-actions no-print">
       <div className="owner-actions-buttons">
-        <a className="owner-action-button" href={hrefFor({ name: "editRecipe", id })}>
+        <a className={buttonClassName({ variant: "secondary", size: "small" })} href={hrefFor({ name: "editRecipe", id })}>
           Edit
         </a>
-        <button
+        <Button
           ref={deleteButtonRef}
-          type="button"
-          className="owner-action-button"
+          variant="secondary"
+          size="small"
           onClick={() => setMode("confirming")}
           disabled={mode !== "idle"}
           aria-expanded={mode !== "idle"}
         >
           Delete
-        </button>
+        </Button>
       </div>
       {mode !== "idle" && (
         <div
@@ -138,12 +139,12 @@ function OwnerActions({ id, title }: { id: string; title: string }) {
             </p>
           )}
           <div className="form-actions">
-            <button type="button" className="button-danger" onClick={confirmDelete} disabled={deleting}>
+            <Button variant="danger" onClick={confirmDelete} disabled={deleting}>
               {deleting ? "Deleting…" : "Delete recipe"}
-            </button>
-            <button type="button" className="button-secondary" onClick={cancel} disabled={deleting}>
+            </Button>
+            <Button variant="secondary" onClick={cancel} disabled={deleting}>
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       )}

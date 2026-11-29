@@ -1,67 +1,21 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { useAuth } from "../auth";
 import { backend } from "../backend";
-import { Difficulty, type NewRecipe, type Photo } from "../backend/api/backend";
+import type { NewRecipe, Photo } from "../backend/api/backend";
 import type { RecipeFormValues } from "../recipeFormValues";
+import {
+  MAX_MINUTES,
+  validateField,
+  validateRecipeForm,
+  type FieldErrors,
+  type RecipeFormFields,
+  type RecipeField,
+} from "../recipeFormValidation";
 import { resizePhoto } from "../resizePhoto";
 import { hrefFor, navigate, refreshRecipes } from "../router";
+import { RecipeFormSkeleton } from "./RecipeFormSkeleton";
 import "./AddRecipeForm.css";
-
-type Field =
-  | "name"
-  | "servings"
-  | "prepMinutes"
-  | "cookMinutes"
-  | "difficulty"
-  | "tags"
-  | "photo"
-  | "ingredients"
-  | "steps";
-type FieldErrors = Partial<Record<Field, string>>;
-
-/** Splits a textarea into trimmed, non-empty lines. */
-function toLines(text: string): string[] {
-  return text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line !== "");
-}
-
-/** Same limits as the backend (backend/src/lib/Recipes.mo). */
-const MAX_TAGS = 10;
-const MAX_TAG_LENGTH = 30;
-const MAX_MINUTES = 1440;
-
-/**
- * Parses an optional minutes field: blank means "not given" (`undefined`),
- * a whole number from 0 to MAX_MINUTES is returned as a bigint, and anything
- * else is invalid (`null`).
- */
-function parseMinutes(text: string): bigint | undefined | null {
-  const trimmed = text.trim();
-  if (trimmed === "") return undefined;
-  if (!/^\d+$/.test(trimmed) || Number(trimmed) > MAX_MINUTES) return null;
-  return BigInt(trimmed);
-}
-
-const DIFFICULTIES: Record<string, Difficulty> = {
-  easy: Difficulty.easy,
-  medium: Difficulty.medium,
-  hard: Difficulty.hard,
-};
-
-/**
- * Splits comma-separated tags, trims and lowercases each one, and drops
- * blank ones and duplicates (keeping the first occurrence and its order).
- */
-function toTags(text: string): string[] {
-  const tags: string[] = [];
-  for (const part of text.split(",")) {
-    const tag = part.trim().toLowerCase();
-    if (tag !== "" && !tags.includes(tag)) tags.push(tag);
-  }
-  return tags;
-}
 
 export type { RecipeFormValues };
 
@@ -142,7 +96,36 @@ export function RecipeForm({
     };
   }, []);
 
-  const clearError = (field: Field) =>
+  const fields: RecipeFormFields = {
+    name,
+    description,
+    servings,
+    prepMinutes,
+    cookMinutes,
+    difficulty,
+    tags,
+    ingredients,
+    steps,
+  };
+  const formRef = useRef<HTMLFormElement>(null);
+  const submitTried = useRef(false);
+  // Fields the user has typed in; blur only validates those (or all after a submit).
+  const typedIn = useRef(new Set<RecipeField>());
+
+  /** Called when the user types in a field: remembers it and clears its error. */
+  function edited(field: RecipeField) {
+    typedIn.current.add(field);
+    clearError(field);
+  }
+
+  /** Called when the user leaves a field: shows its message if it is invalid. */
+  function blurred(field: RecipeField) {
+    if (!submitTried.current && !typedIn.current.has(field)) return;
+    const message = validateField(field, fields);
+    setErrors((current) => ({ ...current, [field]: message }));
+  }
+
+  const clearError = (field: RecipeField) =>
     setErrors((current) => ({ ...current, [field]: undefined }));
 
   async function handlePhotoChange(event: ChangeEvent<HTMLInputElement>) {
@@ -184,52 +167,22 @@ export function RecipeForm({
     event.preventDefault();
     if (saving || preparingPhoto) return;
 
-    const ingredientLines = toLines(ingredients);
-    const stepLines = toLines(steps);
-    const servingsText = servings.trim();
-    const tagList = toTags(tags);
-    const prep = parseMinutes(prepMinutes);
-    const cook = parseMinutes(cookMinutes);
-
-    const found: FieldErrors = {};
-    if (name.trim() === "") found.name = "Enter a name.";
-    if (!/^\d+$/.test(servingsText) || Number(servingsText) < 1) {
-      found.servings = "Servings must be a whole number of at least 1.";
+    const { errors: found, recipe } = validateRecipeForm(fields);
+    submitTried.current = true;
+    // Render the errors now so aria-invalid is in the DOM before focusing.
+    flushSync(() => {
+      setErrors(found);
+      setSubmitError(null);
+    });
+    if (!recipe) {
+      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      return;
     }
-    if (prep === null) {
-      found.prepMinutes = `Prep time must be a whole number of minutes from 0 to ${MAX_MINUTES}.`;
-    }
-    if (cook === null) {
-      found.cookMinutes = `Cook time must be a whole number of minutes from 0 to ${MAX_MINUTES}.`;
-    }
-    if (tagList.length > MAX_TAGS) {
-      found.tags = `Use at most ${MAX_TAGS} tags.`;
-    } else if (tagList.some((tag) => [...tag].length > MAX_TAG_LENGTH)) {
-      found.tags = `Each tag can be at most ${MAX_TAG_LENGTH} characters.`;
-    }
-    if (ingredientLines.length === 0) found.ingredients = "Add at least one ingredient.";
-    if (stepLines.length === 0) found.steps = "Add at least one step.";
-
-    setErrors(found);
-    setSubmitError(null);
-    if (Object.keys(found).length > 0 || prep === null || cook === null) return;
 
     setSaving(true);
     let error: string | null;
     try {
-      error = await onSave({
-        name: name.trim(),
-        description: description.trim(),
-        servings: BigInt(servingsText),
-        ingredients: ingredientLines,
-        steps: stepLines,
-        tags: tagList,
-        // Optional fields: leaving them `undefined` sends the empty `opt`.
-        prepMinutes: prep,
-        cookMinutes: cook,
-        difficulty: DIFFICULTIES[difficulty],
-        photo: chosenPhoto?.photo,
-      });
+      error = await onSave({ ...recipe, photo: chosenPhoto?.photo });
     } catch (e: unknown) {
       error = e instanceof Error ? e.message : String(e);
     }
@@ -239,7 +192,7 @@ export function RecipeForm({
   }
 
   return (
-    <form className="recipe-form" onSubmit={handleSubmit} noValidate>
+    <form ref={formRef} className="recipe-form" onSubmit={handleSubmit} noValidate>
       <h2>{heading}</h2>
 
       <div className="field">
@@ -251,8 +204,9 @@ export function RecipeForm({
           value={name}
           onChange={(e) => {
             setName(e.target.value);
-            clearError("name");
+            edited("name");
           }}
+          onBlur={() => blurred("name")}
           aria-invalid={errors.name ? true : undefined}
           aria-describedby={errors.name ? "recipe-name-error" : undefined}
         />
@@ -286,8 +240,9 @@ export function RecipeForm({
           value={servings}
           onChange={(e) => {
             setServings(e.target.value);
-            clearError("servings");
+            edited("servings");
           }}
+          onBlur={() => blurred("servings")}
           aria-invalid={errors.servings ? true : undefined}
           aria-describedby={errors.servings ? "recipe-servings-error" : undefined}
         />
@@ -314,8 +269,9 @@ export function RecipeForm({
           value={prepMinutes}
           onChange={(e) => {
             setPrepMinutes(e.target.value);
-            clearError("prepMinutes");
+            edited("prepMinutes");
           }}
+          onBlur={() => blurred("prepMinutes")}
           aria-invalid={errors.prepMinutes ? true : undefined}
           aria-describedby={
             errors.prepMinutes ? "recipe-prep-minutes-hint recipe-prep-minutes-error" : "recipe-prep-minutes-hint"
@@ -344,8 +300,9 @@ export function RecipeForm({
           value={cookMinutes}
           onChange={(e) => {
             setCookMinutes(e.target.value);
-            clearError("cookMinutes");
+            edited("cookMinutes");
           }}
+          onBlur={() => blurred("cookMinutes")}
           aria-invalid={errors.cookMinutes ? true : undefined}
           aria-describedby={
             errors.cookMinutes ? "recipe-cook-minutes-hint recipe-cook-minutes-error" : "recipe-cook-minutes-hint"
@@ -402,8 +359,9 @@ export function RecipeForm({
           value={tags}
           onChange={(e) => {
             setTags(e.target.value);
-            clearError("tags");
+            edited("tags");
           }}
+          onBlur={() => blurred("tags")}
           aria-invalid={errors.tags ? true : undefined}
           aria-describedby={
             errors.tags ? "recipe-tags-hint recipe-tags-error" : "recipe-tags-hint"
@@ -469,8 +427,9 @@ export function RecipeForm({
           value={ingredients}
           onChange={(e) => {
             setIngredients(e.target.value);
-            clearError("ingredients");
+            edited("ingredients");
           }}
+          onBlur={() => blurred("ingredients")}
           aria-invalid={errors.ingredients ? true : undefined}
           aria-describedby={
             errors.ingredients
@@ -496,8 +455,9 @@ export function RecipeForm({
           value={steps}
           onChange={(e) => {
             setSteps(e.target.value);
-            clearError("steps");
+            edited("steps");
           }}
+          onBlur={() => blurred("steps")}
           aria-invalid={errors.steps ? true : undefined}
           aria-describedby={
             errors.steps ? "recipe-steps-hint recipe-steps-error" : "recipe-steps-hint"
@@ -558,7 +518,7 @@ function SignedInAddRecipeForm() {
 export function AddRecipeForm() {
   const { status, principal, signIn } = useAuth();
 
-  if (status === "loading") return <p className="muted">Loading…</p>;
+  if (status === "loading") return <RecipeFormSkeleton label="Loading" />;
 
   if (status === "signedOut") {
     return (

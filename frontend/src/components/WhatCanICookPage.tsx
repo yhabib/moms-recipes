@@ -1,18 +1,11 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useReducer, useRef, useState, type FormEvent } from "react";
 import { backend } from "../backend";
 import type { IngredientMatch } from "../backend/api/backend";
 import { parseIngredients } from "../cookIngredients";
 import { hrefFor } from "../router";
 import { RecipePhoto } from "./RecipePhoto";
+import { EmptyState, ErrorState, LoadingState, Skeleton } from "./StatusStates";
 import "./WhatCanICookPage.css";
-
-/** The state of the latest search. */
-type SearchState =
-  | { status: "idle" }
-  | { status: "empty-input" }
-  | { status: "searching" }
-  | { status: "done"; matches: IngredientMatch[] }
-  | { status: "error"; error: string };
 
 /** "You have 3 of 7 ingredients" (singular for one ingredient). */
 // eslint-disable-next-line react-refresh/only-export-components
@@ -32,35 +25,92 @@ export const EMPTY_INPUT_MESSAGE = "Add at least one ingredient to search.";
 export const NO_MATCHES_MESSAGE =
   "No recipes use these ingredients. Try adding more, or check the spelling.";
 
-/** The message shown when a search fails. */
+export const ERROR_MESSAGE = "Could not find recipes.";
+
+/** The raw error text shown as the detail of the error state. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function errorDetail(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** The full one-line message for a failed search. */
 // eslint-disable-next-line react-refresh/only-export-components
 export function errorMessage(error: unknown): string {
-  return `Could not find recipes: ${error instanceof Error ? error.message : String(error)}`;
+  return `Could not find recipes: ${errorDetail(error)}`;
+}
+
+/** The state of the latest search. */
+export type SearchState =
+  | { status: "idle" }
+  | { status: "empty-input" }
+  | { status: "searching" }
+  | { status: "done"; matches: IngredientMatch[] }
+  | { status: "error"; error: string };
+
+/** The search view plus what the retry and the stale-reply guard need. */
+export interface CookState {
+  view: SearchState;
+  /** The last submitted ingredient list, resent by a retry. */
+  lastList: string[];
+  /** Token of the latest request; replies with another token are ignored. */
+  token: number;
+}
+
+export type CookAction =
+  | { type: "submit"; list: string[]; token: number }
+  | { type: "retry"; token: number }
+  | { type: "resolve"; token: number; matches: IngredientMatch[] }
+  | { type: "reject"; token: number; error: unknown };
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const initialCookState: CookState = { view: { status: "idle" }, lastList: [], token: 0 };
+
+/** Pure state machine of the page: submit, retry and the replies of the backend. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function cookReducer(state: CookState, action: CookAction): CookState {
+  switch (action.type) {
+    case "submit":
+      if (action.list.length === 0) {
+        return { ...state, view: { status: "empty-input" }, token: action.token };
+      }
+      return { view: { status: "searching" }, lastList: action.list, token: action.token };
+    case "retry":
+      if (state.lastList.length === 0 || state.view.status !== "error") return state;
+      return { ...state, view: { status: "searching" }, token: action.token };
+    case "resolve":
+      if (action.token !== state.token) return state;
+      return { ...state, view: { status: "done", matches: action.matches } };
+    case "reject":
+      if (action.token !== state.token) return state;
+      return { ...state, view: { status: "error", error: errorDetail(action.error) } };
+  }
 }
 
 /** The "What can I cook?" page: type the ingredients you have, see matching recipes. */
 export function WhatCanICookPage() {
   const [text, setText] = useState("");
-  const [state, setState] = useState<SearchState>({ status: "idle" });
+  const [{ view: state, lastList }, dispatch] = useReducer(cookReducer, initialCookState);
   const latest = useRef(0);
+
+  function search(list: string[], token: number) {
+    backend
+      .matchIngredients(list)
+      .then((matches) => dispatch({ type: "resolve", token, matches }))
+      .catch((error: unknown) => dispatch({ type: "reject", token, error }));
+  }
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    const submit = ++latest.current;
+    const token = ++latest.current;
     const list = parseIngredients(text);
-    if (list.length === 0) {
-      setState({ status: "empty-input" });
-      return;
-    }
-    setState({ status: "searching" });
-    backend
-      .matchIngredients(list)
-      .then((matches) => {
-        if (latest.current === submit) setState({ status: "done", matches });
-      })
-      .catch((e: unknown) => {
-        if (latest.current === submit) setState({ status: "error", error: errorMessage(e) });
-      });
+    dispatch({ type: "submit", list, token });
+    if (list.length > 0) search(list, token);
+  }
+
+  function onRetry() {
+    const token = ++latest.current;
+    dispatch({ type: "retry", token });
+    search(lastList, token);
   }
 
   return (
@@ -84,12 +134,26 @@ export function WhatCanICookPage() {
       </form>
 
       {state.status === "empty-input" && <p className="muted">{EMPTY_INPUT_MESSAGE}</p>}
-      {state.status === "searching" && <p className="muted">Searching…</p>}
-      {state.status === "error" && <p className="error">{state.error}</p>}
+      {state.status === "searching" && (
+        <LoadingState label="Finding recipes" className="cook-loading">
+          {[0, 1, 2].map((i) => (
+            <div className="cook-match cook-match--skeleton" key={i}>
+              <Skeleton shape="block" width="4rem" height="4rem" className="cook-skeleton-photo" />
+              <div className="cook-skeleton-body">
+                <Skeleton width="60%" height="1.25rem" />
+                <Skeleton width="30%" />
+                <Skeleton width="45%" />
+                <Skeleton width="40%" />
+              </div>
+            </div>
+          ))}
+        </LoadingState>
+      )}
+      {state.status === "error" && (
+        <ErrorState message={ERROR_MESSAGE} detail={state.error} onRetry={onRetry} />
+      )}
       {state.status === "done" && state.matches.length === 0 && (
-        <p className="muted" role="status">
-          {NO_MATCHES_MESSAGE}
-        </p>
+        <EmptyState illustration="cook" message={NO_MATCHES_MESSAGE} />
       )}
       {state.status === "done" && state.matches.length > 0 && (
         <ul className="cook-results">

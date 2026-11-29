@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { Button } from "./controls/Button";
 import { hrefFor, type Route } from "../router";
 import "./AppNav.css";
 
@@ -50,9 +51,9 @@ export function AppNav({ route, children }: AppNavProps) {
         <h1 className="app-title">
           <a href={hrefFor({ name: "home" })}>Mom's Recipes</a>
         </h1>
-        <button
+        <Button
           ref={buttonRef}
-          type="button"
+          variant="icon"
           className="menu-button"
           aria-label="Menu"
           aria-expanded={open}
@@ -68,7 +69,7 @@ export function AppNav({ route, children }: AppNavProps) {
               strokeLinecap="round"
             />
           </svg>
-        </button>
+        </Button>
       </div>
       {open && (
         <div className="sidebar-scrim" aria-hidden="true" onClick={() => setOpen(false)} />
