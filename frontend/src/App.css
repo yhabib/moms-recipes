@@ -14,6 +14,15 @@
   max-width: calc(1200px + 2 * var(--space-7));
 }
 
+/* The recipe page fits two columns. */
+.content.content-recipe {
+  max-width: calc(1120px + 2 * var(--space-7));
+}
+
+.content-recipe .recipe-body {
+  max-width: 72ch;
+}
+
 /* Text blocks stay at a readable length inside the wider grid. */
 .content-wide :where(p, .recipe-card-description) {
   max-inline-size: var(--measure);
@@ -87,10 +96,6 @@
   font-weight: var(--weight-display);
 }
 
-.recipe > .recipe-photo {
-  margin-bottom: var(--space-4);
-}
-
 /* Recipe markdown never makes the page wider than the screen. */
 .recipe img {
   max-width: 100%;
@@ -102,41 +107,6 @@
   display: block;
   max-width: 100%;
   overflow-x: auto;
-}
-
-/* Recipe header: the title, then the tags and the servings scaler on one row. */
-.recipe-header {
-  margin-bottom: var(--space-5);
-}
-
-.recipe .recipe-title {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--text-3xl);
-  line-height: var(--leading-3xl);
-  letter-spacing: var(--tracking-3xl);
-}
-
-.recipe-header .added-by-you {
-  margin-bottom: var(--space-3);
-}
-
-.recipe-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-}
-
-.recipe-meta .recipe-tags,
-.recipe-meta .serving-scaler {
-  margin: 0;
-}
-
-.recipe-header .recipe-facts {
-  margin-bottom: 0;
 }
 
 .recipe-actions {
@@ -344,12 +314,6 @@
     font-size: var(--text-xl);
     line-height: var(--leading-xl);
     letter-spacing: var(--tracking-xl);
-  }
-
-  .recipe .recipe-title {
-    font-size: var(--text-2xl);
-    line-height: var(--leading-2xl);
-    letter-spacing: var(--tracking-2xl);
   }
 
   .recipe-body > ul {
