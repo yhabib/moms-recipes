@@ -13,7 +13,7 @@
   color: var(--muted);
   font: inherit;
   font-size: var(--text-xl);
-  line-height: 1;
+  line-height: var(--leading-none);
   cursor: pointer;
 }
 
