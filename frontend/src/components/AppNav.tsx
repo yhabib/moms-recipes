@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { Button } from "./controls/Button";
 import { hrefFor, type Route } from "../router";
 import "./AppNav.css";
 
@@ -11,7 +12,7 @@ type AppNavProps = {
 
 /**
  * The app's navigation. On wide screens it is a sidebar that always shows its
- * content. On phones (see App.css) it is a top bar with the title and a menu
+ * content. On phones and tablets (see AppNav.css) it is a top bar with the title and a menu
  * button that opens and closes a panel holding the same content.
  */
 export function AppNav({ route, children }: AppNavProps) {
@@ -50,9 +51,9 @@ export function AppNav({ route, children }: AppNavProps) {
         <h1 className="app-title">
           <a href={hrefFor({ name: "home" })}>Mom's Recipes</a>
         </h1>
-        <button
+        <Button
           ref={buttonRef}
-          type="button"
+          variant="icon"
           className="menu-button"
           aria-label="Menu"
           aria-expanded={open}
@@ -68,8 +69,11 @@ export function AppNav({ route, children }: AppNavProps) {
               strokeLinecap="round"
             />
           </svg>
-        </button>
+        </Button>
       </div>
+      {open && (
+        <div className="sidebar-scrim" aria-hidden="true" onClick={() => setOpen(false)} />
+      )}
       <div id={panelId} className="sidebar-panel" onClick={onPanelClick}>
         {children}
       </div>

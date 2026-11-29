@@ -1,4 +1,5 @@
 import { useFavourites } from "../favourites";
+import { Button } from "./controls/Button";
 import "./FavouriteButton.css";
 
 /**
@@ -12,15 +13,16 @@ export function FavouriteButton({ recipeId }: { recipeId: string }) {
   if (!signedIn) {
     return (
       <div className="favourite no-print">
-        <button
-          type="button"
+        <Button
+          variant="icon"
+          size="small"
           className="favourite-button"
           disabled
           aria-label="Sign in to save favourites"
           title="Sign in to save favourites"
         >
           <span aria-hidden="true">♡</span>
-        </button>
+        </Button>
       </div>
     );
   }
@@ -29,8 +31,9 @@ export function FavouriteButton({ recipeId }: { recipeId: string }) {
   const label = favourite ? "Remove from favourites" : "Add to favourites";
   return (
     <div className="favourite no-print">
-      <button
-        type="button"
+      <Button
+        variant="icon"
+        size="small"
         className={favourite ? "favourite-button favourited" : "favourite-button"}
         aria-pressed={favourite}
         aria-label={label}
@@ -39,7 +42,7 @@ export function FavouriteButton({ recipeId }: { recipeId: string }) {
         onClick={() => void toggleFavourite(recipeId)}
       >
         <span aria-hidden="true">{favourite ? "♥" : "♡"}</span>
-      </button>
+      </Button>
       {error !== null && (
         <span role="alert" className="error favourite-error">
           {error}
