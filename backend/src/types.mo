@@ -102,4 +102,37 @@ module {
     /// Time the note was added: nanoseconds since 1970-01-01 UTC.
     createdAt : Int;
   };
+
+  /// How many recipes carry a tag.
+  public type TagCount = {
+    /// The tag as stored (trimmed, lowercase).
+    tag : Text;
+    /// Number of recipes that have the tag.
+    count : Nat;
+  };
+
+  /// How many users marked a recipe as favourite.
+  public type FavouriteCount = {
+    /// Id of the recipe.
+    id : Text;
+    /// Title of the recipe.
+    title : Text;
+    /// Number of principals that have the recipe in their favourites; at least 1.
+    count : Nat;
+  };
+
+  /// Statistics about the recipe catalog, returned by `getStats`.
+  public type RecipeStats = {
+    /// Placeholder, seed and added recipes (the length of `listRecipes`).
+    totalRecipes : Nat;
+    /// Recipes added through `addRecipe` that still exist.
+    userRecipes : Nat;
+    /// The most used tags, at most 10, most used first, ties by tag.
+    topTags : [TagCount];
+    /// The most favourited recipes, at most 10, most favourited first, ties in `listRecipes` order.
+    topFavourites : [FavouriteCount];
+    /// Time the newest still existing added recipe was added, in nanoseconds
+    /// since 1970-01-01 UTC; `null` when no recipe has a recorded add time.
+    newestRecipeAt : ?Int;
+  };
 };

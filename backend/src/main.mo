@@ -10,6 +10,7 @@ import SeedRecipes "lib/SeedRecipes";
 import NotesMixin "mixins/Notes";
 import RecipeImportMixin "mixins/RecipeImport";
 import RecipesMixin "mixins/Recipes";
+import StatsMixin "mixins/Stats";
 import Types "types";
 
 actor {
@@ -70,6 +71,9 @@ actor {
   // actor state; they are served first, followed by the added recipes. They
   // have no photos.
   include RecipesMixin(Array.concat(PlaceholderRecipes.all, SeedRecipes.all), addedRecipesWithAuthor, recipePhotos, favouritesByUser, recipeAddedAt);
+
+  // Recipe statistics: counts, top tags, top favourites, newest add time.
+  include StatsMixin(Array.concat(PlaceholderRecipes.all, SeedRecipes.all), addedRecipesWithAuthor, favouritesByUser, recipeAddedAt);
 
   // Notes on recipes: add, list and delete.
   include NotesMixin(Array.concat(PlaceholderRecipes.all, SeedRecipes.all), addedRecipesWithAuthor, recipeNotes);
