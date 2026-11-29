@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Button } from "./controls/Button";
 import "./IngredientChecklist.css";
 
 /**
@@ -36,13 +37,9 @@ export function IngredientChecklist({ ingredients }: { ingredients: string[] }) 
       <div className="ingredient-checklist-header">
         <h2>Ingredients</h2>
         {checked.size > 0 && (
-          <button
-            type="button"
-            className="ingredient-checklist-clear"
-            onClick={uncheckAll}
-          >
+          <Button variant="secondary" size="small" onClick={uncheckAll}>
             Uncheck all
-          </button>
+          </Button>
         )}
       </div>
       {ingredients.length === 0 ? (

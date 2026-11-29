@@ -18,38 +18,6 @@
   outline: none;
 }
 
-.shopping-list-clear {
-  box-sizing: border-box;
-  min-height: var(--tap-target);
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  letter-spacing: var(--tracking-sm);
-  font-weight: var(--weight-strong);
-  cursor: pointer;
-}
-
-.shopping-list-clear:hover:not(:disabled) {
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-
-.shopping-list-clear:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.shopping-list-clear:disabled {
-  border-color: var(--border);
-  color: var(--muted);
-  cursor: not-allowed;
-}
-
 .shopping-list-recipe {
   margin: 0 0 var(--space-4);
   padding: var(--space-2) var(--space-5);
