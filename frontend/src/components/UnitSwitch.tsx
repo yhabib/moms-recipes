@@ -1,4 +1,5 @@
 import type { UnitSystem } from "../convertUnits";
+import { Button } from "./controls/Button";
 import "./UnitSwitch.css";
 
 const OPTIONS: { system: UnitSystem; label: string }[] = [
@@ -16,15 +17,15 @@ export function UnitSwitch({
   return (
     <div className="unit-switch" role="group" aria-label="Units">
       {OPTIONS.map(({ system, label }) => (
-        <button
+        <Button
           key={system}
-          type="button"
-          className={value === system ? "unit-switch-button unit-switch-button-selected" : "unit-switch-button"}
+          variant="ghost"
+          size="small"
           aria-pressed={value === system}
           onClick={() => onChange(system)}
         >
           {label}
-        </button>
+        </Button>
       ))}
     </div>
   );
