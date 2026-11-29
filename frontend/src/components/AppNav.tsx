@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { hrefFor, type Route } from "../router";
+import "./AppNav.css";
 
 type AppNavProps = {
   /** The current route; the menu closes whenever it changes. */

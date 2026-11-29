@@ -7,7 +7,7 @@
 .recipe-photo--hero {
   aspect-ratio: 16 / 9;
   max-height: 360px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 
 .recipe-photo--card {
@@ -23,14 +23,14 @@ img.recipe-photo {
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  line-height: 1;
+  line-height: var(--leading-none);
   user-select: none;
 }
 
 .recipe-photo--hero.recipe-photo__placeholder {
-  font-size: clamp(3rem, 12vw, 7rem);
+  font-size: var(--text-display-fluid);
 }
 
 .recipe-photo--card.recipe-photo__placeholder {
-  font-size: 3rem;
+  font-size: var(--text-display);
 }

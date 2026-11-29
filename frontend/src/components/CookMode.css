@@ -13,8 +13,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 12px 24px;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
   border-bottom: 1px solid var(--border);
   background: var(--panel);
 }
@@ -25,23 +25,23 @@
 
 .cook-mode-title {
   margin: 0;
-  font-size: 1.25rem;
-  line-height: 1.3;
+  font-size: var(--text-ui-2xl);
+  line-height: var(--leading-title);
   overflow-wrap: anywhere;
 }
 
 .cook-mode-progress {
-  margin: 2px 0 0;
+  margin: var(--space-0-5) 0 0;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--text-ui-md);
 }
 
 .cook-mode-exit {
   flex: none;
   min-height: 44px;
-  padding: 8px 18px;
+  padding: var(--space-2) var(--space-4-25);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bg);
   color: var(--fg);
   font: inherit;
@@ -63,8 +63,8 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 32px;
+  gap: var(--space-5);
+  padding: var(--space-6);
   overflow-y: auto;
 }
 
@@ -76,8 +76,8 @@
   max-width: 48rem;
   width: 100%;
   margin: 0 auto;
-  font-size: clamp(1.375rem, 4vw, 2rem);
-  line-height: 1.45;
+  font-size: var(--text-cook-step);
+  line-height: var(--leading-step);
   overflow-wrap: anywhere;
 }
 
@@ -95,7 +95,7 @@
 
 .cook-mode-nav {
   display: flex;
-  gap: 16px;
+  gap: var(--space-4);
   max-width: 48rem;
   width: 100%;
   margin: 0 auto;
@@ -104,13 +104,13 @@
 .cook-mode-button {
   flex: 1;
   min-height: 64px;
-  padding: 12px 24px;
+  padding: var(--space-3) var(--space-5);
   border: 2px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--panel);
   color: var(--fg);
   font: inherit;
-  font-size: 1.25rem;
+  font-size: var(--text-ui-2xl);
   font-weight: 600;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -146,13 +146,13 @@
   margin: 0;
   text-align: center;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-ui-sm);
 }
 
 .cook-mode-panel {
   flex: none;
   width: min(22rem, 35vw);
-  padding: 24px;
+  padding: var(--space-5);
   border-left: 1px solid var(--border);
   background: var(--panel);
   overflow-y: auto;
@@ -161,7 +161,7 @@
 
 @media (max-width: 699px) {
   .cook-mode-header {
-    padding: 10px 16px;
+    padding: var(--space-2-5) var(--space-4);
   }
 
   .cook-mode-body {
@@ -172,13 +172,13 @@
   .cook-mode-main {
     flex: none;
     min-height: 60vh;
-    padding: 20px 16px;
+    padding: var(--space-4-5) var(--space-4);
     overflow-y: visible;
   }
 
   .cook-mode-panel {
     width: auto;
-    padding: 16px;
+    padding: var(--space-4);
     border-left: none;
     border-top: 1px solid var(--border);
     overflow-y: visible;
