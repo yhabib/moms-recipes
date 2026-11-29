@@ -1,3 +1,25 @@
+/* Hidden off screen until it gets keyboard focus. */
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  transform: translateY(-200%);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-4);
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border-strong);
+}
+
+.skip-link:focus {
+  transform: none;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
 /* The main column is centered next to the sidebar, and its text lines stay
    at a readable length of about 70 characters. */
 .content {
@@ -10,6 +32,11 @@
 }
 
 /* The home page grid may use more of the main column. */
+/* Focused only by script after navigation, so it needs no ring. */
+.content:focus {
+  outline: none;
+}
+
 .content.content-wide {
   max-width: calc(1200px + 2 * var(--space-7));
 }
@@ -280,12 +307,17 @@
 }
 
 .form-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
   color: var(--muted);
 }
 
 .button-primary {
   border: none;
   border-radius: var(--radius);
+  min-height: var(--tap-target);
   padding: var(--space-3) var(--space-5);
   background: var(--accent);
   color: var(--accent-fg);
@@ -328,10 +360,6 @@
     letter-spacing: var(--tracking-lg);
   }
 
-  .button-primary {
-    min-height: 44px;
-  }
-
   /* Save fills the width, Cancel sits below it as a full-width target. */
   .form-actions {
     flex-direction: column;
@@ -339,12 +367,6 @@
     gap: var(--space-2);
   }
 
-  .form-actions a {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
 
   /* Links in running text get a taller hit area without moving the text. */
   .content p a:not([class]),
