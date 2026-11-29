@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
 import { useFavourites } from "../favourites";
 import { RecipeList } from "./RecipeList";
 import { SidebarSection } from "./SidebarSection";
+import { EmptyState, ErrorState, LoadingState, Skeleton } from "./StatusStates";
 import "./FavouritesList.css";
 
 /**
@@ -9,29 +9,44 @@ import "./FavouritesList.css";
  * by the shared favourites store. Renders nothing when nobody is signed in.
  */
 export function FavouritesList({ activeId }: { activeId: string | null }) {
-  const { signedIn, favourites, error } = useFavourites();
+  const { signedIn, favourites, error, reload } = useFavourites();
   if (!signedIn) return null;
 
-  let status: ReactNode = null;
+  let body;
   if (favourites === null) {
     // A failed add or remove keeps the list and is shown by the heart button;
     // only a failed load leaves the list empty.
-    status =
+    body =
       error !== null ? (
-        <p className="error">Could not load your favourites: {error}</p>
+        <ErrorState
+          compact
+          message="Could not load your favourites."
+          detail={error}
+          onRetry={reload}
+        />
       ) : (
-        <p className="muted">Loading…</p>
+        <LoadingState
+          label="Loading favourites"
+          className="favourites__loading"
+        >
+          <Skeleton />
+          <Skeleton />
+          <Skeleton />
+        </LoadingState>
       );
   } else if (favourites.length === 0) {
-    status = <p className="muted">No favourites yet. Tap ♡ on a recipe to add it.</p>;
+    body = (
+      <EmptyState
+        compact
+        illustration="favourites"
+        message="No favourites yet. Tap ♡ on a recipe to keep it here."
+      />
+    );
+  } else {
+    body = (
+      <RecipeList recipes={favourites} activeId={activeId} label="Favourites" />
+    );
   }
 
-  return (
-    <SidebarSection title="Favourites">
-      {status && <div className="favourites">{status}</div>}
-      {favourites !== null && favourites.length > 0 && (
-        <RecipeList recipes={favourites} activeId={activeId} label="Favourites" />
-      )}
-    </SidebarSection>
-  );
+  return <SidebarSection title="Favourites">{body}</SidebarSection>;
 }
