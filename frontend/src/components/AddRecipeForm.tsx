@@ -42,6 +42,11 @@ export interface RecipeFormProps {
   submitLabel: string;
   /** Shows the optional "Photo" field and sends the chosen photo. */
   withPhoto?: boolean;
+  /**
+   * The recipe's saved photo, shown in the Photo section and kept when no new
+   * photo is chosen. The caller owns the URL and revokes it.
+   */
+  currentPhotoUrl?: string | null;
   /** Where "Cancel" goes. Defaults to the home page. */
   cancelHref?: string;
   /**
@@ -57,6 +62,7 @@ export function RecipeForm({
   heading,
   submitLabel,
   withPhoto = false,
+  currentPhotoUrl = null,
   cancelHref = hrefFor({ name: "home" }),
   onSave,
 }: RecipeFormProps) {
@@ -107,6 +113,8 @@ export function RecipeForm({
     ingredients,
     steps,
   };
+  // A new photo (chosen or being prepared) hides the current one.
+  const showNew = chosenPhoto !== null || preparingPhoto;
   const formRef = useRef<HTMLFormElement>(null);
   const submitTried = useRef(false);
   // Fields the user has typed in; blur only validates those (or all after a submit).
@@ -381,7 +389,9 @@ export function RecipeForm({
           <div className="field">
             <label htmlFor="recipe-photo">Photo</label>
             <p className="field-hint" id="recipe-photo-hint">
-              Optional. Drag a photo in or choose one; it is resized to at most 1200 px.
+              {currentPhotoUrl
+                ? "Optional. Drag in or choose a new photo to replace the current one; it is resized to at most 1200 px."
+                : "Optional. Drag a photo in or choose one; it is resized to at most 1200 px."}
             </p>
             <PhotoDropZone
               id="recipe-photo"
@@ -389,11 +399,12 @@ export function RecipeForm({
                 errors.photo ? "recipe-photo-hint recipe-photo-error" : "recipe-photo-hint"
               }
               invalid={!!errors.photo}
-              previewUrl={chosenPhoto?.previewUrl ?? null}
-              previewAlt="Preview of the chosen photo"
+              previewUrl={showNew ? (chosenPhoto?.previewUrl ?? null) : currentPhotoUrl}
+              previewAlt={showNew ? "Preview of the chosen photo" : "Current photo"}
               busy={preparingPhoto}
               onFile={(file) => void handlePhotoFile(file)}
               onRemove={removePhoto}
+              removeLabel={currentPhotoUrl ? "Keep current photo" : "Remove photo"}
             />
             {errors.photo && (
               <p id="recipe-photo-error" className="field-error">
