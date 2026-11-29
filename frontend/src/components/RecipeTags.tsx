@@ -1,3 +1,4 @@
+import "./RecipeTags.css";
 /** A row of short labels for a recipe, such as "soup" or "vegetarian". Renders nothing without tags. */
 export function RecipeTags({ tags }: { tags: string[] }) {
   if (tags.length === 0) return null;

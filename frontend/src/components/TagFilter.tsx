@@ -1,3 +1,4 @@
+import "./TagFilter.css";
 type TagFilterProps = {
   /** The tags to offer, in display order. */
   tags: string[];

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { Recipe } from "../backend/api/backend";
 import { ingredientLines, scaleRecipeMarkdown } from "../scaleIngredients";
 import { addRecipeToShoppingList } from "../shoppingList";
+import "./AddToShoppingListButton.css";
 
 /**
  * Puts the recipe's ingredients, scaled to the servings shown, on the shopping list.

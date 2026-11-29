@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   min-height: 44px;
 }
 
@@ -12,13 +12,13 @@
 
 .ingredient-checklist-clear {
   min-height: 36px;
-  padding: 4px 14px;
+  padding: var(--space-1) var(--space-3-5);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--panel);
   color: var(--fg);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--text-ui-sm);
   cursor: pointer;
 }
 
@@ -33,7 +33,7 @@
 
 .ingredient-checklist-list {
   list-style: none;
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   padding: 0;
 }
 
@@ -44,9 +44,9 @@
 .ingredient-checklist-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   min-height: 48px;
-  padding: 6px 4px;
+  padding: var(--space-1-5) var(--space-1);
   box-sizing: border-box;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
