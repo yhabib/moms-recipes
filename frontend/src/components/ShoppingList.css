@@ -13,9 +13,13 @@
   line-height: var(--leading-tight);
 }
 
+.shopping-list-header h2:focus {
+  outline: none;
+}
+
 .shopping-list-clear {
   box-sizing: border-box;
-  min-height: 40px;
+  min-height: var(--tap-target);
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--accent);
   border-radius: var(--radius);
@@ -33,7 +37,7 @@
 }
 
 .shopping-list-clear:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -69,6 +73,9 @@
 }
 
 .shopping-list-recipe-title a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
   color: var(--accent);
   text-decoration: none;
 }
@@ -78,7 +85,7 @@
 }
 
 .shopping-list-recipe-title a:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -109,7 +116,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 44px;
+  min-height: var(--tap-target);
   padding: var(--space-2) 0;
   box-sizing: border-box;
   line-height: var(--leading-normal);
@@ -127,7 +134,7 @@
 }
 
 .shopping-list-box:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -143,10 +150,6 @@
 @media (max-width: 640px) {
   .shopping-list-header h2 {
     font-size: var(--text-lg);
-  }
-
-  .shopping-list-clear {
-    min-height: 44px;
   }
 
   .shopping-list-recipe {
