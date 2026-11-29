@@ -7,6 +7,7 @@ import Text "mo:core/Text";
 import Time "mo:core/Time";
 import Catalog "../lib/Catalog";
 import Favourites "../lib/Favourites";
+import Limits "../lib/Limits";
 import RecipesLib "../lib/Recipes";
 import RecipeVersionsLib "../lib/RecipeVersions";
 import Search "../lib/Search";
@@ -18,7 +19,8 @@ import Types "../types";
 /// the persistent `photos` map from recipe id to that recipe's photo, and the
 /// persistent `favourites` store, keyed by the caller's principal, and the
 /// persistent `addedAt` map from recipe id to the time the recipe was added,
-/// and the persistent `versions` store of previous recipe versions.
+/// and the persistent `versions` store of previous recipe versions, and the
+/// persistent `limits` store of daily write counts per caller.
 mixin (
   placeholders : [Types.Recipe],
   added : List.List<Types.Recipe>,
@@ -26,6 +28,7 @@ mixin (
   favourites : Favourites.Store,
   addedAt : Map.Map<Text, Int>,
   versions : RecipeVersionsLib.Store,
+  limits : Limits.Store,
 ) {
   let signInError = "Sign in to save favourites.";
 
@@ -80,8 +83,10 @@ mixin (
   /// Adds a recipe and returns its id, or a readable error if the input is invalid.
   /// The caller must be signed in (not the anonymous principal) and is stored as
   /// the recipe's `author`.
+  // Limited per caller per day (see `Limits.mo`).
   public shared ({ caller }) func addRecipe(input : Types.NewRecipe) : async Result.Result<Text, Text> {
     if (Principal.isAnonymous(caller)) return #err("Sign in to add a recipe");
+    switch (Limits.take(limits, caller, #addRecipe, Time.now())) { case (#err(e)) return #err(e); case (#ok) {} };
     switch (RecipesLib.create(input, caller, func id = findRecipe(id) != null)) {
       case (#err(e)) #err(e);
       case (#ok(recipe)) {
@@ -98,8 +103,10 @@ mixin (
 
   /// Adds a recipe to the caller's favourites. Anonymous callers and unknown
   /// recipe ids get `#err`; adding a recipe that is already a favourite is `#ok`.
+  // Limited per caller per day (see `Limits.mo`).
   public shared ({ caller }) func addFavourite(recipeId : Text) : async Result.Result<(), Text> {
     if (Principal.isAnonymous(caller)) return #err(signInError);
+    switch (Limits.take(limits, caller, #favourite, Time.now())) { case (#err(e)) return #err(e); case (#ok) {} };
     if (findRecipe(recipeId) == null) return #err("Recipe not found.");
     Favourites.add(favourites, caller, recipeId);
     #ok;
@@ -107,8 +114,10 @@ mixin (
 
   /// Removes a recipe from the caller's favourites. Anonymous callers get
   /// `#err`; removing an id that is not a favourite is `#ok`.
+  // Limited per caller per day (see `Limits.mo`).
   public shared ({ caller }) func removeFavourite(recipeId : Text) : async Result.Result<(), Text> {
     if (Principal.isAnonymous(caller)) return #err(signInError);
+    switch (Limits.take(limits, caller, #favourite, Time.now())) { case (#err(e)) return #err(e); case (#ok) {} };
     Favourites.remove(favourites, caller, recipeId);
     #ok;
   };
@@ -146,7 +155,9 @@ mixin (
   /// `photo = null` keeps it. Each successful call first keeps the recipe as it
   /// was before as a new version (see `listRecipeVersions`). Returns `#err`
   /// with a short message otherwise and keeps no version.
+  // Limited per caller per day (see `Limits.mo`).
   public shared ({ caller }) func updateRecipe(id : Text, input : Types.NewRecipe) : async Result.Result<(), Text> {
+    switch (Limits.take(limits, caller, #updateRecipe, Time.now())) { case (#err(e)) return #err(e); case (#ok) {} };
     let i = switch (editableIndex(id, caller)) {
       case (#ok(i)) i;
       case (#err(e)) return #err(e);
@@ -168,7 +179,9 @@ mixin (
   /// Deletes the recipe with this id, its photo and its versions. Only the recipe's author
   /// may call it (see `canEditRecipe`); the other recipes keep their order.
   /// Returns `#err` with a short message otherwise.
+  // Limited per caller per day (see `Limits.mo`).
   public shared ({ caller }) func deleteRecipe(id : Text) : async Result.Result<(), Text> {
+    switch (Limits.take(limits, caller, #deleteRecipe, Time.now())) { case (#err(e)) return #err(e); case (#ok) {} };
     switch (editableIndex(id, caller)) {
       case (#err(e)) #err(e);
       case (#ok(_)) {
