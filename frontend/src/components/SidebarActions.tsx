@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Button, buttonClassName } from "./controls/Button";
 import { hrefFor, type Route } from "../router";
 import "./SidebarActions.css";
 
@@ -60,16 +61,16 @@ export function SidebarActions({ route, canSurprise, onSurprise }: SidebarAction
   return (
     <div className="sidebar-actions">
       <a
-        className={route.name === "newRecipe" ? "add-recipe-link active" : "add-recipe-link"}
+        className={buttonClassName({ variant: "secondary", className: "sidebar-link" })}
         href={hrefFor({ name: "newRecipe" })}
         aria-current={route.name === "newRecipe" ? "page" : undefined}
       >
         {plusIcon}
         Add a recipe
       </a>
-      <button
-        type="button"
-        className="surprise-button"
+      <Button
+        variant="secondary"
+        className="sidebar-link"
         onClick={onSurprise}
         disabled={!canSurprise}
         aria-label="Open a random recipe"
@@ -77,9 +78,9 @@ export function SidebarActions({ route, canSurprise, onSurprise }: SidebarAction
       >
         {shuffleIcon}
         Surprise me
-      </button>
+      </Button>
       <a
-        className={route.name === "shoppingList" ? "shopping-list-link active" : "shopping-list-link"}
+        className={buttonClassName({ variant: "secondary", className: "sidebar-link" })}
         href={hrefFor({ name: "shoppingList" })}
         aria-current={route.name === "shoppingList" ? "page" : undefined}
       >
@@ -87,7 +88,7 @@ export function SidebarActions({ route, canSurprise, onSurprise }: SidebarAction
         Shopping list
       </a>
       <a
-        className={route.name === "cook" ? "cook-link active" : "cook-link"}
+        className={buttonClassName({ variant: "secondary", className: "sidebar-link" })}
         href={hrefFor({ name: "cook" })}
         aria-current={route.name === "cook" ? "page" : undefined}
       >
