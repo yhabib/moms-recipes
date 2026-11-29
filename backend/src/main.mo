@@ -55,8 +55,11 @@ actor {
   // when listing.
   let favouritesByUser = Map.empty<Principal, Set.Set<Text>>();
 
+  // Time (`Time.now()`, nanoseconds since 1970) at which each recipe in `addedRecipesWithAuthor` was added through `addRecipe`, keyed by recipe id. Recipes added before this map existed, and placeholder and seed recipes, have no entry.
+  let recipeAddedAt = Map.empty<Text, Int>();
+
   // The placeholder and seed recipes are hard-coded in the code, not stored in
   // actor state; they are served first, followed by the added recipes. They
   // have no photos.
-  include RecipesMixin(Array.concat(PlaceholderRecipes.all, SeedRecipes.all), addedRecipesWithAuthor, recipePhotos, favouritesByUser);
+  include RecipesMixin(Array.concat(PlaceholderRecipes.all, SeedRecipes.all), addedRecipesWithAuthor, recipePhotos, favouritesByUser, recipeAddedAt);
 };
