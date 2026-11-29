@@ -82,8 +82,47 @@ describe("dark theme tokens", () => {
 
 describe("light theme tokens", () => {
   it("keeps the light look unchanged", () => {
-    expect(light["--border-strong"]).toBe("#e5d5bd");
-    expect(light["--hover-bg"]).toBe("#e5d5bd");
+        expect(light["--hover-bg"]).toBe("#e5d5bd");
     expect(light["--photo-filter"]).toBe("none");
+  });
+});
+
+const themes = { light: { ...light }, dark: { ...light, ...dark } } as const;
+
+function themeContrast(theme: Record<string, string>, a: string, b: string): number {
+  const x = luminance(theme[a]);
+  const y = luminance(theme[b]);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+describe.each(Object.entries(themes))("%s theme accessibility", (_name, theme) => {
+  const textPairs = [
+    ["--fg", "--bg"],
+    ["--fg", "--panel"],
+    ["--muted", "--bg"],
+    ["--muted", "--panel"],
+    ["--accent", "--bg"],
+    ["--accent", "--panel"],
+    ["--accent-fg", "--accent"],
+    ["--danger", "--bg"],
+    ["--danger", "--panel"],
+  ];
+  it.each(textPairs)("text %s on %s is at least 4.5:1", (a, b) => {
+    expect(themeContrast(theme, a, b)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  const surfaces = ["--bg", "--panel", "--accent-soft"];
+  it.each(surfaces)("--border-strong against %s is at least 3:1", (s) => {
+    expect(themeContrast(theme, "--border-strong", s)).toBeGreaterThanOrEqual(3);
+  });
+  it.each(surfaces)("focus ring color (--accent) against %s is at least 3:1", (s) => {
+    expect(themeContrast(theme, "--accent", s)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("accessibility tokens", () => {
+  it("defines the tap target and focus ring color", () => {
+    expect(light["--tap-target"]).toBe("44px");
+    expect(light["--focus-ring-color"]).toBe("var(--accent)");
   });
 });

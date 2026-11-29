@@ -92,3 +92,9 @@ time,
 data {
   font-variant-numeric: tabular-nums lining-nums;
 }
+
+/* Global keyboard focus ring. Components may override the offset (for example inside a tight bar) but must keep a visible ring. */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
