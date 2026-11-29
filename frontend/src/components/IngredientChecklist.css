@@ -9,30 +9,8 @@
 .cook-mode .ingredient-checklist-header h2 {
   margin: 0;
   font-size: var(--text-xl);
-  line-height: var(--leading-tight);
-}
-
-.ingredient-checklist-clear {
-  min-height: var(--tap-target);
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  font-size: var(--text-ui-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.ingredient-checklist-clear:hover {
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-
-.ingredient-checklist-clear:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
+  line-height: var(--leading-xl);
+  letter-spacing: var(--tracking-xl);
 }
 
 .ingredient-checklist-list {
@@ -51,7 +29,10 @@
   gap: var(--space-3);
   min-height: 48px;
   padding: var(--space-2) 0;
-  line-height: var(--leading-normal);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  letter-spacing: var(--tracking-base);
+  max-inline-size: var(--measure);
   box-sizing: border-box;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -72,6 +53,7 @@
 }
 
 .ingredient-checklist-text {
+  font-variant-numeric: tabular-nums lining-nums;
   overflow-wrap: anywhere;
 }
 
@@ -83,5 +65,7 @@
 @media (max-width: 640px) {
   .cook-mode .ingredient-checklist-header h2 {
     font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+    letter-spacing: var(--tracking-lg);
   }
 }

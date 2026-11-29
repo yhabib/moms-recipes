@@ -44,20 +44,6 @@
 
 .cook-mode-exit {
   flex: none;
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.cook-mode-exit:hover {
-  background: var(--accent);
-  color: var(--accent-fg);
 }
 
 .cook-mode-body {
@@ -115,53 +101,6 @@
 
 .cook-mode-button {
   flex: 1;
-  min-height: 64px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  font-size: var(--text-lg);
-  line-height: var(--leading-lg);
-  letter-spacing: var(--tracking-lg);
-  font-weight: var(--weight-strong);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.cook-mode-button:hover:not(:disabled) {
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-
-.cook-mode-button:disabled {
-  border-color: var(--border);
-  color: var(--muted);
-  cursor: not-allowed;
-}
-
-.cook-mode-button-primary {
-  border: none;
-  padding: var(--space-3) var(--space-5);
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-
-.cook-mode-button-primary:hover:not(:disabled) {
-  filter: brightness(1.1);
-}
-
-.cook-mode-button-primary:disabled {
-  background: var(--accent);
-  color: var(--accent-fg);
-  opacity: 0.6;
-}
-
-.cook-mode-exit:focus-visible,
-.cook-mode-button:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
 }
 
 .cook-mode-note {
@@ -212,13 +151,5 @@
     border-left: none;
     border-top: 1px solid var(--border);
     overflow-y: visible;
-  }
-
-  .cook-mode-exit {
-    min-height: 44px;
-  }
-
-  .cook-mode-button {
-    min-height: 56px;
   }
 }
