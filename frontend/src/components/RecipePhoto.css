@@ -12,9 +12,12 @@
 
 .recipe-photo--card {
   aspect-ratio: 4 / 3;
+  height: auto;
+  flex-shrink: 0;
 }
 
 img.recipe-photo {
+  height: auto;
   object-fit: cover;
 }
 
@@ -22,8 +25,10 @@ img.recipe-photo {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
-  line-height: var(--leading-none);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  letter-spacing: var(--tracking-3xl);
   user-select: none;
 }
 

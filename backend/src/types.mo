@@ -22,6 +22,19 @@ module {
     difficulty : ?Difficulty;
   };
 
+  /// A previous version of a user-added recipe, kept when `updateRecipe` replaced it.
+  public type RecipeVersion = {
+    /// Per-recipe version number: 1 for the first version kept, then 2, 3, ... Numbers are never reused or renumbered while the recipe exists.
+    version : Nat;
+    /// Time (`Time.now()`, nanoseconds since 1970-01-01 UTC) of the `updateRecipe` call that replaced this version.
+    replacedAt : Int;
+    /// The recipe exactly as it was stored before that update (no photo).
+    recipe : Recipe;
+  };
+
+  /// Entry returned by `listRecipeVersions`.
+  public type RecipeVersionSummary = { version : Nat; replacedAt : Int; title : Text };
+
   /// An image attached to a recipe. `data` holds the raw file bytes.
   public type Photo = {
     /// MIME type: "image/jpeg", "image/png" or "image/webp".

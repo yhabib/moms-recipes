@@ -1,0 +1,53 @@
+.recipe-card-skeleton__photo,
+.recipe-card-skeleton__title,
+.recipe-card-skeleton__line {
+  animation: recipe-card-skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+.recipe-card-skeleton__photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--border);
+}
+
+/* The padding matches the real card; only the content box is painted. */
+.recipe-card-skeleton__title,
+.recipe-card-skeleton__line {
+  box-sizing: content-box;
+  background: var(--border);
+  background-clip: content-box;
+  border-radius: var(--radius);
+  height: 1.25rem;
+}
+
+.recipe-card-skeleton__title {
+  padding: var(--space-3) var(--space-4);
+}
+
+.recipe-card-skeleton__line {
+  padding: var(--space-2) var(--space-4) 0;
+  height: 0.875rem;
+}
+
+.recipe-card-skeleton__line:last-child {
+  width: 60%;
+  padding-bottom: var(--space-4);
+}
+
+@keyframes recipe-card-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recipe-card-skeleton__photo,
+  .recipe-card-skeleton__title,
+  .recipe-card-skeleton__line {
+    animation: none;
+  }
+}

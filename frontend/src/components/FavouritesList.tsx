@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useFavourites } from "../favourites";
-import { hrefFor } from "../router";
+import { RecipeList } from "./RecipeList";
+import { SidebarSection } from "./SidebarSection";
 import "./FavouritesList.css";
 
 /**
@@ -26,26 +27,11 @@ export function FavouritesList({ activeId }: { activeId: string | null }) {
   }
 
   return (
-    <div className="favourites">
-      <h2 className="sidebar-heading">Favourites</h2>
-      {status}
+    <SidebarSection title="Favourites">
+      {status && <div className="favourites">{status}</div>}
       {favourites !== null && favourites.length > 0 && (
-        <nav aria-label="Favourites">
-          <ul className="recipe-list">
-            {favourites.map((r) => (
-              <li key={r.id}>
-                <a
-                  className={r.id === activeId ? "recipe-link active" : "recipe-link"}
-                  href={hrefFor({ name: "recipe", id: r.id })}
-                  aria-current={r.id === activeId ? "page" : undefined}
-                >
-                  {r.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <RecipeList recipes={favourites} activeId={activeId} label="Favourites" />
       )}
-    </div>
+    </SidebarSection>
   );
 }
