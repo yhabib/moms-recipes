@@ -2,3 +2,13 @@
   color: var(--muted);
   font-size: var(--text-ui-sm);
 }
+
+.recipe-actions .ui-button {
+  height: auto;
+  min-height: var(--tap-target);
+}
+
+.recipe-actions .ui-button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

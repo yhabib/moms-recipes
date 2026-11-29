@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import Markdown from "react-markdown";
 import { backend } from "./backend";
 import type { Recipe, RecipeSummary } from "./backend/api/backend";
@@ -48,6 +48,17 @@ type SearchState =
 
 function App() {
   const route = useRoute();
+  const mainRef = useRef<HTMLElement>(null);
+  const lastRouteKey = useRef(hrefFor(route));
+  const routeKey = hrefFor(route);
+
+  // After a route change, move focus to the page so keyboard and screen reader users
+  // land on it instead of on a link that may have vanished. Not on the first render.
+  useEffect(() => {
+    if (lastRouteKey.current === routeKey) return;
+    lastRouteKey.current = routeKey;
+    mainRef.current?.focus();
+  }, [routeKey]);
   const [recipes, setRecipes] = useState<RecipeSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -141,6 +152,17 @@ function App() {
 
   return (
     <div className="layout">
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          // The hash router would read "#main-content" as a page path, so focus <main> instead.
+          event.preventDefault();
+          mainRef.current?.focus();
+        }}
+      >
+        Skip to main content
+      </a>
       <AppNav route={route}>
         <AuthButton />
         <SidebarSection title="Actions">
@@ -162,7 +184,7 @@ function App() {
           />
         </SidebarSection>
       </AppNav>
-      <main className={route.name === "home" ? "content content-wide" : route.name === "recipe" ? "content content-recipe" : "content"}>
+      <main id="main-content" tabIndex={-1} ref={mainRef} className={route.name === "home" ? "content content-wide" : route.name === "recipe" ? "content content-recipe" : "content"}>
         {error && <p className="error">Could not reach the backend: {error}</p>}
         <Page route={route} recipes={recipes} failed={error !== null} />
       </main>
@@ -250,6 +272,14 @@ function RecipePage({ id }: { id: string }) {
   return <RecipeView key={id} recipe={state.recipe} />;
 }
 
+/** Markdown images always get an alt attribute; an image without alt text is decorative. */
+const markdownComponents = {
+  img: (props: ComponentPropsWithoutRef<"img"> & { node?: unknown }) => {
+    const { alt, src, title, width, height } = props;
+    return <img alt={alt ?? ""} src={src} title={title} width={width} height={height} />;
+  },
+};
+
 function RecipeView({ recipe }: { recipe: Recipe }) {
   const baseServings = Number(recipe.servings);
   const [servings, setServings] = useState(baseServings);
@@ -310,22 +340,22 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
         <>
           {parts.intro.trim() !== "" && (
             <div className="recipe-body">
-              <Markdown>{parts.intro}</Markdown>
+              <Markdown components={markdownComponents}>{parts.intro}</Markdown>
             </div>
           )}
           <RecipeColumns
-            ingredients={<Markdown>{parts.ingredients}</Markdown>}
-            steps={<Markdown>{parts.steps}</Markdown>}
+            ingredients={<Markdown components={markdownComponents}>{parts.ingredients}</Markdown>}
+            steps={<Markdown components={markdownComponents}>{parts.steps}</Markdown>}
           />
           {parts.rest.trim() !== "" && (
             <div className="recipe-body">
-              <Markdown>{parts.rest}</Markdown>
+              <Markdown components={markdownComponents}>{parts.rest}</Markdown>
             </div>
           )}
         </>
       ) : (
         <div className="recipe-body">
-          <Markdown>{body}</Markdown>
+          <Markdown components={markdownComponents}>{body}</Markdown>
         </div>
       )}
       {cooking && <CookMode title={recipe.title} markdown={markdown} onExit={() => setCooking(false)} />}
