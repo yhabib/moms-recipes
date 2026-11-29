@@ -35,6 +35,7 @@ import { scaleRecipeMarkdown, withServings } from "./scaleIngredients";
 import { convertRecipeMarkdown, type UnitSystem } from "./convertUnits";
 import { loadUnitSystem, saveUnitSystem } from "./unitSystemPreference";
 import { distinctTags, filterByTag } from "./tagFilter";
+import { Button } from "./components/controls/Button";
 import "./App.css";
 
 /** How long to wait after the last keystroke before searching. */
@@ -299,9 +300,9 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
         <FavouriteButton recipeId={recipe.id} />
         <UnitSwitch value={unitSystem} onChange={changeUnitSystem} />
         <AddToShoppingListButton recipe={recipe} servings={servings} />
-        <button ref={startButtonRef} type="button" className="button-primary" onClick={() => setCooking(true)}>
+        <Button variant="primary" ref={startButtonRef} onClick={() => setCooking(true)}>
           Start cooking
-        </button>
+        </Button>
         <RecipeActions id={recipe.id} />
         <RecipeOwnerActions id={recipe.id} title={recipe.title} />
       </div>
