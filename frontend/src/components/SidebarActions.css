@@ -1,0 +1,62 @@
+.add-recipe-link,
+.shopping-list-link,
+.cook-link {
+  box-sizing: border-box;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  color: var(--accent);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+  text-align: center;
+}
+
+.add-recipe-link:hover,
+.add-recipe-link.active,
+.shopping-list-link:hover,
+.shopping-list-link.active,
+.cook-link:hover,
+.cook-link.active {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.surprise-button {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  /* Sits 8px below the add recipe link, which has a 16px bottom margin. */
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: var(--weight-strong);
+  text-align: center;
+  cursor: pointer;
+}
+
+.surprise-button:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.surprise-button:disabled {
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .add-recipe-link {
+    min-height: 44px;
+  }
+}

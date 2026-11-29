@@ -11,6 +11,7 @@ import { CookMode } from "./components/CookMode";
 import { EditRecipePage } from "./components/EditRecipePage";
 import { FavouriteButton } from "./components/FavouriteButton";
 import { FavouritesList } from "./components/FavouritesList";
+import { RecipeList } from "./components/RecipeList";
 import { RecipeActions } from "./components/RecipeActions";
 import { RecipeCards } from "./components/RecipeCards";
 import { RecipeCardSkeletons } from "./components/RecipeCardSkeletons";
@@ -19,6 +20,8 @@ import { RecipeOwnerActions } from "./components/RecipeOwnerActions";
 import { RecipePhoto } from "./components/RecipePhoto";
 import { RecipeSearch } from "./components/RecipeSearch";
 import { RecipeTags } from "./components/RecipeTags";
+import { SidebarActions } from "./components/SidebarActions";
+import { SidebarSection } from "./components/SidebarSection";
 import { ShoppingListPage } from "./components/ShoppingList";
 import { TagFilter } from "./components/TagFilter";
 import { UnitSwitch } from "./components/UnitSwitch";
@@ -138,56 +141,24 @@ function App() {
     <div className="layout">
       <AppNav route={route}>
         <AuthButton />
-        <a
-          className={route.name === "newRecipe" ? "add-recipe-link active" : "add-recipe-link"}
-          href={hrefFor({ name: "newRecipe" })}
-          aria-current={route.name === "newRecipe" ? "page" : undefined}
-        >
-          + Add a recipe
-        </a>
-        <button
-          type="button"
-          className="surprise-button"
-          onClick={openRandomRecipe}
-          disabled={!canSurprise}
-          aria-label="Open a random recipe"
-          title="Open a random recipe"
-        >
-          Surprise me
-        </button>
-        <a
-          className={route.name === "shoppingList" ? "shopping-list-link active" : "shopping-list-link"}
-          href={hrefFor({ name: "shoppingList" })}
-          aria-current={route.name === "shoppingList" ? "page" : undefined}
-        >
-          Shopping list
-        </a>
-        <a
-          className={route.name === "cook" ? "cook-link active" : "cook-link"}
-          href={hrefFor({ name: "cook" })}
-          aria-current={route.name === "cook" ? "page" : undefined}
-        >
-          What can I cook?
-        </a>
+        <SidebarSection title="Actions">
+          <SidebarActions route={route} canSurprise={canSurprise} onSurprise={openRandomRecipe} />
+        </SidebarSection>
         <FavouritesList activeId={activeId} />
-        <RecipeSearch value={query} onChange={changeQuery} />
-        <TagFilter tags={tags} selected={selectedTag} onChange={setSelectedTag} />
-        <div role="status">{status}</div>
-        <nav aria-label={searchText === "" ? "Recipes" : "Search results"}>
-          <ul className="recipe-list">
-            {shown?.map((r) => (
-              <li key={r.id}>
-                <a
-                  className={r.id === activeId ? "recipe-link active" : "recipe-link"}
-                  href={hrefFor({ name: "recipe", id: r.id })}
-                  aria-current={r.id === activeId ? "page" : undefined}
-                >
-                  {r.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {tags.length > 0 && (
+          <SidebarSection title="Tags">
+            <TagFilter tags={tags} selected={selectedTag} onChange={setSelectedTag} />
+          </SidebarSection>
+        )}
+        <SidebarSection title="Recipes">
+          <RecipeSearch value={query} onChange={changeQuery} />
+          <div role="status">{status}</div>
+          <RecipeList
+            recipes={shown ?? []}
+            activeId={activeId}
+            label={searchText === "" ? "Recipes" : "Search results"}
+          />
+        </SidebarSection>
       </AppNav>
       <main className={route.name === "home" ? "content content-wide" : "content"}>
         {error && <p className="error">Could not reach the backend: {error}</p>}

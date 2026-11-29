@@ -1,3 +1,9 @@
+.layout {
+  display: grid;
+  grid-template-columns: 288px 1fr;
+  min-height: 100%;
+}
+
 /* On wide screens the sidebar stays in view while the page scrolls. */
 .sidebar {
   box-sizing: border-box;
@@ -29,6 +35,12 @@
 }
 
 @media (max-width: 640px) {
+  .layout {
+    grid-template-columns: 1fr;
+    /* Keep the bar's row as short as its content. */
+    grid-template-rows: auto 1fr;
+  }
+
   /* The bar's own height and the menu panel below it decide the size here. */
   .sidebar {
     height: auto;
