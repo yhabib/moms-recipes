@@ -16,6 +16,13 @@ describe("RecipeList", () => {
     expect(html).toMatch(/class="recipe-link"[^>]*>Apple pie</);
   });
 
+  it("keeps inactive links free of the active class and current marker", () => {
+    const html = renderToStaticMarkup(<RecipeList recipes={recipes} activeId="a" label="Recipes" />);
+    const bread = html.match(/<a[^>]*>Bread<\/a>/)?.[0] ?? "";
+    expect(bread).not.toContain("active");
+    expect(bread).not.toContain("aria-current");
+  });
+
   it("marks nothing without an active recipe", () => {
     const html = renderToStaticMarkup(<RecipeList recipes={recipes} activeId={null} label="Recipes" />);
     expect(html).not.toContain("aria-current");

@@ -1,0 +1,61 @@
+.ui-input {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--bg);
+  color: inherit;
+  font-family: inherit;
+  line-height: var(--leading-normal);
+  font-size: var(--text-input-min);
+}
+
+.ui-input--small {
+  height: var(--control-height-sm);
+  padding: 0 var(--control-padding-x-sm);
+}
+
+.ui-input--default {
+  height: var(--control-height);
+  padding: 0 var(--control-padding-x);
+}
+
+.ui-textarea {
+  height: auto;
+  resize: vertical;
+}
+
+.ui-textarea.ui-input--small {
+  min-height: var(--control-height-sm);
+  padding: var(--space-2) var(--control-padding-x-sm);
+}
+
+.ui-textarea.ui-input--default {
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--control-padding-x);
+}
+
+.ui-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.ui-input:hover:not(:disabled, :focus) {
+  border-color: var(--muted);
+}
+
+.ui-input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-color: var(--accent);
+}
+
+.ui-input:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+.ui-input[aria-invalid="true"],
+.ui-input[aria-invalid="true"]:hover:not(:disabled, :focus) {
+  border-color: var(--danger);
+}
