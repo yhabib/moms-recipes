@@ -60,3 +60,19 @@ export function shouldIgnoreKey(event: KeyEventLike): boolean {
   if (tag === "INPUT") return target.type !== "checkbox";
   return false;
 }
+
+/**
+ * Works out where Tab should move focus so it stays inside a dialog.
+ *
+ * @param current Index of the focused element among the dialog's focusable
+ *   elements, or -1 when focus is not on any of them (outside, or on the body).
+ * @param count How many focusable elements the dialog has.
+ * @param backwards True for Shift+Tab.
+ * @returns The index to focus, or `null` to let the browser move focus normally.
+ */
+export function trapFocusIndex(current: number, count: number, backwards: boolean): number | null {
+  if (count <= 0) return null;
+  if (current < 0 || current >= count) return backwards ? count - 1 : 0;
+  if (backwards) return current === 0 ? count - 1 : null;
+  return current === count - 1 ? 0 : null;
+}

@@ -9,6 +9,16 @@
   border-radius: var(--radius-pill);
 }
 
+.unit-switch .ui-button {
+  height: auto;
+  min-height: var(--tap-target);
+}
+
+.unit-switch .ui-button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
 @media print {
   html .unit-switch {
     display: none !important;

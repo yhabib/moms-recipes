@@ -1,3 +1,8 @@
 .recipe-search {
   margin-bottom: var(--space-3);
 }
+
+.recipe-search input {
+  min-height: var(--tap-target);
+  border-color: var(--border-strong);
+}

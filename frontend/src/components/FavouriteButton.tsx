@@ -4,8 +4,8 @@ import "./FavouriteButton.css";
 
 /**
  * A heart that marks the recipe as one of the signed-in user's favourites:
- * filled when it is one, outline when not. Signed out, it is a disabled
- * outline heart that asks the user to sign in.
+ * filled when it is one, outline when not. Signed out, it is an aria-disabled
+ * (still focusable) outline heart that asks the user to sign in.
  */
 export function FavouriteButton({ recipeId }: { recipeId: string }) {
   const { signedIn, isFavourite, isPending, toggleFavourite, error } = useFavourites();
@@ -17,7 +17,7 @@ export function FavouriteButton({ recipeId }: { recipeId: string }) {
           variant="icon"
           size="small"
           className="favourite-button"
-          disabled
+          aria-disabled="true"
           aria-label="Sign in to save favourites"
           title="Sign in to save favourites"
         >
