@@ -43,10 +43,6 @@
   cursor: not-allowed;
 }
 
-.shopping-list-empty {
-  color: var(--muted);
-}
-
 .shopping-list-recipe {
   margin: 0 0 var(--space-4);
   padding: var(--space-2) var(--space-5);
