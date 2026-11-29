@@ -1,0 +1,15 @@
+.sidebar-actions {
+  margin-bottom: var(--space-2);
+}
+
+/* Full-width, left-aligned buttons stacked in the sidebar. */
+.sidebar-link {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  margin-bottom: var(--space-2);
+}
+
+.sidebar-link svg {
+  flex: none;
+}

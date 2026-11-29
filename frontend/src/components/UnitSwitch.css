@@ -9,31 +9,6 @@
   border-radius: var(--radius-pill);
 }
 
-.unit-switch-button {
-  min-height: 32px;
-  padding: 0 var(--space-3);
-  border: none;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.unit-switch-button:hover:not(.unit-switch-button-selected) {
-  background: var(--border);
-}
-
-.unit-switch-button-selected {
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-
-.unit-switch-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 @media print {
   html .unit-switch {
     display: none !important;
