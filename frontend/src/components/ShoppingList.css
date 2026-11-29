@@ -10,7 +10,8 @@
 .shopping-list-header h2 {
   margin: 0;
   font-size: var(--text-xl);
-  line-height: var(--leading-tight);
+  line-height: var(--leading-xl);
+  letter-spacing: var(--tracking-xl);
 }
 
 .shopping-list-header h2:focus {
@@ -26,8 +27,10 @@
   background: transparent;
   color: var(--accent);
   font: inherit;
-  font-size: var(--text-ui-sm);
-  font-weight: 600;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  letter-spacing: var(--tracking-sm);
+  font-weight: var(--weight-strong);
   cursor: pointer;
 }
 
@@ -67,8 +70,11 @@
 
 .shopping-list-recipe-title {
   margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
   font-size: var(--text-lg);
-  line-height: var(--leading-tight);
+  line-height: var(--leading-lg);
+  letter-spacing: var(--tracking-lg);
   overflow-wrap: anywhere;
 }
 
@@ -92,14 +98,17 @@
 .shopping-list-servings {
   color: var(--muted);
   font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  letter-spacing: var(--tracking-sm);
   font-weight: normal;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .shopping-list-count {
   color: var(--muted);
   font-size: var(--text-sm);
   font-weight: normal;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .shopping-list-items {
@@ -119,7 +128,10 @@
   min-height: var(--tap-target);
   padding: var(--space-2) 0;
   box-sizing: border-box;
-  line-height: var(--leading-normal);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  letter-spacing: var(--tracking-base);
+  max-inline-size: var(--measure);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -139,6 +151,7 @@
 }
 
 .shopping-list-text {
+  font-variant-numeric: tabular-nums lining-nums;
   overflow-wrap: anywhere;
 }
 
@@ -150,6 +163,8 @@
 @media (max-width: 640px) {
   .shopping-list-header h2 {
     font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+    letter-spacing: var(--tracking-lg);
   }
 
   .shopping-list-recipe {
@@ -158,5 +173,7 @@
 
   .shopping-list-recipe-title {
     font-size: var(--text-base);
+    line-height: var(--leading-base);
+    letter-spacing: var(--tracking-base);
   }
 }
