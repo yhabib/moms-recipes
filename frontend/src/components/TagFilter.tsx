@@ -26,6 +26,23 @@ export function TagFilter({ tags, selected, onChange }: TagFilterProps) {
             aria-pressed={pressed}
             onClick={() => onChange(pressed ? null : tag)}
           >
+            {pressed && (
+              <svg
+                className="tag-filter-icon"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M5 12l5 5L20 7" />
+              </svg>
+            )}
             {tag}
           </button>
         );
