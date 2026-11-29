@@ -2,8 +2,10 @@
 
 An Internet Computer app to keep track of mom's recipes.
 
-- [`backend/`](./backend/): Motoko canister. Recipes are stored as Markdown. It serves a few hard-coded placeholder recipes from [`src/lib/PlaceholderRecipes.mo`](./backend/src/lib/PlaceholderRecipes.mo) and 12 hard-coded seed recipes from [`src/lib/SeedRecipes.mo`](./backend/src/lib/SeedRecipes.mo), followed by recipes added through `addRecipe`, which are kept in persistent actor state and survive upgrades. The author of a recipe can update or delete it with `updateRecipe` and `deleteRecipe`.
+- [`backend/`](./backend/): Motoko canister. Recipes are stored as Markdown. It serves a few hard-coded placeholder recipes from [`src/lib/PlaceholderRecipes.mo`](./backend/src/lib/PlaceholderRecipes.mo) and 12 hard-coded seed recipes from [`src/lib/SeedRecipes.mo`](./backend/src/lib/SeedRecipes.mo), followed by recipes added through `addRecipe`, which are kept in persistent actor state and survive upgrades. The author of a recipe can update or delete it with `updateRecipe` and `deleteRecipe`. `importRecipeFromUrl` reads a draft recipe from a web page with an HTTPS outcall.
 - [`frontend/`](./frontend/): React + Vite app served from an asset canister. It lists the recipes and renders the selected one with `react-markdown`.
+
+See the [user guide](./docs/guide.md) for how to use the app.
 
 ## Backend API
 
@@ -22,9 +24,19 @@ addRecipe   : (NewRecipe) -> (variant { ok : text; err : text });
 addFavourite    : (recipeId : text) -> (variant { ok; err : text });
 removeFavourite : (recipeId : text) -> (variant { ok; err : text });
 listFavourites  : () -> (vec RecipeSummary) query;
+getStats : () -> (RecipeStats) query;   // RecipeStats = { totalRecipes : nat; userRecipes : nat; topTags : vec TagCount; topFavourites : vec FavouriteCount; newestRecipeAt : opt int }
+                                        // TagCount = { tag : text; count : nat }; FavouriteCount = { id : text; title : text; count : nat }
+addNote    : (recipeId : text, text : text) -> (variant { ok : nat; err : text });
+listNotes  : (recipeId : text) -> (vec Note) query;   // Note = { id : nat; recipeId; author : principal; text; createdAt : int }
+deleteNote : (noteId : nat) -> (variant { ok; err : text });
 canEditRecipe : (id : text) -> (bool) query;
 updateRecipe : (id : text, NewRecipe) -> (variant { ok; err : text });
 deleteRecipe : (id : text) -> (variant { ok; err : text });
+listRecipeVersions : (id : text) -> (vec RecipeVersionSummary) query;   // { version : nat; replacedAt : int; title }
+getRecipeVersion : (id : text, n : nat) -> (opt RecipeVersion) query;   // { version : nat; replacedAt : int; recipe : Recipe }
+importRecipeFromUrl : (url : text) -> (variant { ok : NewRecipe; err : text });   // update call (HTTPS outcall); returns a draft, saves nothing
+transformRecipePage : (record { response : HttpRequestResult; context : blob }) -> (HttpRequestResult) query;
+              // HttpRequestResult = { status : nat; headers : vec HttpHeader; body : blob }; HttpHeader = { name : text; value : text }
 ```
 
 `addRecipe` trims the input and checks it: `name` is required (up to 100 characters), `description` is optional (up to 500), `servings` must be at least 1, and `ingredients` and `steps` each need at least one non-blank line (up to 100 lines of up to 300 characters; blank lines are dropped). On success it returns the new recipe's id, a slug of the name (`"Mom's Pancakes"` becomes `mom-s-pancakes`, `-2`, `-3`, ... is added if the id is taken). Otherwise it returns `#err` with a short message. The stored `markdown` is built from the fields in the same shape as the placeholder recipes.
@@ -45,13 +57,31 @@ deleteRecipe : (id : text) -> (variant { ok; err : text });
 
 `deleteRecipe` removes the recipe and its photo; the other recipes keep their order.
 
-`searchRecipes` returns the recipes whose title or ingredient lines (the `- ` bullets under `## Ingredients`) contain the search text, ignoring case and surrounding whitespace; steps and description are not searched. Results come in the same order as `listRecipes`. A blank search text, or one longer than 100 characters, returns an empty list.
+Each successful `updateRecipe` keeps the recipe as it was before (without its photo) as a new version. Versions are numbered 1, 2, 3, ... per recipe and keep their number; at most 20 are kept per recipe and the oldest is dropped first, so its number then returns `null`. `replacedAt` is the time of that update in nanoseconds since 1970 (`Time.now()`). `listRecipeVersions` returns the versions newest first and `[]` for recipes without versions (placeholder and seed recipes never have any); `getRecipeVersion` returns `null` for unknown ids or numbers. `deleteRecipe` drops the versions too. Anyone can call both, like `getRecipe`. Versions are kept in persistent state and survive upgrades.
+
+`searchRecipes` returns the recipes whose title or ingredient lines (the `- ` bullets under `## Ingredients`) match the search text, best match first; steps and description are not searched. Case and surrounding whitespace are ignored. A text matches as a whole-word match when the query's words (runs of letters and digits) appear as consecutive words of the text, where two words are equal if they are the same after removing a simple plural ending (`eggs`/`egg`, `tomatoes`/`tomato`, `berries`/`berry`; the same rule as `matchIngredients`), so `eggs` matches `1 egg` and `olive oil` matches `2 tbsp olive oil`. Otherwise it matches as a part-of-word match if the trimmed query is a substring of the text, so `tom` matches `4 ripe tomatoes`. A recipe gets its best rank: 1. whole-word match in the title, 2. part-of-word match in the title, 3. whole-word match in an ingredient line, 4. part-of-word match in an ingredient line. Results are sorted by rank, and recipes with the same rank keep the `listRecipes` order. A blank search text, or one longer than 100 characters, returns an empty list.
 
 `matchIngredients` takes the ingredients the user has (already split into a list by the caller) and ranks recipes by how many of their ingredient lines are covered. Each entry is trimmed; blank entries and entries longer than 100 characters are ignored, and only the first 50 remaining entries are used. If none remain, the result is an empty list. A recipe's ingredient lines are the same `- ` bullets under `## Ingredients` that `searchRecipes` looks at. A line counts as had when at least one entry matches it. Matching ignores case and simple plurals: the entry and the line are split into words (runs of letters and digits, lowercased), and the entry matches when its words appear as consecutive words of the line, where two words are equal if they are the same after removing a plural ending (`eggs`/`egg`, `tomatoes`/`tomato`, `berries`/`berry`, `peaches`/`peach`, `olives`/`olive`). So `Egg` matches `2 eggs`, `olive oil` matches `2 tbsp olive oil` (but not `100 g kalamata olives`), and `tomatoes` matches `4 ripe tomatoes, cut into wedges`. The result has one entry for every placeholder, seed and added recipe with at least one matched line: `recipe` is the same summary `listRecipes` returns, `matched` holds the ingredient lines the user has and `missing` the ones they do not, both exactly as written in the recipe and in recipe order, so together they are all of the recipe's ingredient lines. Results are sorted best match first: most matched lines, then fewest missing lines, then `listRecipes` order.
 
 `addFavourite`, `removeFavourite` and `listFavourites` keep a list of favourite recipes for each caller, identified by `msg.caller` (the principal the frontend gets from Internet Identity). The list is stored in the canister and survives upgrades. An anonymous caller gets `#err("Sign in to save favourites.")` from `addFavourite` and `removeFavourite`, and `vec {}` from `listFavourites`. `addFavourite` returns `#err("Recipe not found.")` for an id that is not a placeholder, seed or added recipe; adding a recipe that is already a favourite, or removing one that is not, returns `#ok` and changes nothing. `listFavourites` returns the caller's favourites as `RecipeSummary` values in the same order as `listRecipes`, skipping ids of recipes that no longer exist.
 
-Code layout follows the multi-file Motoko convention: `types.mo` (types), `lib/` (domain logic and data), `mixins/` (public API), `main.mo` (composition only).
+Writes have a daily limit per signed-in principal (`msg.caller`). The day is the UTC day: the counts reset at 00:00 UTC. Anonymous callers are not counted; they already get the sign-in errors described above. Every call by a signed-in caller counts, also one that fails for another reason (invalid input, unknown recipe, not the author). A call refused by the limit does not count. A call over the limit returns `#err` with the text from the table and changes nothing. Queries have no limit. The counts are kept in the canister (`writeLimits` in `main.mo`, logic in `backend/src/lib/Limits.mo`) and survive upgrades. `backend/src/lib/Limits.mo` also holds the numbers, so changing a limit means changing that file.
+
+| Method | Limit per day | Error text |
+| --- | --- | --- |
+| `addRecipe` | 20 | `Daily limit reached: you can add 20 recipes per day. Try again after 00:00 UTC.` |
+| `updateRecipe` | 100 | `Daily limit reached: you can update recipes 100 times per day. Try again after 00:00 UTC.` |
+| `deleteRecipe` | 50 | `Daily limit reached: you can delete 50 recipes per day. Try again after 00:00 UTC.` |
+| `addFavourite` and `removeFavourite` (one shared count) | 200 | `Daily limit reached: you can change your favourites 200 times per day. Try again after 00:00 UTC.` |
+| Note write methods (the backend has none yet) | 200 | `Daily limit reached: you can change your notes 200 times per day. Try again after 00:00 UTC.` |
+
+`getStats` is a public query (anonymous callers included) with statistics about the catalog. `totalRecipes` is the number of placeholder, seed and added recipes, the same as the length of `listRecipes`; `userRecipes` is the number of recipes added through `addRecipe` that still exist. `topTags` counts, for each tag, the recipes that have it (a tag listed twice on one recipe counts once; tags are compared as stored), sorted by count descending and then by tag ascending, at most 10 entries. `topFavourites` counts, for each existing recipe, the users who have it in their favourites, sorted by count descending and then in `listRecipes` order, at most 10 entries; recipes with no favourites and favourites of deleted recipes are skipped. `newestRecipeAt` is the time the newest still existing added recipe was added, in nanoseconds since 1970-01-01 UTC. It is `null` until a recipe is added after this version, because older recipes have no recorded add time.
+
+`addNote`, `listNotes` and `deleteNote` let signed-in users attach short notes (a tip, a change they made) to a recipe. `addNote` stores the trimmed text with the caller as `author` and returns the note's id; ids start at 0, grow by 1 for every note ever added and are never reused. It checks, in this order, and stores nothing on error: an anonymous caller gets `#err("Sign in to add a note.")`; an id that is not a placeholder, seed or added recipe gets `#err("Recipe not found.")`; a note that is empty after trimming gets `#err("Note is empty.")` and one over 500 characters after trimming (Unicode characters, not bytes) gets `#err("Note is longer than 500 characters.")`; and a caller who already added 20 notes during the current UTC day gets `#err("You can add at most 20 notes a day.")`. The limit counts notes added that day, so deleting a note does not free a slot; it resets when the UTC day changes. `listNotes` is a public query that works for anonymous callers and returns a recipe's notes newest first; unknown recipes and recipes without notes return `vec {}`. `createdAt` is the time the note was added, in nanoseconds since 1970-01-01 UTC. `deleteNote` returns `#err("Sign in to delete a note.")` for an anonymous caller, `#err("Note not found.")` for an unknown or already deleted id, and `#err("Only the author can delete this note.")` for anyone but the author; otherwise it removes the note and returns `#ok`. Notes are stored in the canister and survive upgrades; deleting a recipe does not delete its notes.
+
+`importRecipeFromUrl` needs a signed-in caller (the anonymous principal gets `#err("Sign in to import a recipe")`) and accepts only `https://` URLs of up to 8192 bytes; other input returns `#err` before anything is fetched. It fetches the page with one replicated HTTPS outcall, paid with cycles from the canister, and returns `#err` for pages over 2 MB (2,000,000 bytes, headers included), non-2xx statuses (redirects are not followed, so a 3xx fails too) and fetch errors. It reads the first schema.org `Recipe` in the page's `application/ld+json` scripts and returns a `NewRecipe` draft: `name`, `description`, `ingredients` and `steps` come from the page, `servings` is the first whole number of `recipeYield` (1 if there is none), `tags` come from the recipe's category, cuisine and keywords, and every text is cut to `addRecipe`'s limits. `prepMinutes`, `cookMinutes`, `difficulty` and `photo` are `null`. Nothing is stored: the caller reviews the draft and passes it to `addRecipe`. A page without recipe data returns `#err("No recipe data found on this page")`. `transformRecipePage` is the outcall's transform function: it parses the page on each replica so they all agree; callers do not need it.
+
+Code layout follows the multi-file Motoko convention: `types.mo` (types), `lib/` (domain logic and data), `mixins/` (public API), `main.mo` (composition only). The logic behind the public queries (search, ingredient ranking, favourites and author checks) is in `lib/Catalog.mo` and is unit-tested; the mixin only reads actor state and calls it.
 
 ## Prerequisites
 
@@ -78,10 +108,15 @@ icp canister call backend addRecipe '(record { name = "Pancakes"; description = 
 icp canister call backend addRecipe '(record { name = "Toast"; description = ""; servings = 1; ingredients = vec { "1 slice bread" }; steps = vec { "Toast" }; photo = opt record { contentType = "image/jpeg"; data = blob "\ff\d8\ff" } })'
 icp canister call backend getRecipePhoto '("toast")'
 icp canister call backend updateRecipe '("pancakes", record { name = "Fluffy pancakes"; description = "Quick breakfast"; servings = 6; ingredients = vec { "3 eggs"; "1.5 cups flour" }; steps = vec { "Mix"; "Fry" }; tags = opt vec { "breakfast" } })'
+icp canister call backend listRecipeVersions '("pancakes")'
+icp canister call backend getRecipeVersion '("pancakes", 1)'
 icp canister call backend deleteRecipe '("toast")'
+icp canister call backend importRecipeFromUrl '("https://example.com/some-recipe")' --identity alice
 ```
 
 `addRecipe` needs a non-anonymous identity, and icp-cli calls with your current one. If `icp identity default` prints `anonymous`, create and select one first (`icp identity new dev && icp identity default dev`), or add `--identity <name>` to the call; with the anonymous identity it returns `#err("Sign in to add a recipe")`. `updateRecipe` and `deleteRecipe` only work with the identity that added the recipe; `updateRecipe` keeps the id `pancakes` even though the name changes.
+
+`importRecipeFromUrl` needs a signed-in identity and network access: outcalls work on mainnet, and on a local network they reach the internet only if outcalls are enabled there.
 
 `tags`, `prepMinutes`, `cookMinutes`, `difficulty` and `photo` can all be left out; the first `addRecipe` call above stores a recipe without a photo, and the second one sets `photo` but leaves the other optional fields out.
 
@@ -91,6 +126,31 @@ Favourites need a non-anonymous identity (`icp identity new alice` once, then pa
 icp canister call backend addFavourite '("apple-cake")' --identity alice
 icp canister call backend listFavourites '()' --identity alice
 icp canister call backend removeFavourite '("apple-cake")' --identity alice
+```
+
+Statistics are public:
+
+```bash
+icp canister call backend getStats '()'
+```
+
+Notes need a non-anonymous identity to add or delete; anyone can list them:
+
+```bash
+icp canister call backend addNote '("apple-cake", "Use half the sugar")' --identity alice
+icp canister call backend listNotes '("apple-cake")'
+icp canister call backend deleteNote '(0)' --identity alice
+```
+
+### Backend tests
+
+The backend unit tests are in `backend/test/`, one `<Module>.test.mo` file per module in `backend/src/lib/`. Run them with:
+
+```bash
+cd backend
+mops toolchain init
+mops install
+mops test
 ```
 
 ### Sign in

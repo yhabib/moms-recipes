@@ -1,0 +1,46 @@
+/* Mirrors the spacing of .recipe-form so the form replaces it without a jump. */
+.recipe-form-skeleton {
+  gap: 0;
+}
+
+.recipe-form-skeleton__heading {
+  height: var(--text-xl);
+  margin-bottom: var(--space-4);
+}
+
+.recipe-form-skeleton__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-5);
+}
+
+.recipe-form-skeleton__label {
+  height: var(--text-base);
+}
+
+.recipe-form-skeleton__input--input {
+  height: calc(var(--space-2) * 2 + 1.5em);
+}
+
+.recipe-form-skeleton__input--textarea {
+  height: calc(var(--space-2) * 2 + 3em);
+}
+
+.recipe-form-skeleton__input--tall {
+  height: calc(var(--space-2) * 2 + 9em);
+}
+
+.recipe-form-skeleton__button {
+  height: calc(var(--space-2) * 2 + 1.5em);
+}
+
+@media (max-width: 640px) {
+  .recipe-form-skeleton__heading {
+    height: var(--text-lg);
+  }
+
+  .recipe-form-skeleton__input--input {
+    height: 44px;
+  }
+}

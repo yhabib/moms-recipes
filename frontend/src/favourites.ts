@@ -42,6 +42,11 @@ export interface FavouritesStore {
    * On `#err` or a rejected call, the list stays as it was and `error` is set.
    */
   toggleFavourite(recipeId: string): Promise<void>;
+  /**
+   * Loads the list again, e.g. after a failed load: clears `error`, sets
+   * `favourites` to null while it loads. Does nothing when signed out.
+   */
+  reload(): void;
 }
 
 const initialState: FavouritesState = { user: null, favourites: null, pending: [], error: null };
@@ -94,6 +99,13 @@ export function createFavouritesStore(actor: FavouritesActor): FavouritesStore {
 
     isFavourite,
 
+    reload() {
+      if (state.user === null) return;
+      const run = ++generation;
+      setState({ favourites: null, error: null });
+      void load(run);
+    },
+
     async toggleFavourite(recipeId) {
       if (state.user === null || state.pending.includes(recipeId)) return;
       const run = generation;
@@ -134,6 +146,8 @@ export interface Favourites {
   /** Whether an add or remove for this recipe is in flight. */
   isPending(recipeId: string): boolean;
   toggleFavourite(recipeId: string): Promise<void>;
+  /** Loads the favourites again, e.g. after a failed load. */
+  reload(): void;
   /** The message of the last failed call, or null. */
   error: string | null;
 }
@@ -160,6 +174,7 @@ export function useFavourites(store: FavouritesStore = favouritesStore): Favouri
     isFavourite: store.isFavourite,
     isPending,
     toggleFavourite: store.toggleFavourite,
+    reload: store.reload,
     error: state.error,
   };
 }

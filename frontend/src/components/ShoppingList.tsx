@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { hrefFor } from "../router";
 import {
   clearShoppingList,
@@ -6,6 +6,8 @@ import {
   useShoppingList,
   type ShoppingListRecipe,
 } from "../shoppingList";
+import { Button } from "./controls/Button";
+import { EmptyState } from "./StatusStates";
 import "./ShoppingList.css";
 
 /** "for 1 serving", "for 4 servings", or "" when servings is 0. */
@@ -58,31 +60,43 @@ function ShoppingListSection({ recipe }: { recipe: ShoppingListRecipe }) {
 /** The shopping list page: each recipe's items as check boxes, kept in localStorage. */
 export function ShoppingListPage() {
   const list = useShoppingList();
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   function clear() {
-    if (window.confirm("Clear the shopping list?")) clearShoppingList();
+    if (window.confirm("Clear the shopping list?")) {
+      clearShoppingList();
+      // The Clear list button is disabled now; keep keyboard focus on the page.
+      headingRef.current?.focus();
+    }
   }
 
   return (
     <div className="shopping-list">
       <div className="shopping-list-header">
-        <h2>Shopping list</h2>
-        <button
-          type="button"
-          className="shopping-list-clear"
+        <h2 ref={headingRef} tabIndex={-1}>
+          Shopping list
+        </h2>
+        <Button
+          variant="secondary"
+          size="small"
           disabled={list.length === 0}
           onClick={clear}
         >
           Clear list
-        </button>
+        </Button>
       </div>
-      {list.length === 0 ? (
-        <p className="muted shopping-list-empty">
-          Your shopping list is empty. Add ingredients from a recipe page.
-        </p>
-      ) : (
-        list.map((recipe) => <ShoppingListSection key={recipe.recipeId} recipe={recipe} />)
-      )}
+      <div role="status">
+        {list.length === 0 && (
+          <EmptyState
+            illustration="shopping"
+            message="Your shopping list is empty. Add ingredients from any recipe page."
+            action={<a href={hrefFor({ name: "home" })}>Browse recipes</a>}
+          />
+        )}
+      </div>
+      {list.map((recipe) => (
+        <ShoppingListSection key={recipe.recipeId} recipe={recipe} />
+      ))}
     </div>
   );
 }

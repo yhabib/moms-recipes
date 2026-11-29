@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { recipeShareUrl } from "../shareLink";
+import { Button } from "./controls/Button";
 import "./RecipeActions.css";
 
 /** How long the "Link copied" message stays visible. */
@@ -38,12 +39,12 @@ export function RecipeActions({ id }: { id: string }) {
 
   return (
     <div className="recipe-actions no-print">
-      <button type="button" className="recipe-action-button" onClick={copyLink}>
+      <Button variant="secondary" size="small" onClick={copyLink}>
         Copy link
-      </button>
-      <button type="button" className="recipe-action-button" onClick={() => window.print()}>
+      </Button>
+      <Button variant="secondary" size="small" onClick={() => window.print()}>
         Print
-      </button>
+      </Button>
       <span role="status" className="recipe-actions-status">
         {message}
       </span>

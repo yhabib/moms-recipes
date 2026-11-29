@@ -1,12 +1,44 @@
-type Result_1 = 
+type TransformArgs = 
+ record {
+   context: blob;
+   response: HttpRequestResult;
+ };
+type TagCount = 
+ record {
+   count: nat;
+   tag: text;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+type Result_2 = 
  variant {
    err: text;
    ok: text;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: NewRecipe;
  };
 type Result = 
  variant {
    err: text;
    ok;
+ };
+type RecipeVersionSummary = 
+ record {
+   replacedAt: int;
+   title: text;
+   version: nat;
+ };
+type RecipeVersion = 
+ record {
+   recipe: Recipe;
+   replacedAt: int;
+   version: nat;
  };
 type RecipeSummary = 
  record {
@@ -16,6 +48,14 @@ type RecipeSummary =
    servings: nat;
    tags: vec text;
    title: text;
+ };
+type RecipeStats = 
+ record {
+   newestRecipeAt: opt int;
+   topFavourites: vec FavouriteCount;
+   topTags: vec TagCount;
+   totalRecipes: nat;
+   userRecipes: nat;
  };
 type Recipe = 
  record {
@@ -33,6 +73,14 @@ type Photo =
  record {
    contentType: text;
    data: blob;
+ };
+type Note = 
+ record {
+   author: principal;
+   createdAt: int;
+   id: nat;
+   recipeId: text;
+   "text": text;
  };
 type NewRecipe = 
  record {
@@ -53,6 +101,23 @@ type IngredientMatch =
    missing: vec text;
    recipe: RecipeSummary;
  };
+type HttpRequestResult = 
+ record {
+   body: blob;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type HttpHeader = 
+ record {
+   name: text;
+   value: text;
+ };
+type FavouriteCount = 
+ record {
+   count: nat;
+   id: text;
+   title: text;
+ };
 type Difficulty = 
  variant {
    easy;
@@ -63,25 +128,56 @@ service : {
   /// Adds a recipe to the caller's favourites. Anonymous callers and unknown
   /// recipe ids get `#err`; adding a recipe that is already a favourite is `#ok`.
   addFavourite: (recipeId: text) -> (Result);
+  /// Adds a note (trimmed, at most 500 characters) to a recipe and returns its id.
+  /// The caller must be signed in and may add at most 20 notes per UTC day;
+  /// deleting a note does not free a slot.
+  addNote: (recipeId: text, "text": text) -> (Result_3);
   /// Adds a recipe and returns its id, or a readable error if the input is invalid.
   /// The caller must be signed in (not the anonymous principal) and is stored as
   /// the recipe's `author`.
-  addRecipe: (input: NewRecipe) -> (Result_1);
+  addRecipe: (input: NewRecipe) -> (Result_2);
   /// True if the caller may edit the recipe: the caller is not anonymous and
   /// is the stored `author` of this user-added recipe. Placeholder and seed
   /// recipes, recipes added before authors were stored, and unknown ids
   /// return false.
   canEditRecipe: (id: text) -> (bool) query;
-  /// Deletes the recipe with this id and its photo. Only the recipe's author
+  /// Deletes a note. Only its author, who must be signed in, may do so.
+  deleteNote: (noteId: nat) -> (Result);
+  /// Deletes the recipe with this id, its photo and its versions. Only the recipe's author
   /// may call it (see `canEditRecipe`); the other recipes keep their order.
   /// Returns `#err` with a short message otherwise.
   deleteRecipe: (id: text) -> (Result);
   getRecipe: (id: text) -> (opt Recipe) query;
   /// The photo of the recipe with this id, or null if it has none or does not exist.
   getRecipePhoto: (id: text) -> (opt Photo) query;
+  /// Version number `n` of the recipe with this id, or null if the id or the
+  /// number is unknown or the version was dropped.
+  getRecipeVersion: (id: text, n: nat) -> (opt RecipeVersion) query;
+  /// Statistics about the recipe catalog; anyone may call it. `totalRecipes`
+  /// counts placeholder, seed and added recipes; `userRecipes` counts added
+  /// recipes that still exist. `topTags` lists up to 10 tags by number of
+  /// recipes (ties by tag); `topFavourites` lists up to 10 existing recipes by
+  /// number of users who favourited them (ties in `listRecipes` order).
+  /// `newestRecipeAt` is the add time of the newest added recipe, in
+  /// nanoseconds since 1970, or `null` if no recipe has a recorded add time.
+  getStats: () -> (RecipeStats) query;
+  /// Fetches the web page at `url` (an `https://` URL) with an HTTPS outcall and
+  /// returns a draft recipe read from its schema.org Recipe data. Nothing is
+  /// saved: review the draft and pass it to `addRecipe`. Needs a signed-in
+  /// caller; returns `#err` with a short message when the URL is not
+  /// acceptable, the page cannot be fetched or is over 2 MB, it answers with a
+  /// non-2xx status, or it has no recipe data.
+  importRecipeFromUrl: (url: text) -> (Result_1);
   /// The caller's favourite recipes, in `listRecipes` order. Anonymous callers
   /// and callers without favourites get []; ids of missing recipes are skipped.
   listFavourites: () -> (vec RecipeSummary) query;
+  /// The notes of a recipe, newest first. Unknown recipes and recipes without
+  /// notes return an empty list.
+  listNotes: (recipeId: text) -> (vec Note) query;
+  /// The kept previous versions of the recipe with this id, newest first.
+  /// Returns [] for unknown ids, placeholder and seed recipes and recipes that
+  /// were never edited.
+  listRecipeVersions: (id: text) -> (vec RecipeVersionSummary) query;
   listRecipes: () -> (vec RecipeSummary) query;
   /// Recipes that use at least one of the ingredients in `have`, best match first:
   /// most matched lines, then fewest missing, then `listRecipes` order. Matching
@@ -93,13 +189,25 @@ service : {
   /// Removes a recipe from the caller's favourites. Anonymous callers get
   /// `#err`; removing an id that is not a favourite is `#ok`.
   removeFavourite: (recipeId: text) -> (Result);
-  /// Recipes whose title or ingredient lines contain `searchText` (trimmed,
-  /// case-insensitive), in `listRecipes` order. Empty or over-long queries return [].
+  /// Recipes whose title or ingredient lines match `searchText`, best match first.
+  /// Case, surrounding whitespace and simple plurals (egg/eggs, tomatoes/tomato) are
+  /// ignored. Order: whole-word match in the title, part-of-word match in the title
+  /// (`tom` in "Tomato soup"), whole-word match in an ingredient line, part-of-word
+  /// match in an ingredient line; a recipe gets its best rank, and recipes with the
+  /// same rank keep `listRecipes` order. Steps and description are not searched.
+  /// Blank or over-long (more than 100 characters) queries return [].
   searchRecipes: (searchText: text) -> (vec RecipeSummary) query;
+  /// Transform function of the outcall in `importRecipeFromUrl`. It makes all
+  /// replicas agree even when the page has per-request content: it returns no
+  /// headers and, for a 2xx status, a body holding only the parsed recipe.
+  /// Callers do not need to call it.
+  transformRecipePage: (args: TransformArgs) -> (HttpRequestResult) query;
   /// Replaces the recipe with this id by one built from `input`, validated like
   /// `addRecipe`. Only the recipe's author may call it (see `canEditRecipe`).
   /// The id, author and position in the list stay the same, even when the name
   /// changes, so links keep working. A new `photo` replaces the stored one;
-  /// `photo = null` keeps it. Returns `#err` with a short message otherwise.
+  /// `photo = null` keeps it. Each successful call first keeps the recipe as it
+  /// was before as a new version (see `listRecipeVersions`). Returns `#err`
+  /// with a short message otherwise and keeps no version.
   updateRecipe: (id: text, input: NewRecipe) -> (Result);
 }

@@ -1,3 +1,25 @@
+/* Hidden off screen until it gets keyboard focus. */
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  transform: translateY(-200%);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-4);
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border-strong);
+}
+
+.skip-link:focus {
+  transform: none;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
 /* The main column is centered next to the sidebar, and its text lines stay
    at a readable length of about 70 characters. */
 .content {
@@ -9,9 +31,23 @@
   padding: var(--space-6) var(--space-7) var(--space-8);
 }
 
+/* Focused only by script after navigation, so it needs no ring. */
+.content:focus {
+  outline: none;
+}
+
 /* The home page grid may use more of the main column. */
 .content.content-wide {
   max-width: calc(1200px + 2 * var(--space-7));
+}
+
+/* The recipe page fits two columns. */
+.content.content-recipe {
+  max-width: calc(1120px + 2 * var(--space-7));
+}
+
+.content-recipe .recipe-body {
+  max-width: 72ch;
 }
 
 /* Text blocks stay at a readable length inside the wider grid. */
@@ -87,14 +123,11 @@
   font-weight: var(--weight-display);
 }
 
-.recipe > .recipe-photo {
-  margin-bottom: var(--space-4);
-}
-
 /* Recipe markdown never makes the page wider than the screen. */
 .recipe img {
   max-width: 100%;
   height: auto;
+  filter: var(--photo-filter);
 }
 
 .recipe pre,
@@ -102,41 +135,6 @@
   display: block;
   max-width: 100%;
   overflow-x: auto;
-}
-
-/* Recipe header: the title, then the tags and the servings scaler on one row. */
-.recipe-header {
-  margin-bottom: var(--space-5);
-}
-
-.recipe .recipe-title {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--text-3xl);
-  line-height: var(--leading-3xl);
-  letter-spacing: var(--tracking-3xl);
-}
-
-.recipe-header .added-by-you {
-  margin-bottom: var(--space-3);
-}
-
-.recipe-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-}
-
-.recipe-meta .recipe-tags,
-.recipe-meta .serving-scaler {
-  margin: 0;
-}
-
-.recipe-header .recipe-facts {
-  margin-bottom: 0;
 }
 
 .recipe-actions {
@@ -165,10 +163,6 @@
 .recipe-body ul,
 .recipe-body ol,
 .recipe-body blockquote {
-  max-inline-size: var(--measure);
-}
-
-.field-hint {
   max-inline-size: var(--measure);
 }
 
@@ -312,26 +306,6 @@
   gap: var(--space-4);
 }
 
-.form-actions a {
-  color: var(--muted);
-}
-
-.button-primary {
-  border: none;
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-5);
-  background: var(--accent);
-  color: var(--accent-fg);
-  font: inherit;
-  font-weight: var(--weight-strong);
-  cursor: pointer;
-}
-
-.button-primary:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
 /* Content of the recipe page and the add recipe form on phones:
    readable text, tap targets of at least 44x44px and nothing wider than the screen. */
 @media (max-width: 640px) {
@@ -344,12 +318,6 @@
     font-size: var(--text-xl);
     line-height: var(--leading-xl);
     letter-spacing: var(--tracking-xl);
-  }
-
-  .recipe .recipe-title {
-    font-size: var(--text-2xl);
-    line-height: var(--leading-2xl);
-    letter-spacing: var(--tracking-2xl);
   }
 
   .recipe-body > ul {
@@ -367,10 +335,6 @@
     letter-spacing: var(--tracking-lg);
   }
 
-  .button-primary {
-    min-height: 44px;
-  }
-
   /* Save fills the width, Cancel sits below it as a full-width target. */
   .form-actions {
     flex-direction: column;
@@ -378,12 +342,6 @@
     gap: var(--space-2);
   }
 
-  .form-actions a {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
 
   /* Links in running text get a taller hit area without moving the text. */
   .content p a:not([class]),

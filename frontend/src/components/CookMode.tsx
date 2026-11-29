@@ -2,9 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import { parseRecipeSections } from "../recipeSections";
 import { useWakeLock } from "../useWakeLock";
-import { nextStepIndex, shouldIgnoreKey } from "./cookModeNavigation";
+import { nextStepIndex, shouldIgnoreKey, trapFocusIndex } from "./cookModeNavigation";
+import { Button } from "./controls/Button";
 import { IngredientChecklist } from "./IngredientChecklist";
 import "./CookMode.css";
+
+const FOCUSABLE =
+  'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 
 /**
  * A full-screen view for cooking: one recipe step at a time in large text,
@@ -32,6 +36,7 @@ export function CookMode({
 
   const nextRef = useRef<HTMLButtonElement>(null);
   const exitRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   // Read the latest values from the key handler without re-adding it.
   const latest = useRef({ current, count, onExit });
@@ -59,6 +64,21 @@ export function CookMode({
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Tab" && !event.defaultPrevented && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE),
+        );
+        const target = trapFocusIndex(
+          focusable.indexOf(document.activeElement as HTMLElement),
+          focusable.length,
+          event.shiftKey,
+        );
+        if (target !== null) {
+          event.preventDefault();
+          focusable[target].focus();
+        }
+        return;
+      }
       if (event.defaultPrevented || shouldIgnoreKey(event)) return;
       const { current, count, onExit } = latest.current;
       const move = nextStepIndex(event.key, current, count);
@@ -84,7 +104,7 @@ export function CookMode({
   }
 
   return (
-    <div className="cook-mode" role="dialog" aria-modal="true" aria-label={`Cook mode: ${title}`}>
+    <div ref={dialogRef} className="cook-mode" role="dialog" aria-modal="true" aria-label={`Cook mode: ${title}`}>
       <header className="cook-mode-header">
         <div className="cook-mode-heading">
           <h1 className="cook-mode-title">{title}</h1>
@@ -94,13 +114,13 @@ export function CookMode({
             </p>
           )}
         </div>
-        <button ref={exitRef} type="button" className="cook-mode-exit" onClick={onExit}>
+        <Button variant="secondary" ref={exitRef} className="cook-mode-exit" onClick={onExit}>
           Exit cook mode
-        </button>
+        </Button>
       </header>
 
       <div className="cook-mode-body">
-        <main className="cook-mode-main">
+        <div className="cook-mode-main">
           <div className="cook-mode-step" aria-live="polite">
             {count === 0 ? (
               <p className="cook-mode-empty">This recipe has no steps.</p>
@@ -111,29 +131,29 @@ export function CookMode({
 
           {count > 0 && (
             <nav className="cook-mode-nav" aria-label="Steps">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
                 className="cook-mode-button"
                 onClick={goBack}
                 disabled={isFirst}
               >
                 Back
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="primary"
                 ref={nextRef}
-                type="button"
-                className="cook-mode-button cook-mode-button-primary"
+                className="cook-mode-button"
                 onClick={goNext}
               >
                 {isLast ? "Done" : "Next"}
-              </button>
+              </Button>
             </nav>
           )}
 
           {!supported && (
             <p className="cook-mode-note">Your browser cannot keep the screen awake.</p>
           )}
-        </main>
+        </div>
 
         <aside className="cook-mode-panel">
           <IngredientChecklist ingredients={ingredients} />

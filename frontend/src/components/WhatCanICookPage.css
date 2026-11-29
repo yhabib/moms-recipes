@@ -19,13 +19,6 @@
   font-weight: var(--weight-strong);
 }
 
-.cook-form textarea {
-  width: 100%;
-  box-sizing: border-box;
-  font: inherit;
-  padding: var(--space-2);
-}
-
 .cook-results {
   list-style: none;
   padding: 0;
@@ -69,4 +62,22 @@
 
 .cook-missing li {
   font-variant-numeric: tabular-nums lining-nums;
+}
+
+.cook-loading {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cook-skeleton-photo {
+  flex: none;
+}
+
+.cook-skeleton-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
