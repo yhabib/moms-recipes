@@ -306,31 +306,6 @@
   gap: var(--space-4);
 }
 
-.form-actions a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--tap-target);
-  color: var(--muted);
-}
-
-.button-primary {
-  border: none;
-  border-radius: var(--radius);
-  min-height: var(--tap-target);
-  padding: var(--space-3) var(--space-5);
-  background: var(--accent);
-  color: var(--accent-fg);
-  font: inherit;
-  font-weight: var(--weight-strong);
-  cursor: pointer;
-}
-
-.button-primary:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
 /* Content of the recipe page and the add recipe form on phones:
    readable text, tap targets of at least 44x44px and nothing wider than the screen. */
 @media (max-width: 640px) {

@@ -3,6 +3,8 @@ import { backend } from "../backend";
 import type { IngredientMatch } from "../backend/api/backend";
 import { parseIngredients } from "../cookIngredients";
 import { hrefFor } from "../router";
+import { Button } from "./controls/Button";
+import { TextArea } from "./controls/TextArea";
 import { RecipePhoto } from "./RecipePhoto";
 import { EmptyState, ErrorState, LoadingState, Skeleton } from "./StatusStates";
 import "./WhatCanICookPage.css";
@@ -121,16 +123,16 @@ export function WhatCanICookPage() {
       </p>
       <form className="cook-form" onSubmit={onSubmit}>
         <label htmlFor="cook-ingredients">Ingredients you have</label>
-        <textarea
+        <TextArea
           id="cook-ingredients"
           rows={6}
           value={text}
           aria-describedby="cook-hint"
           onChange={(e) => setText(e.target.value)}
         />
-        <button type="submit" className="button-primary" disabled={state.status === "searching"}>
+        <Button variant="primary" type="submit" disabled={state.status === "searching"}>
           Find recipes
-        </button>
+        </Button>
       </form>
 
       {state.status === "empty-input" && <p className="muted">{EMPTY_INPUT_MESSAGE}</p>}
