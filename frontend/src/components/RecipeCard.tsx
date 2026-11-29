@@ -1,6 +1,7 @@
 import type { RecipeSummary } from "../backend/api/backend";
 import { hrefFor } from "../router";
 import { RecipeTags } from "./RecipeTags";
+import "./RecipeCard.css";
 
 /**
  * One recipe at a glance: title, short description, servings and tags.

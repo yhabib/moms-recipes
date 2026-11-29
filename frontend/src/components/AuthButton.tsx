@@ -1,4 +1,5 @@
 import { shortPrincipal, useAuth } from "../auth";
+import "./AuthButton.css";
 
 /** Signs the user in or out with Internet Identity. */
 export function AuthButton() {
