@@ -8,11 +8,11 @@
 }
 
 .recipe-tag {
-  padding: 2px var(--space-3);
+  padding: var(--space-0-5) var(--space-3);
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   color: var(--muted);
   font-size: var(--text-sm);
-  line-height: 1.5;
+  line-height: var(--leading-normal);
 }

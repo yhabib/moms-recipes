@@ -17,6 +17,9 @@
   background: transparent;
   color: inherit;
   font: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  letter-spacing: var(--tracking-sm);
   cursor: pointer;
 }
 
@@ -27,6 +30,7 @@
 .unit-switch-button-selected {
   background: var(--accent);
   color: var(--accent-fg);
+  font-weight: var(--weight-strong);
 }
 
 .unit-switch-button:focus-visible {
