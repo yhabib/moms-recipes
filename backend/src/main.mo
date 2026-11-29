@@ -6,6 +6,7 @@ import Set "mo:core/Set";
 import LegacyRecipes "lib/LegacyRecipes";
 import PlaceholderRecipes "lib/PlaceholderRecipes";
 import SeedRecipes "lib/SeedRecipes";
+import RecipeImportMixin "mixins/RecipeImport";
 import RecipesMixin "mixins/Recipes";
 import Types "types";
 
@@ -62,4 +63,7 @@ actor {
   // actor state; they are served first, followed by the added recipes. They
   // have no photos.
   include RecipesMixin(Array.concat(PlaceholderRecipes.all, SeedRecipes.all), addedRecipesWithAuthor, recipePhotos, favouritesByUser, recipeAddedAt);
+
+  // Fetches a recipe web page and returns a draft; adds no state.
+  include RecipeImportMixin();
 };
