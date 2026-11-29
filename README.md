@@ -2,7 +2,7 @@
 
 An Internet Computer app to keep track of mom's recipes.
 
-- [`backend/`](./backend/): Motoko canister. Recipes are stored as Markdown. It serves a few hard-coded placeholder recipes from [`src/lib/PlaceholderRecipes.mo`](./backend/src/lib/PlaceholderRecipes.mo) and 12 hard-coded seed recipes from [`src/lib/SeedRecipes.mo`](./backend/src/lib/SeedRecipes.mo), followed by recipes added through `addRecipe`, which are kept in persistent actor state and survive upgrades. The author of a recipe can update or delete it with `updateRecipe` and `deleteRecipe`.
+- [`backend/`](./backend/): Motoko canister. Recipes are stored as Markdown. It serves a few hard-coded placeholder recipes from [`src/lib/PlaceholderRecipes.mo`](./backend/src/lib/PlaceholderRecipes.mo) and 12 hard-coded seed recipes from [`src/lib/SeedRecipes.mo`](./backend/src/lib/SeedRecipes.mo), followed by recipes added through `addRecipe`, which are kept in persistent actor state and survive upgrades. The author of a recipe can update or delete it with `updateRecipe` and `deleteRecipe`. `importRecipeFromUrl` reads a draft recipe from a web page with an HTTPS outcall.
 - [`frontend/`](./frontend/): React + Vite app served from an asset canister. It lists the recipes and renders the selected one with `react-markdown`.
 
 ## Backend API
@@ -25,6 +25,9 @@ listFavourites  : () -> (vec RecipeSummary) query;
 canEditRecipe : (id : text) -> (bool) query;
 updateRecipe : (id : text, NewRecipe) -> (variant { ok; err : text });
 deleteRecipe : (id : text) -> (variant { ok; err : text });
+importRecipeFromUrl : (url : text) -> (variant { ok : NewRecipe; err : text });   // update call (HTTPS outcall); returns a draft, saves nothing
+transformRecipePage : (record { response : HttpRequestResult; context : blob }) -> (HttpRequestResult) query;
+              // HttpRequestResult = { status : nat; headers : vec HttpHeader; body : blob }; HttpHeader = { name : text; value : text }
 ```
 
 `addRecipe` trims the input and checks it: `name` is required (up to 100 characters), `description` is optional (up to 500), `servings` must be at least 1, and `ingredients` and `steps` each need at least one non-blank line (up to 100 lines of up to 300 characters; blank lines are dropped). On success it returns the new recipe's id, a slug of the name (`"Mom's Pancakes"` becomes `mom-s-pancakes`, `-2`, `-3`, ... is added if the id is taken). Otherwise it returns `#err` with a short message. The stored `markdown` is built from the fields in the same shape as the placeholder recipes.
@@ -50,6 +53,8 @@ deleteRecipe : (id : text) -> (variant { ok; err : text });
 `matchIngredients` takes the ingredients the user has (already split into a list by the caller) and ranks recipes by how many of their ingredient lines are covered. Each entry is trimmed; blank entries and entries longer than 100 characters are ignored, and only the first 50 remaining entries are used. If none remain, the result is an empty list. A recipe's ingredient lines are the same `- ` bullets under `## Ingredients` that `searchRecipes` looks at. A line counts as had when at least one entry matches it. Matching ignores case and simple plurals: the entry and the line are split into words (runs of letters and digits, lowercased), and the entry matches when its words appear as consecutive words of the line, where two words are equal if they are the same after removing a plural ending (`eggs`/`egg`, `tomatoes`/`tomato`, `berries`/`berry`, `peaches`/`peach`, `olives`/`olive`). So `Egg` matches `2 eggs`, `olive oil` matches `2 tbsp olive oil` (but not `100 g kalamata olives`), and `tomatoes` matches `4 ripe tomatoes, cut into wedges`. The result has one entry for every placeholder, seed and added recipe with at least one matched line: `recipe` is the same summary `listRecipes` returns, `matched` holds the ingredient lines the user has and `missing` the ones they do not, both exactly as written in the recipe and in recipe order, so together they are all of the recipe's ingredient lines. Results are sorted best match first: most matched lines, then fewest missing lines, then `listRecipes` order.
 
 `addFavourite`, `removeFavourite` and `listFavourites` keep a list of favourite recipes for each caller, identified by `msg.caller` (the principal the frontend gets from Internet Identity). The list is stored in the canister and survives upgrades. An anonymous caller gets `#err("Sign in to save favourites.")` from `addFavourite` and `removeFavourite`, and `vec {}` from `listFavourites`. `addFavourite` returns `#err("Recipe not found.")` for an id that is not a placeholder, seed or added recipe; adding a recipe that is already a favourite, or removing one that is not, returns `#ok` and changes nothing. `listFavourites` returns the caller's favourites as `RecipeSummary` values in the same order as `listRecipes`, skipping ids of recipes that no longer exist.
+
+`importRecipeFromUrl` needs a signed-in caller (the anonymous principal gets `#err("Sign in to import a recipe")`) and accepts only `https://` URLs of up to 8192 bytes; other input returns `#err` before anything is fetched. It fetches the page with one replicated HTTPS outcall, paid with cycles from the canister, and returns `#err` for pages over 2 MB (2,000,000 bytes, headers included), non-2xx statuses (redirects are not followed, so a 3xx fails too) and fetch errors. It reads the first schema.org `Recipe` in the page's `application/ld+json` scripts and returns a `NewRecipe` draft: `name`, `description`, `ingredients` and `steps` come from the page, `servings` is the first whole number of `recipeYield` (1 if there is none), `tags` come from the recipe's category, cuisine and keywords, and every text is cut to `addRecipe`'s limits. `prepMinutes`, `cookMinutes`, `difficulty` and `photo` are `null`. Nothing is stored: the caller reviews the draft and passes it to `addRecipe`. A page without recipe data returns `#err("No recipe data found on this page")`. `transformRecipePage` is the outcall's transform function: it parses the page on each replica so they all agree; callers do not need it.
 
 Code layout follows the multi-file Motoko convention: `types.mo` (types), `lib/` (domain logic and data), `mixins/` (public API), `main.mo` (composition only).
 
@@ -79,9 +84,12 @@ icp canister call backend addRecipe '(record { name = "Toast"; description = "";
 icp canister call backend getRecipePhoto '("toast")'
 icp canister call backend updateRecipe '("pancakes", record { name = "Fluffy pancakes"; description = "Quick breakfast"; servings = 6; ingredients = vec { "3 eggs"; "1.5 cups flour" }; steps = vec { "Mix"; "Fry" }; tags = opt vec { "breakfast" } })'
 icp canister call backend deleteRecipe '("toast")'
+icp canister call backend importRecipeFromUrl '("https://example.com/some-recipe")' --identity alice
 ```
 
 `addRecipe` needs a non-anonymous identity, and icp-cli calls with your current one. If `icp identity default` prints `anonymous`, create and select one first (`icp identity new dev && icp identity default dev`), or add `--identity <name>` to the call; with the anonymous identity it returns `#err("Sign in to add a recipe")`. `updateRecipe` and `deleteRecipe` only work with the identity that added the recipe; `updateRecipe` keeps the id `pancakes` even though the name changes.
+
+`importRecipeFromUrl` needs a signed-in identity and network access: outcalls work on mainnet, and on a local network they reach the internet only if outcalls are enabled there.
 
 `tags`, `prepMinutes`, `cookMinutes`, `difficulty` and `photo` can all be left out; the first `addRecipe` call above stores a recipe without a photo, and the second one sets `photo` but leaves the other optional fields out.
 

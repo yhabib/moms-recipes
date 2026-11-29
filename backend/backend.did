@@ -1,7 +1,17 @@
-type Result_1 = 
+type TransformArgs = 
+ record {
+   context: blob;
+   response: HttpRequestResult;
+ };
+type Result_2 = 
  variant {
    err: text;
    ok: text;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: NewRecipe;
  };
 type Result = 
  variant {
@@ -53,6 +63,17 @@ type IngredientMatch =
    missing: vec text;
    recipe: RecipeSummary;
  };
+type HttpRequestResult = 
+ record {
+   body: blob;
+   headers: vec HttpHeader;
+   status: nat;
+ };
+type HttpHeader = 
+ record {
+   name: text;
+   value: text;
+ };
 type Difficulty = 
  variant {
    easy;
@@ -66,7 +87,7 @@ service : {
   /// Adds a recipe and returns its id, or a readable error if the input is invalid.
   /// The caller must be signed in (not the anonymous principal) and is stored as
   /// the recipe's `author`.
-  addRecipe: (input: NewRecipe) -> (Result_1);
+  addRecipe: (input: NewRecipe) -> (Result_2);
   /// True if the caller may edit the recipe: the caller is not anonymous and
   /// is the stored `author` of this user-added recipe. Placeholder and seed
   /// recipes, recipes added before authors were stored, and unknown ids
@@ -79,6 +100,13 @@ service : {
   getRecipe: (id: text) -> (opt Recipe) query;
   /// The photo of the recipe with this id, or null if it has none or does not exist.
   getRecipePhoto: (id: text) -> (opt Photo) query;
+  /// Fetches the web page at `url` (an `https://` URL) with an HTTPS outcall and
+  /// returns a draft recipe read from its schema.org Recipe data. Nothing is
+  /// saved: review the draft and pass it to `addRecipe`. Needs a signed-in
+  /// caller; returns `#err` with a short message when the URL is not
+  /// acceptable, the page cannot be fetched or is over 2 MB, it answers with a
+  /// non-2xx status, or it has no recipe data.
+  importRecipeFromUrl: (url: text) -> (Result_1);
   /// The caller's favourite recipes, in `listRecipes` order. Anonymous callers
   /// and callers without favourites get []; ids of missing recipes are skipped.
   listFavourites: () -> (vec RecipeSummary) query;
@@ -96,6 +124,11 @@ service : {
   /// Recipes whose title or ingredient lines contain `searchText` (trimmed,
   /// case-insensitive), in `listRecipes` order. Empty or over-long queries return [].
   searchRecipes: (searchText: text) -> (vec RecipeSummary) query;
+  /// Transform function of the outcall in `importRecipeFromUrl`. It makes all
+  /// replicas agree even when the page has per-request content: it returns no
+  /// headers and, for a 2xx status, a body holding only the parsed recipe.
+  /// Callers do not need to call it.
+  transformRecipePage: (args: TransformArgs) -> (HttpRequestResult) query;
   /// Replaces the recipe with this id by one built from `input`, validated like
   /// `addRecipe`. Only the recipe's author may call it (see `canEditRecipe`).
   /// The id, author and position in the list stay the same, even when the name
