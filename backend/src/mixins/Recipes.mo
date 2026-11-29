@@ -8,6 +8,7 @@ import Time "mo:core/Time";
 import Catalog "../lib/Catalog";
 import Favourites "../lib/Favourites";
 import RecipesLib "../lib/Recipes";
+import RecipeVersionsLib "../lib/RecipeVersions";
 import Summary "../lib/Summary";
 import Types "../types";
 
@@ -15,13 +16,15 @@ import Types "../types";
 /// persistent `added` list, which keeps user-added recipes in insertion order,
 /// the persistent `photos` map from recipe id to that recipe's photo, and the
 /// persistent `favourites` store, keyed by the caller's principal, and the
-/// persistent `addedAt` map from recipe id to the time the recipe was added.
+/// persistent `addedAt` map from recipe id to the time the recipe was added,
+/// and the persistent `versions` store of previous recipe versions.
 mixin (
   placeholders : [Types.Recipe],
   added : List.List<Types.Recipe>,
   photos : Map.Map<Text, Types.Photo>,
   favourites : Favourites.Store,
   addedAt : Map.Map<Text, Int>,
+  versions : RecipeVersionsLib.Store,
 ) {
   let signInError = "Sign in to save favourites.";
 
@@ -134,7 +137,9 @@ mixin (
   /// `addRecipe`. Only the recipe's author may call it (see `canEditRecipe`).
   /// The id, author and position in the list stay the same, even when the name
   /// changes, so links keep working. A new `photo` replaces the stored one;
-  /// `photo = null` keeps it. Returns `#err` with a short message otherwise.
+  /// `photo = null` keeps it. Each successful call first keeps the recipe as it
+  /// was before as a new version (see `listRecipeVersions`). Returns `#err`
+  /// with a short message otherwise and keeps no version.
   public shared ({ caller }) func updateRecipe(id : Text, input : Types.NewRecipe) : async Result.Result<(), Text> {
     let i = switch (editableIndex(id, caller)) {
       case (#ok(i)) i;
@@ -143,6 +148,7 @@ mixin (
     switch (RecipesLib.update(List.at(added, i), input)) {
       case (#err(e)) #err(e);
       case (#ok(recipe)) {
+        RecipeVersionsLib.record(versions, List.at(added, i), Time.now());
         List.put(added, i, recipe);
         switch (input.photo) {
           case (?photo) Map.add(photos, Text.compare, id, photo);
@@ -153,7 +159,7 @@ mixin (
     };
   };
 
-  /// Deletes the recipe with this id and its photo. Only the recipe's author
+  /// Deletes the recipe with this id, its photo and its versions. Only the recipe's author
   /// may call it (see `canEditRecipe`); the other recipes keep their order.
   /// Returns `#err` with a short message otherwise.
   public shared ({ caller }) func deleteRecipe(id : Text) : async Result.Result<(), Text> {
@@ -162,6 +168,7 @@ mixin (
       case (#ok(_)) {
         List.retain<Types.Recipe>(added, func r = r.id != id);
         Map.remove(photos, Text.compare, id);
+        RecipeVersionsLib.remove(versions, id);
         Map.remove(addedAt, Text.compare, id);
         #ok;
       };

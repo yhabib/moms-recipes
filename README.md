@@ -30,6 +30,8 @@ deleteNote : (noteId : nat) -> (variant { ok; err : text });
 canEditRecipe : (id : text) -> (bool) query;
 updateRecipe : (id : text, NewRecipe) -> (variant { ok; err : text });
 deleteRecipe : (id : text) -> (variant { ok; err : text });
+listRecipeVersions : (id : text) -> (vec RecipeVersionSummary) query;   // { version : nat; replacedAt : int; title }
+getRecipeVersion : (id : text, n : nat) -> (opt RecipeVersion) query;   // { version : nat; replacedAt : int; recipe : Recipe }
 importRecipeFromUrl : (url : text) -> (variant { ok : NewRecipe; err : text });   // update call (HTTPS outcall); returns a draft, saves nothing
 transformRecipePage : (record { response : HttpRequestResult; context : blob }) -> (HttpRequestResult) query;
               // HttpRequestResult = { status : nat; headers : vec HttpHeader; body : blob }; HttpHeader = { name : text; value : text }
@@ -52,6 +54,8 @@ transformRecipePage : (record { response : HttpRequestResult; context : blob }) 
 `updateRecipe` takes the same `NewRecipe` as `addRecipe` and checks it the same way; on invalid input it returns the same `#err` message and changes nothing. On success it replaces the recipe in place: `title`, `markdown`, `servings`, `tags`, `prepMinutes`, `cookMinutes` and `difficulty` are rebuilt from the input, while the id, the `author` and the recipe's position in `listRecipes` stay the same. The id does not change when the name changes, so links to the recipe keep working. A `photo` in the input replaces the stored one; leaving it out (or `null`) keeps the current photo.
 
 `deleteRecipe` removes the recipe and its photo; the other recipes keep their order.
+
+Each successful `updateRecipe` keeps the recipe as it was before (without its photo) as a new version. Versions are numbered 1, 2, 3, ... per recipe and keep their number; at most 20 are kept per recipe and the oldest is dropped first, so its number then returns `null`. `replacedAt` is the time of that update in nanoseconds since 1970 (`Time.now()`). `listRecipeVersions` returns the versions newest first and `[]` for recipes without versions (placeholder and seed recipes never have any); `getRecipeVersion` returns `null` for unknown ids or numbers. `deleteRecipe` drops the versions too. Anyone can call both, like `getRecipe`. Versions are kept in persistent state and survive upgrades.
 
 `searchRecipes` returns the recipes whose title or ingredient lines (the `- ` bullets under `## Ingredients`) contain the search text, ignoring case and surrounding whitespace; steps and description are not searched. Results come in the same order as `listRecipes`. A blank search text, or one longer than 100 characters, returns an empty list.
 
@@ -92,6 +96,8 @@ icp canister call backend addRecipe '(record { name = "Pancakes"; description = 
 icp canister call backend addRecipe '(record { name = "Toast"; description = ""; servings = 1; ingredients = vec { "1 slice bread" }; steps = vec { "Toast" }; photo = opt record { contentType = "image/jpeg"; data = blob "\ff\d8\ff" } })'
 icp canister call backend getRecipePhoto '("toast")'
 icp canister call backend updateRecipe '("pancakes", record { name = "Fluffy pancakes"; description = "Quick breakfast"; servings = 6; ingredients = vec { "3 eggs"; "1.5 cups flour" }; steps = vec { "Mix"; "Fry" }; tags = opt vec { "breakfast" } })'
+icp canister call backend listRecipeVersions '("pancakes")'
+icp canister call backend getRecipeVersion '("pancakes", 1)'
 icp canister call backend deleteRecipe '("toast")'
 icp canister call backend importRecipeFromUrl '("https://example.com/some-recipe")' --identity alice
 ```
