@@ -6,6 +6,7 @@ import {
   useShoppingList,
   type ShoppingListRecipe,
 } from "../shoppingList";
+import { EmptyState } from "./StatusStates";
 import "./ShoppingList.css";
 
 /** "for 1 serving", "for 4 servings", or "" when servings is 0. */
@@ -77,9 +78,11 @@ export function ShoppingListPage() {
         </button>
       </div>
       {list.length === 0 ? (
-        <p className="muted shopping-list-empty">
-          Your shopping list is empty. Add ingredients from a recipe page.
-        </p>
+        <EmptyState
+          illustration="shopping"
+          message="Your shopping list is empty. Add ingredients from any recipe page."
+          action={<a href={hrefFor({ name: "home" })}>Browse recipes</a>}
+        />
       ) : (
         list.map((recipe) => <ShoppingListSection key={recipe.recipeId} recipe={recipe} />)
       )}
