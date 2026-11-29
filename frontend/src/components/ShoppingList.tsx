@@ -6,6 +6,7 @@ import {
   useShoppingList,
   type ShoppingListRecipe,
 } from "../shoppingList";
+import { Button } from "./controls/Button";
 import { EmptyState } from "./StatusStates";
 import "./ShoppingList.css";
 
@@ -75,14 +76,14 @@ export function ShoppingListPage() {
         <h2 ref={headingRef} tabIndex={-1}>
           Shopping list
         </h2>
-        <button
-          type="button"
-          className="shopping-list-clear"
+        <Button
+          variant="secondary"
+          size="small"
           disabled={list.length === 0}
           onClick={clear}
         >
           Clear list
-        </button>
+        </Button>
       </div>
       <div role="status">
         {list.length === 0 && (
