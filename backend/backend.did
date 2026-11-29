@@ -147,6 +147,9 @@ service : {
   /// may call it (see `canEditRecipe`); the other recipes keep their order.
   /// Returns `#err` with a short message otherwise.
   deleteRecipe: (id: text) -> (Result);
+  /// Returns a Markdown guide to the backend API: what each method does, who
+  /// may call it, limits, and which calls change state. Takes no sign-in.
+  getApiDoc: () -> (text) query;
   getRecipe: (id: text) -> (opt Recipe) query;
   /// The photo of the recipe with this id, or null if it has none or does not exist.
   getRecipePhoto: (id: text) -> (opt Photo) query;

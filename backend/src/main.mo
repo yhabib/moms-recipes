@@ -9,6 +9,7 @@ import Notes "lib/Notes";
 import RecipeVersionsLib "lib/RecipeVersions";
 import PlaceholderRecipes "lib/PlaceholderRecipes";
 import SeedRecipes "lib/SeedRecipes";
+import ApiDocMixin "mixins/ApiDoc";
 import NotesMixin "mixins/Notes";
 import RecipeImportMixin "mixins/RecipeImport";
 import RecipeVersionsMixin "mixins/RecipeVersions";
@@ -92,4 +93,7 @@ actor {
 
   // Fetches a recipe web page and returns a draft; adds no state.
   include RecipeImportMixin();
+
+  // Markdown guide to this API for AI agents; adds no state.
+  include ApiDocMixin();
 };
