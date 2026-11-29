@@ -13,7 +13,7 @@ import { EmptyState, ErrorState } from "./StatusStates";
  * reply for an older id or user is never shown.
  */
 type EditState =
-  | { key: string; status: "loaded"; recipe: Recipe | null; canEdit: boolean }
+  | { key: string; status: "loaded"; recipe: Recipe | null; canEdit: boolean; photoUrl: string | null }
   | { key: string; status: "error"; error: string };
 
 /**
@@ -34,15 +34,30 @@ export function EditRecipePage({ id }: { id: string }) {
     // Wait until the session is restored, so the check runs as the right user.
     if (status === "loading") return;
     let cancelled = false;
-    Promise.all([backend.getRecipe(id), backend.canEditRecipe(id)])
-      .then(([recipe, canEdit]) => {
-        if (!cancelled) setState({ key, status: "loaded", recipe: recipe ?? null, canEdit });
+    let photoUrl: string | null = null;
+    Promise.all([
+      backend.getRecipe(id),
+      backend.canEditRecipe(id),
+      // A photo that cannot be read counts as no photo.
+      backend.getRecipePhoto(id).catch(() => undefined),
+    ])
+      .then(([recipe, canEdit, photo]) => {
+        if (cancelled) return;
+        if (photo) {
+          // Copy into a fresh ArrayBuffer-backed array so Blob accepts it.
+          photoUrl = URL.createObjectURL(
+            new Blob([new Uint8Array(photo.data)], { type: photo.contentType }),
+          );
+        }
+        setState({ key, status: "loaded", recipe: recipe ?? null, canEdit, photoUrl });
       })
       .catch((e: unknown) => {
         if (!cancelled) setState({ key, status: "error", error: String(e) });
       });
     return () => {
       cancelled = true;
+      // The key check below hides the state of an older run, so the revoked URL is never shown.
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
     };
   }, [id, key, status, attempt]);
 
@@ -87,7 +102,15 @@ export function EditRecipePage({ id }: { id: string }) {
   }
 
   // Keyed by id and user, so switching either starts from fresh values.
-  return <EditRecipeForm key={key} id={id} initial={initial} recipeHref={recipeHref} />;
+  return (
+    <EditRecipeForm
+      key={key}
+      id={id}
+      initial={initial}
+      photoUrl={state.photoUrl}
+      recipeHref={recipeHref}
+    />
+  );
 }
 
 function EditMessage({ recipeHref, children }: { recipeHref: string; children: string }) {
@@ -109,10 +132,12 @@ function EditMessage({ recipeHref, children }: { recipeHref: string; children: s
 function EditRecipeForm({
   id,
   initial,
+  photoUrl,
   recipeHref,
 }: {
   id: string;
   initial: RecipeFormValues;
+  photoUrl: string | null;
   recipeHref: string;
 }) {
   const active = useRef(true);
@@ -137,6 +162,8 @@ function EditRecipeForm({
       initial={initial}
       heading="Edit recipe"
       submitLabel="Save changes"
+      withPhoto
+      currentPhotoUrl={photoUrl}
       cancelHref={recipeHref}
       onSave={save}
     />
