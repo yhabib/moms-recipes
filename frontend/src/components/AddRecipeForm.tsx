@@ -14,6 +14,7 @@ import {
 } from "../recipeFormValidation";
 import { resizePhoto } from "../resizePhoto";
 import { hrefFor, navigate, refreshRecipes } from "../router";
+import { RecipeFormSkeleton } from "./RecipeFormSkeleton";
 import "./AddRecipeForm.css";
 
 export type { RecipeFormValues };
@@ -517,7 +518,7 @@ function SignedInAddRecipeForm() {
 export function AddRecipeForm() {
   const { status, principal, signIn } = useAuth();
 
-  if (status === "loading") return <p className="muted">Loading…</p>;
+  if (status === "loading") return <RecipeFormSkeleton label="Loading" />;
 
   if (status === "signedOut") {
     return (

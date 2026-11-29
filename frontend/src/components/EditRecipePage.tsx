@@ -5,6 +5,8 @@ import type { NewRecipe, Recipe } from "../backend/api/backend";
 import { recipeToFormValues, type RecipeFormValues } from "../recipeFormValues";
 import { hrefFor, navigate, refreshRecipes } from "../router";
 import { RecipeForm } from "./AddRecipeForm";
+import { RecipeFormSkeleton } from "./RecipeFormSkeleton";
+import { EmptyState, ErrorState } from "./StatusStates";
 
 /**
  * The reply for one recipe id and one signed-in user. `key` tells which, so a
@@ -25,6 +27,8 @@ export function EditRecipePage({ id }: { id: string }) {
   // Re-check `canEditRecipe` whenever the id or the signed-in user changes.
   const key = `${status}|${user}|${id}`;
   const [state, setState] = useState<EditState | null>(null);
+  // Bumped by "Try again" to run both calls again for the same key.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     // Wait until the session is restored, so the check runs as the right user.
@@ -40,23 +44,31 @@ export function EditRecipePage({ id }: { id: string }) {
     return () => {
       cancelled = true;
     };
-  }, [id, key, status]);
+  }, [id, key, status, attempt]);
 
   const recipeHref = hrefFor({ name: "recipe", id });
 
   // State left over from a previous id or user counts as still loading.
-  if (state === null || state.key !== key) return <p className="muted">Loading…</p>;
+  if (state === null || state.key !== key) return <RecipeFormSkeleton label="Loading recipe" />;
   if (state.status === "error") {
-    return <p className="error">Could not load the recipe: {state.error}</p>;
+    return (
+      <ErrorState
+        message="Could not load this recipe."
+        detail={state.error}
+        onRetry={() => {
+          setState(null);
+          setAttempt((n) => n + 1);
+        }}
+      />
+    );
   }
   if (state.recipe === null) {
     return (
-      <div>
-        <p>Recipe not found.</p>
-        <p>
-          <a href={hrefFor({ name: "home" })}>Back to all recipes</a>
-        </p>
-      </div>
+      <EmptyState
+        illustration="notFound"
+        message="This recipe doesn't exist any more."
+        action={<a href={hrefFor({ name: "home" })}>Back to all recipes</a>}
+      />
     );
   }
   if (!state.canEdit) {
