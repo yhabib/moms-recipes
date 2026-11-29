@@ -93,6 +93,17 @@ icp canister call backend listFavourites '()' --identity alice
 icp canister call backend removeFavourite '("apple-cake")' --identity alice
 ```
 
+### Backend tests
+
+The backend unit tests are in `backend/test/`, one `<Module>.test.mo` file per module in `backend/src/lib/`. Run them with:
+
+```bash
+cd backend
+mops toolchain init
+mops install
+mops test
+```
+
 ### Sign in
 
 The app signs users in with [Internet Identity](https://internetcomputer.org/internet-identity). Anyone can browse and search recipes, but only signed-in users can add one: signed out, the "Add a recipe" page shows a "Sign in" button instead of the form, and the backend rejects `addRecipe` from the anonymous principal.
