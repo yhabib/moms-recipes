@@ -160,8 +160,8 @@
 
 .cook-mode-exit:focus-visible,
 .cook-mode-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .cook-mode-note {
