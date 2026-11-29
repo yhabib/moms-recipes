@@ -39,7 +39,7 @@
 .recipe-form input[type="number"],
 .recipe-form select,
 .recipe-form input[type="file"],
-.button-remove-photo {
+.recipe-form .photo-drop-zone-remove {
   min-height: var(--tap-target);
 }
 
@@ -47,7 +47,7 @@
 .recipe-form textarea:focus,
 .recipe-form select:focus,
 .recipe-form input[type="file"]:focus-visible,
-.button-remove-photo:focus-visible {
+.recipe-form .photo-drop-zone-remove:focus-visible {
   outline: var(--focus-ring);
   outline-offset: -1px;
 }

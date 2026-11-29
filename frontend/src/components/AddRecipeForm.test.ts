@@ -27,5 +27,6 @@ describe("firstInvalidField", () => {
     ).toBe("difficulty");
     expect(firstInvalidField({ cookMinutes: "x", prepMinutes: "x" })).toBe("prepMinutes");
     expect(firstInvalidField({ servings: "x", name: "x" })).toBe("name");
+    expect(firstInvalidField({ tags: "x", servings: "x" })).toBe("tags");
   });
 });
