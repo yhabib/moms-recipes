@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { useAuth } from "../auth";
 import { backend } from "../backend";
@@ -14,6 +14,7 @@ import {
 } from "../recipeFormValidation";
 import { resizePhoto } from "../resizePhoto";
 import { hrefFor, navigate, refreshRecipes } from "../router";
+import { PhotoDropZone } from "./PhotoDropZone";
 import { RecipeFormSkeleton } from "./RecipeFormSkeleton";
 import "./AddRecipeForm.css";
 
@@ -41,6 +42,11 @@ export interface RecipeFormProps {
   submitLabel: string;
   /** Shows the optional "Photo" field and sends the chosen photo. */
   withPhoto?: boolean;
+  /**
+   * The recipe's saved photo, shown in the Photo section and kept when no new
+   * photo is chosen. The caller owns the URL and revokes it.
+   */
+  currentPhotoUrl?: string | null;
   /** Where "Cancel" goes. Defaults to the home page. */
   cancelHref?: string;
   /**
@@ -56,6 +62,7 @@ export function RecipeForm({
   heading,
   submitLabel,
   withPhoto = false,
+  currentPhotoUrl = null,
   cancelHref = hrefFor({ name: "home" }),
   onSave,
 }: RecipeFormProps) {
@@ -77,7 +84,6 @@ export function RecipeForm({
   const [saving, setSaving] = useState(false);
   const [chosenPhoto, setChosenPhoto] = useState<ChosenPhoto | null>(null);
   const [preparingPhoto, setPreparingPhoto] = useState(false);
-  const photoInput = useRef<HTMLInputElement>(null);
   // Counts photo choices and removals, so a resize that finishes after the
   // user picked another file or removed the photo is ignored.
   const photoRequest = useRef(0);
@@ -107,6 +113,8 @@ export function RecipeForm({
     ingredients,
     steps,
   };
+  // A new photo (chosen or being prepared) hides the current one.
+  const showNew = chosenPhoto !== null || preparingPhoto;
   const formRef = useRef<HTMLFormElement>(null);
   const submitTried = useRef(false);
   // Fields the user has typed in; blur only validates those (or all after a submit).
@@ -128,15 +136,10 @@ export function RecipeForm({
   const clearError = (field: RecipeField) =>
     setErrors((current) => ({ ...current, [field]: undefined }));
 
-  async function handlePhotoChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+  async function handlePhotoFile(file: File) {
     const request = ++photoRequest.current;
     setChosenPhoto(null);
     clearError("photo");
-    if (!file) {
-      setPreparingPhoto(false);
-      return;
-    }
     setPreparingPhoto(true);
     try {
       const photo = await resizePhoto(file);
@@ -149,7 +152,6 @@ export function RecipeForm({
       if (request !== photoRequest.current) return;
       const message = e instanceof Error ? e.message : String(e);
       setErrors((current) => ({ ...current, photo: message }));
-      if (photoInput.current) photoInput.current.value = "";
     } finally {
       if (request === photoRequest.current) setPreparingPhoto(false);
     }
@@ -160,7 +162,6 @@ export function RecipeForm({
     setChosenPhoto(null);
     setPreparingPhoto(false);
     clearError("photo");
-    if (photoInput.current) photoInput.current.value = "";
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -195,292 +196,297 @@ export function RecipeForm({
     <form ref={formRef} className="recipe-form" onSubmit={handleSubmit} noValidate>
       <h2>{heading}</h2>
 
-      <div className="field">
-        <label htmlFor="recipe-name">Name</label>
-        <input
-          id="recipe-name"
-          type="text"
-          required
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            edited("name");
-          }}
-          onBlur={() => blurred("name")}
-          aria-invalid={errors.name ? true : undefined}
-          aria-describedby={errors.name ? "recipe-name-error" : undefined}
-        />
-        {errors.name && (
-          <p id="recipe-name-error" className="field-error">
-            {errors.name}
-          </p>
-        )}
-      </div>
-
-      <div className="field">
-        <label htmlFor="recipe-description">Short description</label>
-        <textarea
-          id="recipe-description"
-          rows={2}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-      </div>
-
-      <div className="field">
-        <label htmlFor="recipe-servings">Servings</label>
-        <input
-          id="recipe-servings"
-          className="servings-input"
-          type="number"
-          min={1}
-          step={1}
-          inputMode="numeric"
-          required
-          value={servings}
-          onChange={(e) => {
-            setServings(e.target.value);
-            edited("servings");
-          }}
-          onBlur={() => blurred("servings")}
-          aria-invalid={errors.servings ? true : undefined}
-          aria-describedby={errors.servings ? "recipe-servings-error" : undefined}
-        />
-        {errors.servings && (
-          <p id="recipe-servings-error" className="field-error">
-            {errors.servings}
-          </p>
-        )}
-      </div>
-
-      <div className="field">
-        <label htmlFor="recipe-prep-minutes">Prep time (minutes)</label>
-        <p className="field-hint" id="recipe-prep-minutes-hint">
-          Optional.
-        </p>
-        <input
-          id="recipe-prep-minutes"
-          className="servings-input"
-          type="number"
-          min={0}
-          max={MAX_MINUTES}
-          step={1}
-          inputMode="numeric"
-          value={prepMinutes}
-          onChange={(e) => {
-            setPrepMinutes(e.target.value);
-            edited("prepMinutes");
-          }}
-          onBlur={() => blurred("prepMinutes")}
-          aria-invalid={errors.prepMinutes ? true : undefined}
-          aria-describedby={
-            errors.prepMinutes ? "recipe-prep-minutes-hint recipe-prep-minutes-error" : "recipe-prep-minutes-hint"
-          }
-        />
-        {errors.prepMinutes && (
-          <p id="recipe-prep-minutes-error" className="field-error">
-            {errors.prepMinutes}
-          </p>
-        )}
-      </div>
-
-      <div className="field">
-        <label htmlFor="recipe-cook-minutes">Cook time (minutes)</label>
-        <p className="field-hint" id="recipe-cook-minutes-hint">
-          Optional.
-        </p>
-        <input
-          id="recipe-cook-minutes"
-          className="servings-input"
-          type="number"
-          min={0}
-          max={MAX_MINUTES}
-          step={1}
-          inputMode="numeric"
-          value={cookMinutes}
-          onChange={(e) => {
-            setCookMinutes(e.target.value);
-            edited("cookMinutes");
-          }}
-          onBlur={() => blurred("cookMinutes")}
-          aria-invalid={errors.cookMinutes ? true : undefined}
-          aria-describedby={
-            errors.cookMinutes ? "recipe-cook-minutes-hint recipe-cook-minutes-error" : "recipe-cook-minutes-hint"
-          }
-        />
-        {errors.cookMinutes && (
-          <p id="recipe-cook-minutes-error" className="field-error">
-            {errors.cookMinutes}
-          </p>
-        )}
-      </div>
-
-      <div className="field">
-        <label htmlFor="recipe-difficulty">Difficulty</label>
-        <p className="field-hint" id="recipe-difficulty-hint">
-          Optional.
-        </p>
-        <select
-          id="recipe-difficulty"
-          className="servings-input"
-          value={difficulty}
-          onChange={(e) => {
-            setDifficulty(e.target.value);
-            clearError("difficulty");
-          }}
-          aria-invalid={errors.difficulty ? true : undefined}
-          aria-describedby={
-            errors.difficulty
-              ? "recipe-difficulty-hint recipe-difficulty-error"
-              : "recipe-difficulty-hint"
-          }
-        >
-          <option value="">Not set</option>
-          <option value="easy">Easy</option>
-          <option value="medium">Medium</option>
-          <option value="hard">Hard</option>
-        </select>
-        {errors.difficulty && (
-          <p id="recipe-difficulty-error" className="field-error">
-            {errors.difficulty}
-          </p>
-        )}
-      </div>
-
-      <div className="field">
-        <label htmlFor="recipe-tags">Tags</label>
-        <p className="field-hint" id="recipe-tags-hint">
-          Optional. Separate tags with commas, e.g. soup, vegetarian.
-        </p>
-        <input
-          id="recipe-tags"
-          type="text"
-          autoComplete="off"
-          value={tags}
-          onChange={(e) => {
-            setTags(e.target.value);
-            edited("tags");
-          }}
-          onBlur={() => blurred("tags")}
-          aria-invalid={errors.tags ? true : undefined}
-          aria-describedby={
-            errors.tags ? "recipe-tags-hint recipe-tags-error" : "recipe-tags-hint"
-          }
-        />
-        {errors.tags && (
-          <p id="recipe-tags-error" className="field-error">
-            {errors.tags}
-          </p>
-        )}
-      </div>
-
-      {withPhoto && (
+      <fieldset className="form-section">
+        <legend>About the recipe</legend>
         <div className="field">
-          <label htmlFor="recipe-photo">Photo</label>
-          <p className="field-hint" id="recipe-photo-hint">
-            Optional. One photo; it is resized to at most 1200 px.
-          </p>
+          <label htmlFor="recipe-name">Name</label>
           <input
-            id="recipe-photo"
-            ref={photoInput}
-            type="file"
-            accept="image/*"
-            onChange={handlePhotoChange}
-            aria-invalid={errors.photo ? true : undefined}
-            aria-describedby={
-              errors.photo ? "recipe-photo-hint recipe-photo-error" : "recipe-photo-hint"
-            }
+            id="recipe-name"
+            type="text"
+            required
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              edited("name");
+            }}
+            onBlur={() => blurred("name")}
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={errors.name ? "recipe-name-error" : undefined}
           />
-          {preparingPhoto && (
-            <p className="field-hint" role="status">
-              Preparing photo…
-            </p>
-          )}
-          {chosenPhoto && (
-            <img
-              className="photo-preview"
-              src={chosenPhoto.previewUrl}
-              alt="Preview of the chosen photo"
-            />
-          )}
-          {(chosenPhoto || preparingPhoto) && (
-            <button type="button" className="button-remove-photo" onClick={removePhoto}>
-              Remove photo
-            </button>
-          )}
-          {errors.photo && (
-            <p id="recipe-photo-error" className="field-error">
-              {errors.photo}
+          {errors.name && (
+            <p id="recipe-name-error" className="field-error">
+              {errors.name}
             </p>
           )}
         </div>
+
+        <div className="field">
+          <label htmlFor="recipe-description">Short description</label>
+          <textarea
+            id="recipe-description"
+            rows={2}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </div>
+
+        <div className="field">
+          <label htmlFor="recipe-tags">Tags</label>
+          <p className="field-hint" id="recipe-tags-hint">
+            Optional. Separate tags with commas, e.g. soup, vegetarian.
+          </p>
+          <input
+            id="recipe-tags"
+            type="text"
+            autoComplete="off"
+            value={tags}
+            onChange={(e) => {
+              setTags(e.target.value);
+              edited("tags");
+            }}
+            onBlur={() => blurred("tags")}
+            aria-invalid={errors.tags ? true : undefined}
+            aria-describedby={
+              errors.tags ? "recipe-tags-hint recipe-tags-error" : "recipe-tags-hint"
+            }
+          />
+          {errors.tags && (
+            <p id="recipe-tags-error" className="field-error">
+              {errors.tags}
+            </p>
+          )}
+        </div>
+      </fieldset>
+
+      <fieldset className="form-section">
+        <legend>Servings and time</legend>
+        <div className="form-grid">
+          <div className="field">
+            <label htmlFor="recipe-servings">Servings</label>
+            <input
+              id="recipe-servings"
+              className="servings-input"
+              type="number"
+              min={1}
+              step={1}
+              inputMode="numeric"
+              required
+              value={servings}
+              onChange={(e) => {
+                setServings(e.target.value);
+                edited("servings");
+              }}
+              onBlur={() => blurred("servings")}
+              aria-invalid={errors.servings ? true : undefined}
+              aria-describedby={errors.servings ? "recipe-servings-error" : undefined}
+            />
+            {errors.servings && (
+              <p id="recipe-servings-error" className="field-error">
+                {errors.servings}
+              </p>
+            )}
+          </div>
+
+          <div className="field">
+            <label htmlFor="recipe-prep-minutes">Prep time (minutes)</label>
+            <p className="field-hint" id="recipe-prep-minutes-hint">
+              Optional.
+            </p>
+            <input
+              id="recipe-prep-minutes"
+              className="servings-input"
+              type="number"
+              min={0}
+              max={MAX_MINUTES}
+              step={1}
+              inputMode="numeric"
+              value={prepMinutes}
+              onChange={(e) => {
+                setPrepMinutes(e.target.value);
+                edited("prepMinutes");
+              }}
+              onBlur={() => blurred("prepMinutes")}
+              aria-invalid={errors.prepMinutes ? true : undefined}
+              aria-describedby={
+                errors.prepMinutes ? "recipe-prep-minutes-hint recipe-prep-minutes-error" : "recipe-prep-minutes-hint"
+              }
+            />
+            {errors.prepMinutes && (
+              <p id="recipe-prep-minutes-error" className="field-error">
+                {errors.prepMinutes}
+              </p>
+            )}
+          </div>
+
+          <div className="field">
+            <label htmlFor="recipe-cook-minutes">Cook time (minutes)</label>
+            <p className="field-hint" id="recipe-cook-minutes-hint">
+              Optional.
+            </p>
+            <input
+              id="recipe-cook-minutes"
+              className="servings-input"
+              type="number"
+              min={0}
+              max={MAX_MINUTES}
+              step={1}
+              inputMode="numeric"
+              value={cookMinutes}
+              onChange={(e) => {
+                setCookMinutes(e.target.value);
+                edited("cookMinutes");
+              }}
+              onBlur={() => blurred("cookMinutes")}
+              aria-invalid={errors.cookMinutes ? true : undefined}
+              aria-describedby={
+                errors.cookMinutes ? "recipe-cook-minutes-hint recipe-cook-minutes-error" : "recipe-cook-minutes-hint"
+              }
+            />
+            {errors.cookMinutes && (
+              <p id="recipe-cook-minutes-error" className="field-error">
+                {errors.cookMinutes}
+              </p>
+            )}
+          </div>
+
+          <div className="field">
+            <label htmlFor="recipe-difficulty">Difficulty</label>
+            <p className="field-hint" id="recipe-difficulty-hint">
+              Optional.
+            </p>
+            <select
+              id="recipe-difficulty"
+              className="servings-input"
+              value={difficulty}
+              onChange={(e) => {
+                setDifficulty(e.target.value);
+                clearError("difficulty");
+              }}
+              aria-invalid={errors.difficulty ? true : undefined}
+              aria-describedby={
+                errors.difficulty
+                  ? "recipe-difficulty-hint recipe-difficulty-error"
+                  : "recipe-difficulty-hint"
+              }
+            >
+              <option value="">Not set</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+            {errors.difficulty && (
+              <p id="recipe-difficulty-error" className="field-error">
+                {errors.difficulty}
+              </p>
+            )}
+          </div>
+        </div>
+      </fieldset>
+
+      {withPhoto && (
+        <fieldset className="form-section">
+          <legend>Photo</legend>
+          <div className="field">
+            <label htmlFor="recipe-photo">Photo</label>
+            <p className="field-hint" id="recipe-photo-hint">
+              {currentPhotoUrl
+                ? "Optional. Drag in or choose a new photo to replace the current one; it is resized to at most 1200 px."
+                : "Optional. Drag a photo in or choose one; it is resized to at most 1200 px."}
+            </p>
+            <PhotoDropZone
+              id="recipe-photo"
+              describedBy={
+                errors.photo ? "recipe-photo-hint recipe-photo-error" : "recipe-photo-hint"
+              }
+              invalid={!!errors.photo}
+              previewUrl={showNew ? (chosenPhoto?.previewUrl ?? null) : currentPhotoUrl}
+              previewAlt={showNew ? "Preview of the chosen photo" : "Current photo"}
+              busy={preparingPhoto}
+              onFile={(file) => void handlePhotoFile(file)}
+              onRemove={removePhoto}
+              removeLabel={currentPhotoUrl ? "Keep current photo" : "Remove photo"}
+            />
+            {errors.photo && (
+              <p id="recipe-photo-error" className="field-error">
+                {errors.photo}
+              </p>
+            )}
+          </div>
+        </fieldset>
       )}
 
-      <div className="field">
-        <label htmlFor="recipe-ingredients">Ingredients</label>
-        <p className="field-hint" id="recipe-ingredients-hint">
-          One per line.
-        </p>
-        <textarea
-          id="recipe-ingredients"
-          rows={6}
-          value={ingredients}
-          onChange={(e) => {
-            setIngredients(e.target.value);
-            edited("ingredients");
-          }}
-          onBlur={() => blurred("ingredients")}
-          aria-invalid={errors.ingredients ? true : undefined}
-          aria-describedby={
-            errors.ingredients
-              ? "recipe-ingredients-hint recipe-ingredients-error"
-              : "recipe-ingredients-hint"
-          }
-        />
-        {errors.ingredients && (
-          <p id="recipe-ingredients-error" className="field-error">
-            {errors.ingredients}
+      <fieldset className="form-section">
+        <legend>Ingredients</legend>
+        <div className="field">
+          <label htmlFor="recipe-ingredients">Ingredients</label>
+          <p className="field-hint" id="recipe-ingredients-hint">
+            One per line.
+          </p>
+          <textarea
+            id="recipe-ingredients"
+            rows={6}
+            value={ingredients}
+            onChange={(e) => {
+              setIngredients(e.target.value);
+              edited("ingredients");
+            }}
+            onBlur={() => blurred("ingredients")}
+            aria-invalid={errors.ingredients ? true : undefined}
+            aria-describedby={
+              errors.ingredients
+                ? "recipe-ingredients-hint recipe-ingredients-error"
+                : "recipe-ingredients-hint"
+            }
+          />
+          {errors.ingredients && (
+            <p id="recipe-ingredients-error" className="field-error">
+              {errors.ingredients}
+            </p>
+          )}
+        </div>
+      </fieldset>
+
+      <fieldset className="form-section">
+        <legend>Steps</legend>
+        <div className="field">
+          <label htmlFor="recipe-steps">Steps</label>
+          <p className="field-hint" id="recipe-steps-hint">
+            One per line.
+          </p>
+          <textarea
+            id="recipe-steps"
+            rows={6}
+            value={steps}
+            onChange={(e) => {
+              setSteps(e.target.value);
+              edited("steps");
+            }}
+            onBlur={() => blurred("steps")}
+            aria-invalid={errors.steps ? true : undefined}
+            aria-describedby={
+              errors.steps ? "recipe-steps-hint recipe-steps-error" : "recipe-steps-hint"
+            }
+          />
+          {errors.steps && (
+            <p id="recipe-steps-error" className="field-error">
+              {errors.steps}
+            </p>
+          )}
+        </div>
+      </fieldset>
+
+      <div className="recipe-form-bar">
+        {submitError && (
+          <p className="error" role="alert">
+            Could not save the recipe: {submitError}
           </p>
         )}
-      </div>
-
-      <div className="field">
-        <label htmlFor="recipe-steps">Steps</label>
-        <p className="field-hint" id="recipe-steps-hint">
-          One per line.
-        </p>
-        <textarea
-          id="recipe-steps"
-          rows={6}
-          value={steps}
-          onChange={(e) => {
-            setSteps(e.target.value);
-            edited("steps");
-          }}
-          onBlur={() => blurred("steps")}
-          aria-invalid={errors.steps ? true : undefined}
-          aria-describedby={
-            errors.steps ? "recipe-steps-hint recipe-steps-error" : "recipe-steps-hint"
-          }
-        />
-        {errors.steps && (
-          <p id="recipe-steps-error" className="field-error">
-            {errors.steps}
-          </p>
-        )}
-      </div>
-
-      {submitError && (
-        <p className="error" role="alert">
-          Could not save the recipe: {submitError}
-        </p>
-      )}
-
-      <div className="form-actions">
-        <button type="submit" className="button-primary" disabled={saving || preparingPhoto}>
-          {saving ? "Saving…" : submitLabel}
-        </button>
-        <a href={cancelHref}>Cancel</a>
+        <div className="recipe-form-bar-row">
+          <a href={cancelHref}>Cancel</a>
+          <button type="submit" className="button-primary" disabled={saving || preparingPhoto}>
+            {saving ? "Saving…" : submitLabel}
+          </button>
+        </div>
       </div>
     </form>
   );
