@@ -5,6 +5,8 @@ An Internet Computer app to keep track of mom's recipes.
 - [`backend/`](./backend/): Motoko canister. Recipes are stored as Markdown. It serves a few hard-coded placeholder recipes from [`src/lib/PlaceholderRecipes.mo`](./backend/src/lib/PlaceholderRecipes.mo) and 12 hard-coded seed recipes from [`src/lib/SeedRecipes.mo`](./backend/src/lib/SeedRecipes.mo), followed by recipes added through `addRecipe`, which are kept in persistent actor state and survive upgrades. The author of a recipe can update or delete it with `updateRecipe` and `deleteRecipe`. `importRecipeFromUrl` reads a draft recipe from a web page with an HTTPS outcall.
 - [`frontend/`](./frontend/): React + Vite app served from an asset canister. It lists the recipes and renders the selected one with `react-markdown`.
 
+See the [user guide](./docs/guide.md) for how to use the app.
+
 ## Backend API
 
 See [`backend/backend.did`](./backend/backend.did):
