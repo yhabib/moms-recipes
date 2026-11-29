@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useFavourites } from "../favourites";
 import { hrefFor } from "../router";
+import "./FavouritesList.css";
 
 /**
  * The sidebar's list of the signed-in user's favourite recipes, kept up to date

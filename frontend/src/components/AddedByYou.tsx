@@ -1,5 +1,6 @@
 import type { Principal } from "@icp-sdk/core/principal";
 import { useAuth } from "../auth";
+import "./AddedByYou.css";
 
 /** Whether a recipe's author is the given signed-in principal. False if either is missing. */
 // Kept next to the component so it can be tested without React; editing this

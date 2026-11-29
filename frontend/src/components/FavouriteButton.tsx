@@ -1,4 +1,5 @@
 import { useFavourites } from "../favourites";
+import "./FavouriteButton.css";
 
 /**
  * A heart that marks the recipe as one of the signed-in user's favourites:
