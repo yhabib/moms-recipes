@@ -4,9 +4,13 @@ import Map "mo:core/Map";
 import Principal "mo:core/Principal";
 import Set "mo:core/Set";
 import LegacyRecipes "lib/LegacyRecipes";
+import Notes "lib/Notes";
 import PlaceholderRecipes "lib/PlaceholderRecipes";
 import SeedRecipes "lib/SeedRecipes";
+import NotesMixin "mixins/Notes";
+import RecipeImportMixin "mixins/RecipeImport";
 import RecipesMixin "mixins/Recipes";
+import StatsMixin "mixins/Stats";
 import Types "types";
 
 actor {
@@ -55,6 +59,11 @@ actor {
   // when listing.
   let favouritesByUser = Map.empty<Principal, Set.Set<Text>>();
 
+  // Recipe notes written by `addNote`: the notes of each recipe, which recipe
+  // each note id belongs to, the next note id and each author's count of notes
+  // added on the current UTC day.
+  let recipeNotes = Notes.empty();
+
   // Time (`Time.now()`, nanoseconds since 1970) at which each recipe in `addedRecipesWithAuthor` was added through `addRecipe`, keyed by recipe id. Recipes added before this map existed, and placeholder and seed recipes, have no entry.
   let recipeAddedAt = Map.empty<Text, Int>();
 
@@ -62,4 +71,13 @@ actor {
   // actor state; they are served first, followed by the added recipes. They
   // have no photos.
   include RecipesMixin(Array.concat(PlaceholderRecipes.all, SeedRecipes.all), addedRecipesWithAuthor, recipePhotos, favouritesByUser, recipeAddedAt);
+
+  // Recipe statistics: counts, top tags, top favourites, newest add time.
+  include StatsMixin(Array.concat(PlaceholderRecipes.all, SeedRecipes.all), addedRecipesWithAuthor, favouritesByUser, recipeAddedAt);
+
+  // Notes on recipes: add, list and delete.
+  include NotesMixin(Array.concat(PlaceholderRecipes.all, SeedRecipes.all), addedRecipesWithAuthor, recipeNotes);
+
+  // Fetches a recipe web page and returns a draft; adds no state.
+  include RecipeImportMixin();
 };

@@ -11,3 +11,7 @@
   width: 20px;
   height: 20px;
 }
+
+.tag-filter .ui-chip {
+  min-height: var(--tap-target);
+}

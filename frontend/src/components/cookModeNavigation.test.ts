@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextStepIndex, shouldIgnoreKey } from "./cookModeNavigation";
+import { nextStepIndex, shouldIgnoreKey, trapFocusIndex } from "./cookModeNavigation";
 
 describe("nextStepIndex", () => {
   it("moves forward with ArrowRight and ArrowDown", () => {
@@ -74,5 +74,39 @@ describe("shouldIgnoreKey", () => {
 
   it("handles keys on check boxes", () => {
     expect(shouldIgnoreKey(on({ tagName: "INPUT", type: "checkbox" }))).toBe(false);
+  });
+});
+
+describe("trapFocusIndex", () => {
+  it("wraps from the last element to the first on Tab", () => {
+    expect(trapFocusIndex(2, 3, false)).toBe(0);
+  });
+
+  it("wraps from the first element to the last on Shift+Tab", () => {
+    expect(trapFocusIndex(0, 3, true)).toBe(2);
+  });
+
+  it("lets the browser move focus between elements in the middle", () => {
+    expect(trapFocusIndex(1, 3, false)).toBeNull();
+    expect(trapFocusIndex(1, 3, true)).toBeNull();
+    expect(trapFocusIndex(0, 3, false)).toBeNull();
+    expect(trapFocusIndex(2, 3, true)).toBeNull();
+  });
+
+  it("brings focus from outside to the first element on Tab", () => {
+    expect(trapFocusIndex(-1, 3, false)).toBe(0);
+  });
+
+  it("brings focus from outside to the last element on Shift+Tab", () => {
+    expect(trapFocusIndex(-1, 3, true)).toBe(2);
+  });
+
+  it("wraps onto itself with a single element", () => {
+    expect(trapFocusIndex(0, 1, false)).toBe(0);
+    expect(trapFocusIndex(0, 1, true)).toBe(0);
+  });
+
+  it("does nothing when there is nothing to focus", () => {
+    expect(trapFocusIndex(-1, 0, false)).toBeNull();
   });
 });

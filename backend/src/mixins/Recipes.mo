@@ -1,15 +1,13 @@
 import Array "mo:core/Array";
 import List "mo:core/List";
 import Map "mo:core/Map";
-import Nat "mo:core/Nat";
 import Principal "mo:core/Principal";
 import Result "mo:core/Result";
 import Text "mo:core/Text";
 import Time "mo:core/Time";
+import Catalog "../lib/Catalog";
 import Favourites "../lib/Favourites";
-import Pantry "../lib/Pantry";
 import RecipesLib "../lib/Recipes";
-import Search "../lib/Search";
 import Summary "../lib/Summary";
 import Types "../types";
 
@@ -53,13 +51,7 @@ mixin (
   /// Recipes whose title or ingredient lines contain `searchText` (trimmed,
   /// case-insensitive), in `listRecipes` order. Empty or over-long queries return [].
   public query func searchRecipes(searchText : Text) : async [Types.RecipeSummary] {
-    let q = Search.trim(searchText);
-    if (q == "" or q.size() > Search.maxQueryLength) return [];
-    let isMatch = func(r : Types.Recipe) : Bool = Search.matches(r, q);
-    Array.concat(
-      Array.map<Types.Recipe, Types.RecipeSummary>(Array.filter<Types.Recipe>(placeholders, isMatch), summary),
-      List.toArray(List.map<Types.Recipe, Types.RecipeSummary>(List.filter<Types.Recipe>(added, isMatch), summary)),
-    );
+    Array.map<Types.Recipe, Types.RecipeSummary>(Catalog.search(Array.concat(placeholders, List.toArray(added)), searchText), summary);
   };
 
   /// Recipes that use at least one of the ingredients in `have`, best match first:
@@ -69,29 +61,7 @@ mixin (
   /// written. Blank entries and entries over 100 characters are ignored, at most 50
   /// are used; no usable entries returns [].
   public query func matchIngredients(have : [Text]) : async [Types.IngredientMatch] {
-    let entries = Pantry.cleanHave(have);
-    if (entries.size() == 0) return [];
-    let all = Array.concat(placeholders, List.toArray(added));
-    let found = List.empty<(Nat, Types.IngredientMatch)>();
-    for (r in all.vals()) {
-      let parts = Pantry.split(r, entries);
-      if (parts.matched.size() > 0) {
-        List.add(found, (List.size(found), { recipe = summary(r); matched = parts.matched; missing = parts.missing }));
-      };
-    };
-    let sorted = Array.sort<(Nat, Types.IngredientMatch)>(
-      List.toArray(found),
-      func((i, a), (j, b)) {
-        switch (Nat.compare(b.matched.size(), a.matched.size())) {
-          case (#equal) switch (Nat.compare(a.missing.size(), b.missing.size())) {
-            case (#equal) Nat.compare(i, j);
-            case o o;
-          };
-          case o o;
-        };
-      },
-    );
-    Array.map<(Nat, Types.IngredientMatch), Types.IngredientMatch>(sorted, func(_, m) = m);
+    Catalog.rankMatches(Array.concat(placeholders, List.toArray(added)), have, summary);
   };
 
   public query func getRecipe(id : Text) : async ?Types.Recipe {
@@ -137,12 +107,7 @@ mixin (
   /// The caller's favourite recipes, in `listRecipes` order. Anonymous callers
   /// and callers without favourites get []; ids of missing recipes are skipped.
   public shared query ({ caller }) func listFavourites() : async [Types.RecipeSummary] {
-    if (Principal.isAnonymous(caller) or not Favourites.hasAny(favourites, caller)) return [];
-    let isFavourite = func(r : Types.Recipe) : Bool = Favourites.has(favourites, caller, r.id);
-    Array.concat(
-      Array.map<Types.Recipe, Types.RecipeSummary>(Array.filter<Types.Recipe>(placeholders, isFavourite), summary),
-      List.toArray(List.map<Types.Recipe, Types.RecipeSummary>(List.filter<Types.Recipe>(added, isFavourite), summary)),
-    );
+    Array.map<Types.Recipe, Types.RecipeSummary>(Catalog.favourites(Array.concat(placeholders, List.toArray(added)), favourites, caller), summary);
   };
 
   /// The photo of the recipe with this id, or null if it has none or does not exist.
@@ -154,14 +119,7 @@ mixin (
   /// otherwise a short readable reason. Shared by `canEditRecipe`,
   /// `updateRecipe` and `deleteRecipe`.
   func editableIndex(id : Text, caller : Principal) : Result.Result<Nat, Text> {
-    switch (List.findIndex<Types.Recipe>(added, func r = r.id == id)) {
-      case (?i) switch (RecipesLib.checkEditor(List.at(added, i), caller)) {
-        case (#ok) #ok(i);
-        case (#err(e)) #err(e);
-      };
-      // Placeholder and seed recipes exist but are never editable.
-      case null #err(if (findRecipe(id) == null) "Recipe not found" else RecipesLib.notAuthorMessage);
-    };
+    Catalog.editableIndex(placeholders, List.toArray(added), id, caller);
   };
 
   /// True if the caller may edit the recipe: the caller is not anonymous and

@@ -5,8 +5,18 @@
   padding: var(--space-1) var(--space-2);
   margin: 0;
   background: var(--panel);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
+}
+
+.unit-switch .ui-button {
+  height: auto;
+  min-height: var(--tap-target);
+}
+
+.unit-switch .ui-button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
 @media print {

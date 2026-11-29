@@ -10,3 +10,13 @@
 .add-to-shopping-list-status {
   font-size: var(--text-sm);
 }
+
+.add-to-shopping-list .ui-button {
+  height: auto;
+  min-height: var(--tap-target);
+}
+
+.add-to-shopping-list .ui-button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

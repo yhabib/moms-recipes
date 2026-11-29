@@ -23,3 +23,14 @@
     gap: var(--space-2);
   }
 }
+
+/* The shared Button is 36 px high when small; the − and + buttons are tap targets. */
+.serving-scaler .ui-button.ui-button--icon {
+  width: var(--tap-target);
+  height: var(--tap-target);
+}
+
+.serving-scaler .ui-button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
