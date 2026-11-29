@@ -39,6 +39,7 @@
   html button,
   html .serving-scaler,
   html .recipe-actions,
+  html .recipe-meta-row-item:has(> .recipe-meta-row-value > .serving-scaler),
   html .no-print,
   html .content > .error {
     display: none !important;

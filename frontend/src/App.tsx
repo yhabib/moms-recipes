@@ -15,11 +15,11 @@ import { RecipeList } from "./components/RecipeList";
 import { RecipeActions } from "./components/RecipeActions";
 import { RecipeCards } from "./components/RecipeCards";
 import { RecipeCardSkeletons } from "./components/RecipeCardSkeletons";
-import { RecipeFacts } from "./components/RecipeFacts";
+import { RecipeColumns } from "./components/RecipeColumns";
+import { RecipeHero } from "./components/RecipeHero";
+import { RecipeMeta } from "./components/RecipeMeta";
 import { RecipeOwnerActions } from "./components/RecipeOwnerActions";
-import { RecipePhoto } from "./components/RecipePhoto";
 import { RecipeSearch } from "./components/RecipeSearch";
-import { RecipeTags } from "./components/RecipeTags";
 import { SidebarActions } from "./components/SidebarActions";
 import { SidebarSection } from "./components/SidebarSection";
 import { ShoppingListPage } from "./components/ShoppingList";
@@ -27,6 +27,7 @@ import { TagFilter } from "./components/TagFilter";
 import { UnitSwitch } from "./components/UnitSwitch";
 import { WhatCanICookPage } from "./components/WhatCanICookPage";
 import { pickRandomRecipeId } from "./randomRecipe";
+import { splitRecipeBody } from "./recipeBodyParts";
 import { splitTitle } from "./recipeMarkdown";
 import { hrefFor, onRefreshRecipes, useRoute, type Route } from "./router";
 import ServingScaler from "./ServingScaler";
@@ -160,7 +161,7 @@ function App() {
           />
         </SidebarSection>
       </AppNav>
-      <main className={route.name === "home" ? "content content-wide" : "content"}>
+      <main className={route.name === "home" ? "content content-wide" : route.name === "recipe" ? "content content-recipe" : "content"}>
         {error && <p className="error">Could not reach the backend: {error}</p>}
         <Page route={route} recipes={recipes} failed={error !== null} />
       </main>
@@ -266,7 +267,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
           servings,
         )
       : convertRecipeMarkdown(recipe.markdown, unitSystem);
-  // The header shows the title, so the Markdown body leaves out its `# Title` line.
+  // The hero shows the title, so the Markdown body leaves out its `# Title` line.
   const { body } = splitTitle(markdown);
 
   // When cook mode closes, give focus back to the button that opened it.
@@ -276,37 +277,56 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
     wasCookingRef.current = cooking;
   }, [cooking]);
 
+  const parts = splitRecipeBody(body);
+
   return (
     <article className="recipe">
-      <RecipeActions id={recipe.id} />
-      <header className="recipe-header">
-        <h1 className="recipe-title">{recipe.title}</h1>
+      <RecipeHero id={recipe.id} title={recipe.title}>
         <AddedByYou author={recipe.author ?? null} />
-        <div className="recipe-meta">
-          <FavouriteButton recipeId={recipe.id} />
-          <RecipeTags tags={recipe.tags} />
-          {baseServings > 0 && (
+      </RecipeHero>
+      <RecipeMeta
+        prepMinutes={recipe.prepMinutes}
+        cookMinutes={recipe.cookMinutes}
+        difficulty={recipe.difficulty}
+        tags={recipe.tags}
+        servings={
+          baseServings > 0 ? (
             <ServingScaler servings={servings} onChange={setServings} baseServings={baseServings} />
-          )}
-          <UnitSwitch value={unitSystem} onChange={changeUnitSystem} />
-        </div>
-        <RecipeOwnerActions id={recipe.id} title={recipe.title} />
-        <RecipeFacts
-          prepMinutes={recipe.prepMinutes}
-          cookMinutes={recipe.cookMinutes}
-          difficulty={recipe.difficulty}
-        />
-      </header>
-      <RecipePhoto id={recipe.id} title={recipe.title} variant="hero" />
+          ) : undefined
+        }
+      />
       <div className="recipe-actions">
+        <FavouriteButton recipeId={recipe.id} />
+        <UnitSwitch value={unitSystem} onChange={changeUnitSystem} />
         <AddToShoppingListButton recipe={recipe} servings={servings} />
         <button ref={startButtonRef} type="button" className="button-primary" onClick={() => setCooking(true)}>
           Start cooking
         </button>
+        <RecipeActions id={recipe.id} />
+        <RecipeOwnerActions id={recipe.id} title={recipe.title} />
       </div>
-      <div className="recipe-body">
-        <Markdown>{body}</Markdown>
-      </div>
+      {parts ? (
+        <>
+          {parts.intro.trim() !== "" && (
+            <div className="recipe-body">
+              <Markdown>{parts.intro}</Markdown>
+            </div>
+          )}
+          <RecipeColumns
+            ingredients={<Markdown>{parts.ingredients}</Markdown>}
+            steps={<Markdown>{parts.steps}</Markdown>}
+          />
+          {parts.rest.trim() !== "" && (
+            <div className="recipe-body">
+              <Markdown>{parts.rest}</Markdown>
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="recipe-body">
+          <Markdown>{body}</Markdown>
+        </div>
+      )}
       {cooking && <CookMode title={recipe.title} markdown={markdown} onExit={() => setCooking(false)} />}
     </article>
   );
