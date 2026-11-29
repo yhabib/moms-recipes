@@ -19,6 +19,9 @@
     --muted: #444444;
     --panel: #ffffff;
     --border: #ffffff;
+    --border-strong: #ffffff;
+    --hover-bg: #ffffff;
+    --photo-filter: none;
     --accent: #000000;
     --accent-fg: #ffffff;
   }
