@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { Recipe } from "../backend/api/backend";
 import { ingredientLines, scaleRecipeMarkdown } from "../scaleIngredients";
 import { addRecipeToShoppingList } from "../shoppingList";
+import { Button } from "./controls/Button";
 import "./AddToShoppingListButton.css";
 
 /**
@@ -29,9 +30,9 @@ export function AddToShoppingListButton({ recipe, servings }: { recipe: Recipe; 
 
   return (
     <div className="add-to-shopping-list">
-      <button type="button" className="add-to-shopping-list-button" disabled={!hasIngredients} onClick={add}>
+      <Button variant="secondary" disabled={!hasIngredients} onClick={add}>
         Add to shopping list
-      </button>
+      </Button>
       {!hasIngredients && <span className="muted add-to-shopping-list-note">No ingredients to add.</span>}
       <span className="add-to-shopping-list-status" role="status" aria-live="polite">
         {status}
