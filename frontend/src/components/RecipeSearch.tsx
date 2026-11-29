@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { TextInput } from "./controls/TextInput";
 import "./RecipeSearch.css";
 /** The longest query the backend's `searchRecipes` accepts. */
@@ -12,12 +13,16 @@ type RecipeSearchProps = {
 
 /** A search box that filters the recipe list by name or ingredient. */
 export function RecipeSearch({ value, onChange }: RecipeSearchProps) {
+  const inputId = useId();
   return (
     <div className="recipe-search" role="search">
+      <label htmlFor={inputId} className="visually-hidden">
+        Search recipes by name or ingredient
+      </label>
       <TextInput
+        id={inputId}
         type="search"
         placeholder="Search by name or ingredient"
-        aria-label="Search recipes by name or ingredient"
         maxLength={MAX_SEARCH_LENGTH}
         autoComplete="off"
         spellCheck={false}
