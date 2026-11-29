@@ -1,5 +1,6 @@
 import type { Difficulty } from "../backend/api/backend";
 import { formatMinutes } from "../formatMinutes";
+import "./RecipeFacts.css";
 
 /** "easy" becomes "Easy". */
 function difficultyLabel(difficulty: Difficulty): string {
