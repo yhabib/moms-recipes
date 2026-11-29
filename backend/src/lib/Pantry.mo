@@ -51,11 +51,9 @@ module {
       if (kept >= maxEntries) break entries;
       let entry = Search.trim(raw);
       if (entry == "" or entry.size() > Search.maxQueryLength) continue entries;
+      kept += 1;
       let ws = Array.map<Text, Text>(words(entry), singular);
-      if (ws.size() > 0) {
-        List.add(result, ws);
-        kept += 1;
-      };
+      if (ws.size() > 0) List.add(result, ws);
     };
     List.toArray(result);
   };

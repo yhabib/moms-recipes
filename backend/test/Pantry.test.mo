@@ -63,10 +63,10 @@ suite("Pantry.cleanHave", func() {
     expect.nat(r.size()).equal(50);
     eqTexts(r[49], ["item49"]);
   });
-  test("invalid entries do not count towards the 50", func() {
+  test("wordless entries use up one of the 50 places", func() {
     let valid = Array.tabulate<Text>(50, func i = "item" # Nat.toText(i));
     let r = Pantry.cleanHave(Array.concat<Text>(["", "!!"], valid));
-    expect.nat(r.size()).equal(50);
+    expect.nat(r.size()).equal(49);
   });
 });
 
