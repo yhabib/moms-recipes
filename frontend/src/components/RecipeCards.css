@@ -75,10 +75,11 @@
 
 .recipe-cards__title {
   padding: var(--space-3) var(--space-4) 0;
-  font-family: var(--font-serif);
-  font-size: var(--text-ui-xl);
-  font-weight: 700;
-  line-height: var(--leading-snug);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  letter-spacing: var(--tracking-lg);
 }
 
 .recipe-cards__card:not(.recipe-cards__card--skeleton):hover .recipe-cards__title {
@@ -97,6 +98,10 @@
 }
 
 .recipe-cards__description {
+  max-inline-size: var(--measure);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  letter-spacing: var(--tracking-base);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   line-clamp: 3;
@@ -105,5 +110,8 @@
 }
 
 .recipe-cards__servings {
-  font-size: var(--text-ui-sm);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  letter-spacing: var(--tracking-sm);
+  font-variant-numeric: tabular-nums lining-nums;
 }
