@@ -1,45 +1,10 @@
-.layout {
-  display: grid;
-  grid-template-columns: 288px 1fr;
-  min-height: 100%;
-}
-
-.recipe-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-1);
-}
-
-.recipe-link {
-  box-sizing: border-box;
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
-  line-height: var(--leading-tight);
-  color: inherit;
-  text-decoration: none;
-}
-
-.recipe-link:hover {
-  background: var(--accent-soft);
-}
-
-.recipe-link.active {
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-
 /* The main column is centered next to the sidebar, and its text lines stay
-   at a readable length of about 72 characters. */
+   at a readable length of about 70 characters. */
 .content {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  max-width: calc(72ch + 2 * var(--space-7));
+  max-width: calc(var(--measure) + 2 * var(--space-7));
   margin-inline: auto;
   padding: var(--space-6) var(--space-7) var(--space-8);
 }
@@ -49,25 +14,36 @@
   max-width: calc(1200px + 2 * var(--space-7));
 }
 
+/* Text blocks stay at a readable length inside the wider grid. */
+.content-wide :where(p, .recipe-card-description) {
+  max-inline-size: var(--measure);
+}
+
 /* One vertical rhythm for headings and paragraphs in the main column.
    :where() keeps these rules weaker than any class rule. */
 :where(.content) :where(h1, h2, h3) {
-  font-family: var(--font-serif);
-  line-height: var(--leading-tight);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
 }
 
 :where(.content) :where(h1) {
   font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  letter-spacing: var(--tracking-2xl);
   margin: var(--space-5) 0 var(--space-4);
 }
 
 :where(.content) :where(h2) {
   font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  letter-spacing: var(--tracking-xl);
   margin: var(--space-6) 0 var(--space-3);
 }
 
 :where(.content) :where(h3) {
   font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  letter-spacing: var(--tracking-lg);
   margin: var(--space-5) 0 var(--space-2);
 }
 
@@ -86,7 +62,8 @@
 }
 
 .home-heading {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
   margin-top: 0;
 }
 
@@ -106,7 +83,8 @@
 
 .recipe h1,
 .recipe h2 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
 }
 
 .recipe > .recipe-photo {
@@ -133,8 +111,11 @@
 
 .recipe .recipe-title {
   margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
   font-size: var(--text-3xl);
-  letter-spacing: -0.01em;
+  line-height: var(--leading-3xl);
+  letter-spacing: var(--tracking-3xl);
 }
 
 .recipe-header .added-by-you {
@@ -175,7 +156,20 @@
   margin-bottom: var(--space-5);
   color: var(--muted);
   font-size: var(--text-lg);
-  line-height: var(--leading-normal);
+  line-height: var(--leading-lg);
+  letter-spacing: var(--tracking-lg);
+}
+
+/* Running text in the recipe body keeps a readable line length. */
+.recipe-body p,
+.recipe-body ul,
+.recipe-body ol,
+.recipe-body blockquote {
+  max-inline-size: var(--measure);
+}
+
+.field-hint {
+  max-inline-size: var(--measure);
 }
 
 .recipe-body h2 {
@@ -198,6 +192,7 @@
   margin: 0;
   padding: var(--space-2) 0 var(--space-2) var(--space-5);
   line-height: var(--leading-normal);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .recipe-body > ul > li + li {
@@ -250,11 +245,12 @@
   border-radius: var(--radius-round);
   background: var(--accent-soft);
   color: var(--accent);
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: var(--text-xl);
-  font-weight: 700;
+  letter-spacing: var(--tracking-xl);
+  font-weight: var(--weight-display);
   line-height: var(--leading-none);
-  font-variant-numeric: lining-nums tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .recipe-body li > p {
@@ -301,12 +297,6 @@
 }
 
 @media (max-width: 640px) {
-  .layout {
-    grid-template-columns: 1fr;
-    /* Keep the bar's row as short as its content. */
-    grid-template-rows: auto 1fr;
-  }
-
   .content {
     padding: var(--space-5) var(--space-4) var(--space-7);
   }
@@ -314,63 +304,6 @@
   .recipe-grid {
     grid-template-columns: 1fr;
   }
-}
-
-.add-recipe-link,
-.shopping-list-link,
-.cook-link {
-  box-sizing: border-box;
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: var(--space-4);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: none;
-  text-align: center;
-}
-
-.add-recipe-link:hover,
-.add-recipe-link.active,
-.shopping-list-link:hover,
-.shopping-list-link.active,
-.cook-link:hover,
-.cook-link.active {
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-
-.surprise-button {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 40px;
-  /* Sits 8px below the add recipe link, which has a 16px bottom margin. */
-  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  font-weight: 600;
-  text-align: center;
-  cursor: pointer;
-}
-
-.surprise-button:hover:not(:disabled) {
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-
-.surprise-button:disabled {
-  border-color: var(--border);
-  color: var(--muted);
-  cursor: not-allowed;
 }
 
 .form-actions {
@@ -390,7 +323,7 @@
   background: var(--accent);
   color: var(--accent-fg);
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   cursor: pointer;
 }
 
@@ -409,10 +342,14 @@
   /* One step smaller on phones, so long titles wrap less. */
   .recipe h1 {
     font-size: var(--text-xl);
+    line-height: var(--leading-xl);
+    letter-spacing: var(--tracking-xl);
   }
 
   .recipe .recipe-title {
     font-size: var(--text-2xl);
+    line-height: var(--leading-2xl);
+    letter-spacing: var(--tracking-2xl);
   }
 
   .recipe-body > ul {
@@ -426,22 +363,8 @@
 
   .recipe h2 {
     font-size: var(--text-lg);
-  }
-
-  .recipe-list {
-    gap: var(--space-2);
-  }
-
-  .recipe-link,
-  .add-recipe-link {
-    box-sizing: border-box;
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-  }
-
-  .add-recipe-link {
-    justify-content: center;
+    line-height: var(--leading-lg);
+    letter-spacing: var(--tracking-lg);
   }
 
   .button-primary {

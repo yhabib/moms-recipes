@@ -1,11 +1,11 @@
 .recipe-action-button {
   border: none;
-  border-radius: 8px;
-  padding: 6px 14px;
+  border-radius: var(--radius);
+  padding: var(--space-1-5) var(--space-3-5);
   background: var(--accent);
   color: var(--accent-fg);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--text-ui-sm);
   font-weight: 600;
   cursor: pointer;
 }
@@ -21,5 +21,5 @@
 
 .recipe-actions-status {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-ui-sm);
 }

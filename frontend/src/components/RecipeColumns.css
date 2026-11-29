@@ -1,0 +1,167 @@
+.recipe-columns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.recipe-columns h2 {
+  margin: 0 0 var(--space-3);
+}
+
+/* Ingredients card */
+.recipe-columns-ingredients ul {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.recipe-columns-ingredients ul > li {
+  position: relative;
+  padding: var(--space-2) 0 var(--space-2) var(--space-4);
+}
+
+.recipe-columns-ingredients ul > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.recipe-columns-ingredients ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.05em;
+  width: 0.45em;
+  height: 0.45em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Nested lists keep normal bullets */
+.recipe-columns-ingredients ul ul {
+  list-style: disc;
+  margin: var(--space-1) 0 0;
+  padding: 0 0 0 var(--space-4);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.recipe-columns-ingredients ul ul > li {
+  position: static;
+  padding: 0;
+}
+
+.recipe-columns-ingredients ul ul > li + li {
+  border-top: 0;
+}
+
+.recipe-columns-ingredients ul ul > li::before {
+  content: none;
+}
+
+/* Steps with large numbers (top-level lists only) */
+.recipe-columns-steps > ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: recipe-step;
+}
+
+.recipe-columns-steps > ol > li {
+  counter-increment: recipe-step;
+  position: relative;
+  min-height: var(--text-3xl);
+  padding-left: 3.5rem;
+}
+
+.recipe-columns-steps > ol > li + li {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.recipe-columns-steps > ol > li::before {
+  content: counter(recipe-step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.recipe-columns-steps > ol > li + li::before {
+  top: var(--space-5);
+}
+
+.recipe-columns-steps > ol > li > :first-child {
+  margin-top: 0;
+}
+
+.recipe-columns-steps > ol > li > :last-child {
+  margin-bottom: 0;
+}
+
+/* Tip callout */
+.recipe-columns-steps blockquote {
+  margin: var(--space-5) 0 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--accent-soft);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.recipe-columns-steps blockquote > :first-child {
+  margin-top: 0;
+}
+
+.recipe-columns-steps blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .recipe-columns-steps > ol > li {
+    min-height: var(--text-2xl);
+  }
+
+  .recipe-columns-steps > ol > li::before {
+    font-size: var(--text-2xl);
+  }
+}
+
+@media (min-width: 1024px) {
+  .recipe-columns {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) 2fr;
+    column-gap: var(--space-7);
+    align-items: start;
+  }
+
+  .recipe-columns-ingredients {
+    position: sticky;
+    top: var(--space-5);
+    max-height: calc(100dvh - 2 * var(--space-5));
+    overflow-y: auto;
+  }
+}
+
+@media print {
+  .recipe-columns {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .recipe-columns-ingredients {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
