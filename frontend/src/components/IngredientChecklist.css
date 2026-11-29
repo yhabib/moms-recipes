@@ -13,31 +13,6 @@
   letter-spacing: var(--tracking-xl);
 }
 
-.ingredient-checklist-clear {
-  min-height: var(--tap-target);
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  letter-spacing: var(--tracking-sm);
-  font-weight: var(--weight-strong);
-  cursor: pointer;
-}
-
-.ingredient-checklist-clear:hover {
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-
-.ingredient-checklist-clear:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
-
 .ingredient-checklist-list {
   list-style: none;
   margin: var(--space-2) 0 0;

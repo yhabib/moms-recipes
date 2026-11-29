@@ -3,6 +3,7 @@ import Markdown from "react-markdown";
 import { parseRecipeSections } from "../recipeSections";
 import { useWakeLock } from "../useWakeLock";
 import { nextStepIndex, shouldIgnoreKey, trapFocusIndex } from "./cookModeNavigation";
+import { Button } from "./controls/Button";
 import { IngredientChecklist } from "./IngredientChecklist";
 import "./CookMode.css";
 
@@ -113,9 +114,9 @@ export function CookMode({
             </p>
           )}
         </div>
-        <button ref={exitRef} type="button" className="cook-mode-exit" onClick={onExit}>
+        <Button variant="secondary" ref={exitRef} className="cook-mode-exit" onClick={onExit}>
           Exit cook mode
-        </button>
+        </Button>
       </header>
 
       <div className="cook-mode-body">
@@ -130,22 +131,22 @@ export function CookMode({
 
           {count > 0 && (
             <nav className="cook-mode-nav" aria-label="Steps">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
                 className="cook-mode-button"
                 onClick={goBack}
                 disabled={isFirst}
               >
                 Back
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="primary"
                 ref={nextRef}
-                type="button"
-                className="cook-mode-button cook-mode-button-primary"
+                className="cook-mode-button"
                 onClick={goNext}
               >
                 {isLast ? "Done" : "Next"}
-              </button>
+              </Button>
             </nav>
           )}
 
