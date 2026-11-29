@@ -14,6 +14,9 @@ import {
 } from "../recipeFormValidation";
 import { resizePhoto } from "../resizePhoto";
 import { hrefFor, navigate, refreshRecipes } from "../router";
+import { Button, buttonClassName } from "./controls/Button";
+import { TextArea } from "./controls/TextArea";
+import { TextInput, inputClassName } from "./controls/TextInput";
 import { PhotoDropZone } from "./PhotoDropZone";
 import { RecipeFormSkeleton } from "./RecipeFormSkeleton";
 import "./AddRecipeForm.css";
@@ -223,7 +226,7 @@ export function RecipeForm({
         <legend>About the recipe</legend>
         <div className="field">
           <label htmlFor="recipe-name">Name</label>
-          <input
+          <TextInput
             id="recipe-name"
             type="text"
             required
@@ -245,7 +248,7 @@ export function RecipeForm({
 
         <div className="field">
           <label htmlFor="recipe-description">Short description</label>
-          <textarea
+          <TextArea
             id="recipe-description"
             rows={2}
             value={description}
@@ -258,7 +261,7 @@ export function RecipeForm({
           <p className="field-hint" id="recipe-tags-hint">
             Optional. Separate tags with commas, e.g. soup, vegetarian.
           </p>
-          <input
+          <TextInput
             id="recipe-tags"
             type="text"
             autoComplete="off"
@@ -286,7 +289,7 @@ export function RecipeForm({
         <div className="form-grid">
           <div className="field">
             <label htmlFor="recipe-servings">Servings</label>
-            <input
+            <TextInput
               id="recipe-servings"
               className="servings-input"
               type="number"
@@ -315,7 +318,7 @@ export function RecipeForm({
             <p className="field-hint" id="recipe-prep-minutes-hint">
               Optional.
             </p>
-            <input
+            <TextInput
               id="recipe-prep-minutes"
               className="servings-input"
               type="number"
@@ -346,7 +349,7 @@ export function RecipeForm({
             <p className="field-hint" id="recipe-cook-minutes-hint">
               Optional.
             </p>
-            <input
+            <TextInput
               id="recipe-cook-minutes"
               className="servings-input"
               type="number"
@@ -379,7 +382,7 @@ export function RecipeForm({
             </p>
             <select
               id="recipe-difficulty"
-              className="servings-input"
+              className={inputClassName({ className: "servings-input" })}
               value={difficulty}
               onChange={(e) => {
                 setDifficulty(e.target.value);
@@ -445,7 +448,7 @@ export function RecipeForm({
           <p className="field-hint" id="recipe-ingredients-hint">
             One per line.
           </p>
-          <textarea
+          <TextArea
             id="recipe-ingredients"
             rows={6}
             value={ingredients}
@@ -476,7 +479,7 @@ export function RecipeForm({
           <p className="field-hint" id="recipe-steps-hint">
             One per line.
           </p>
-          <textarea
+          <TextArea
             id="recipe-steps"
             rows={6}
             value={steps}
@@ -505,10 +508,12 @@ export function RecipeForm({
           </p>
         )}
         <div className="recipe-form-bar-row">
-          <a href={cancelHref}>Cancel</a>
-          <button type="submit" className="button-primary" disabled={saving || preparingPhoto}>
+          <a href={cancelHref} className={buttonClassName({ variant: "ghost" })}>
+            Cancel
+          </a>
+          <Button variant="primary" type="submit" disabled={saving || preparingPhoto}>
             {saving ? "Saving…" : submitLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </form>
@@ -555,9 +560,9 @@ export function AddRecipeForm() {
         <h2>Add a recipe</h2>
         <p>Sign in with Internet Identity to add a recipe.</p>
         <div className="form-actions">
-          <button type="button" className="button-primary" onClick={() => void signIn()}>
+          <Button variant="primary" onClick={() => void signIn()}>
             Sign in
-          </button>
+          </Button>
         </div>
       </div>
     );
