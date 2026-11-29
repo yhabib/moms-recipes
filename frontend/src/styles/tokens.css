@@ -70,7 +70,7 @@
   --focus-ring-offset: 2px;
   --disabled-opacity: 0.5;
 
-  /* Shadows. Only --shadow changes in the dark theme. */
+  /* Shadows. The dark theme swaps all four for warm near-black shadows. */
   --shadow: 0 1px 2px rgba(59, 42, 30, 0.08), 0 2px 6px rgba(59, 42, 30, 0.06);
   --shadow-card: 0 1px 3px rgb(0 0 0 / 0.08);
   --shadow-card-hover: 0 4px 12px rgb(0 0 0 / 0.14);
@@ -82,6 +82,12 @@
   --muted: #6e5847;
   --panel: #f4e8d6;
   --border: #e5d5bd;
+  /* Outline of interactive controls (inputs, outlined buttons, chips, toggles). */
+  --border-strong: #e5d5bd;
+  /* Background fill of a hovered, pressed or disabled neutral control. */
+  --hover-bg: #e5d5bd;
+  /* CSS filter for real recipe photos (not the letter placeholders). */
+  --photo-filter: none;
   --accent: #b0452a;
   --accent-fg: #ffffff;
   --accent-soft: #f6e2d3;
@@ -103,12 +109,21 @@
     --fg: #f3e9dc;
     --muted: #b8a693;
     --panel: #2a211a;
-    --border: #3d3128;
+    --border: #5c4b3d;
+    /* Outline of interactive controls: at least 3:1 on --bg and --panel. */
+    --border-strong: #8a7766;
+    /* Background fill of a hovered, pressed or disabled neutral control. */
+    --hover-bg: #3d3128;
+    /* Slightly dims real recipe photos so they do not glare on dark. */
+    --photo-filter: brightness(0.88);
     --accent: #e8865f;
     --accent-fg: #1f1813;
     --accent-soft: #3a271c;
     --danger: #ff8f7e;
     --link: #e8865f;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.3);
+    --shadow: 0 1px 2px rgb(12 8 5 / 0.4), 0 2px 6px rgb(12 8 5 / 0.3);
+    --shadow-card: 0 1px 3px rgb(12 8 5 / 0.4);
+    --shadow-card-hover: 0 4px 12px rgb(12 8 5 / 0.55);
+    --shadow-menu: 0 8px 16px rgb(12 8 5 / 0.6);
   }
 }
