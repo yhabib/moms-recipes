@@ -8,10 +8,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  row-gap: 2px;
+  row-gap: var(--space-0-5);
   color: var(--muted);
   font-size: var(--text-sm);
-  line-height: 1.5;
+  line-height: var(--leading-normal);
 }
 
 .recipe-fact {
