@@ -175,7 +175,7 @@
   margin-bottom: var(--space-5);
   color: var(--muted);
   font-size: var(--text-lg);
-  line-height: 1.5;
+  line-height: var(--leading-normal);
 }
 
 .recipe-body h2 {
@@ -197,7 +197,7 @@
   position: relative;
   margin: 0;
   padding: var(--space-2) 0 var(--space-2) var(--space-5);
-  line-height: 1.5;
+  line-height: var(--leading-normal);
 }
 
 .recipe-body > ul > li + li {
@@ -212,7 +212,7 @@
   top: calc(var(--space-2) + 0.75em - 4px);
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--accent);
 }
 
@@ -247,13 +247,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--accent-soft);
   color: var(--accent);
   font-family: var(--font-serif);
   font-size: var(--text-xl);
   font-weight: 700;
-  line-height: 1;
+  line-height: var(--leading-none);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -465,6 +465,6 @@
   /* Links in running text get a taller hit area without moving the text. */
   .content p a:not([class]),
   .content li a:not([class]) {
-    padding: 10px 0;
+    padding: var(--space-2-5) 0;
   }
 }
