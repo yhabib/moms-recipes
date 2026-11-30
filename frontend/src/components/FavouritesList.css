@@ -1,6 +1,0 @@
-/* Loading placeholder of the favourites section. */
-.favourites__loading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}

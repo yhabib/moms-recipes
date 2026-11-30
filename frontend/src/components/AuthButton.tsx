@@ -17,7 +17,7 @@ export function AuthButton() {
   if (status === "signedOut" || principal === null) {
     return (
       <div className="auth">
-        <Button variant="secondary" className="auth-action" onClick={() => void signIn()}>
+        <Button variant="ghost" size="small" className="auth-action" onClick={() => void signIn()}>
           Sign in
         </Button>
       </div>
@@ -30,7 +30,7 @@ export function AuthButton() {
       <span className="auth-principal" title={text}>
         {shortPrincipal(text)}
       </span>
-      <Button variant="secondary" className="auth-action" onClick={() => void signOut()}>
+      <Button variant="ghost" size="small" className="auth-action" onClick={() => void signOut()}>
         Sign out
       </Button>
     </div>

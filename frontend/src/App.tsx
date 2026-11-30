@@ -1,24 +1,18 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
 import { backend } from "./backend";
 import type { RecipeSummary } from "./backend/api/backend";
 import { AddRecipeForm } from "./components/AddRecipeForm";
 import { AppNav } from "./components/AppNav";
-import { AuthButton } from "./components/AuthButton";
 import { EditRecipePage } from "./components/EditRecipePage";
-import { FavouritesList } from "./components/FavouritesList";
 import { NotFound } from "./components/NotFound";
-import { RecipeList } from "./components/RecipeList";
-import { RecipeSearch } from "./components/RecipeSearch";
-import { SidebarActions } from "./components/SidebarActions";
-import { SidebarSection } from "./components/SidebarSection";
 import { ShoppingListPage } from "./components/ShoppingList";
-import { TagFilter } from "./components/TagFilter";
 import { WhatCanICookPage } from "./components/WhatCanICookPage";
-import { HomePage } from "./pages/HomePage";
+import { HomePage, type HomeSearch } from "./pages/HomePage";
+import type { Filter } from "./components/TagFilter";
 import { RecipePage } from "./pages/RecipePage";
 import { pickRandomRecipeId } from "./randomRecipe";
 import { hrefFor, onRefreshRecipes, useRoute, type Route } from "./router";
-import { distinctTags, filterByTag } from "./tagFilter";
+import { distinctTags } from "./tagFilter";
 import "./App.css";
 
 /** How long to wait after the last keystroke before searching. */
@@ -44,7 +38,7 @@ function App() {
   }, [routeKey]);
   const [recipes, setRecipes] = useState<RecipeSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>({ kind: "all" });
 
   const refreshRecipes = useCallback(
     () =>
@@ -54,8 +48,8 @@ function App() {
           setRecipes(list);
           setError(null);
           // Drop a selected tag that no recipe has any more.
-          setSelectedTag((tag) =>
-            tag !== null && !list.some((r) => r.tags.includes(tag)) ? null : tag
+          setFilter((f) =>
+            f.kind === "tag" && !list.some((r) => r.tags.includes(f.tag)) ? { kind: "all" } : f
           );
         })
         .catch((e: unknown) => setError(String(e))),
@@ -97,7 +91,7 @@ function App() {
     // `recipes` is a dependency so that the results follow a reloaded list.
   }, [searchText, recipes]);
 
-  // The recipe being edited stays highlighted in the sidebar too.
+  // The recipe being edited counts as open too.
   const activeId = route.name === "recipe" || route.name === "editRecipe" ? route.id : null;
   const tags = recipes === null ? [] : distinctTags(recipes);
 
@@ -109,28 +103,18 @@ function App() {
     if (id !== null) window.location.hash = hrefFor({ name: "recipe", id });
   };
 
-  let shown: RecipeSummary[] | null;
-  let status: ReactNode = null;
-  if (searchText === "") {
-    shown = recipes;
-    if (recipes === null && !error) status = <p className="muted">Loading…</p>;
-    if (recipes?.length === 0) status = <p className="muted">No recipes yet.</p>;
-  } else if (search?.status === "done" && search.query === searchText) {
-    // Only a reply for the current query counts; an older reply falls
-    // through to "Searching…" below until the new one arrives.
-    shown = search.results;
-    if (search.results.length === 0) status = <p className="muted">No recipes match.</p>;
-  } else if (search?.status === "error" && search.query === searchText) {
-    shown = null;
-    status = <p className="error">Could not search the recipes: {search.error}</p>;
-  } else {
-    shown = null;
-    status = <p className="muted">Searching…</p>;
-  }
-  // The tag narrows both the full list and the search results.
-  if (shown !== null && shown.length > 0 && selectedTag !== null) {
-    shown = filterByTag(shown, selectedTag);
-    if (shown.length === 0) status = <p className="muted">No recipes match.</p>;
+  let homeSearch: HomeSearch = { status: "idle" };
+  if (searchText !== "") {
+    // Only a reply for the current query counts; an older reply stays "searching"
+    // until the new one arrives.
+    if (search?.query === searchText) {
+      homeSearch =
+        search.status === "done"
+          ? { status: "done", results: search.results }
+          : { status: "error", error: search.error };
+    } else {
+      homeSearch = { status: "searching" };
+    }
   }
 
   return (
@@ -146,47 +130,45 @@ function App() {
       >
         Skip to main content
       </a>
-      <AppNav route={route}>
-        <AuthButton />
-        <SidebarSection title="Actions">
-          <SidebarActions route={route} canSurprise={canSurprise} onSurprise={openRandomRecipe} />
-        </SidebarSection>
-        <FavouritesList activeId={activeId} />
-        {tags.length > 0 && (
-          <SidebarSection title="Tags">
-            <TagFilter tags={tags} selected={selectedTag} onChange={setSelectedTag} />
-          </SidebarSection>
-        )}
-        <SidebarSection title="Recipes">
-          <RecipeSearch value={query} onChange={changeQuery} />
-          <div role="status">{status}</div>
-          <RecipeList
-            recipes={shown ?? []}
-            activeId={activeId}
-            label={searchText === "" ? "Recipes" : "Search results"}
-          />
-        </SidebarSection>
-      </AppNav>
-      <main id="main-content" tabIndex={-1} ref={mainRef} className={route.name === "home" ? "content content-wide" : route.name === "recipe" ? "content content-recipe" : "content"}>
+      <AppNav route={route} />
+      <main id="main-content" tabIndex={-1} ref={mainRef} className="content">
         {error && <p className="error">Could not reach the backend: {error}</p>}
-        <Page route={route} recipes={recipes} failed={error !== null} />
+        <Page
+          route={route}
+          recipes={recipes}
+          failed={error !== null}
+          home={{
+            query,
+            onQueryChange: changeQuery,
+            search: homeSearch,
+            filter,
+            onFilterChange: setFilter,
+            tags,
+            canSurprise,
+            onSurprise: openRandomRecipe,
+          }}
+        />
       </main>
     </div>
   );
 }
 
+type HomeProps = Omit<ComponentProps<typeof HomePage>, "recipes" | "failed">;
+
 function Page({
   route,
   recipes,
   failed,
+  home,
 }: {
   route: Route;
   recipes: RecipeSummary[] | null;
   failed: boolean;
+  home: HomeProps;
 }) {
   switch (route.name) {
     case "home":
-      return <HomePage recipes={recipes} failed={failed} />;
+      return <HomePage recipes={recipes} failed={failed} {...home} />;
     case "newRecipe":
       return <AddRecipeForm />;
     case "recipe":

@@ -34,8 +34,9 @@
     line-height: 1.4;
   }
 
-  /* Only the recipe: no sidebar, controls or error messages. */
-  html .sidebar,
+  /* Only the recipe: no header, controls or error messages. */
+  html .app-header,
+  html .app-menu,
   html button,
   html .serving-scaler,
   html .recipe-actions,

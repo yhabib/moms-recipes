@@ -1,138 +1,156 @@
-.layout {
-  display: grid;
-  grid-template-columns: 288px 1fr;
-  min-height: 100%;
-}
-
-/* On wide screens the sidebar stays in view while the page scrolls. */
-.sidebar {
-  box-sizing: border-box;
+.app-header {
   position: sticky;
   top: 0;
-  height: 100vh;
-  height: 100dvh;
-  overflow-y: auto;
-  background: var(--panel);
-  border-right: 1px solid var(--border);
-  padding: var(--space-5) var(--space-4);
+  z-index: 20;
+  height: var(--header-height);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 0;
 }
 
-/* The menu button and scrim only show when collapsed, see the media queries below. */
-.menu-button,
-.sidebar-scrim {
-  display: none;
+.app-header-inner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  height: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
 }
 
-.app-title {
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
-  line-height: var(--leading-tight);
-  margin: 0 0 var(--space-4);
-}
-
-.app-title a {
+.app-wordmark {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap-target);
-  color: inherit;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+  color: var(--fg);
   text-decoration: none;
+  white-space: nowrap;
 }
 
-@media (max-width: 1024px) {
-  /* A focused element never hides under the sticky bar (56px plus a gap). */
-  html {
-    scroll-padding-top: calc(56px + var(--space-2));
-  }
+.app-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
 
-  .layout {
-    grid-template-columns: 1fr;
-    /* Keep the bar's row as short as its content. */
-    grid-template-rows: auto 1fr;
-  }
+.app-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding-inline: var(--space-1);
+  font-size: 0.9375rem;
+  font-weight: var(--weight-ui);
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
 
-  /* The bar's own height and the menu panel below it decide the size here. */
-  .sidebar {
-    height: auto;
-    overflow: visible;
-  }
+.app-link:hover,
+.app-link[aria-current="page"] {
+  color: var(--fg);
+}
 
-  /* The sidebar becomes a top bar that stays visible while scrolling. */
-  .sidebar {
-    --bar-height: 56px;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    padding: 0;
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
+.app-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
 
-  .sidebar-bar {
-    box-sizing: border-box;
-    height: var(--bar-height);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    padding: 0 var(--space-1-5) 0 var(--space-4);
-  }
+.app-wordmark:focus-visible,
+.app-link:focus-visible,
+.app-menu-link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
 
-  .sidebar-bar .app-title {
-    margin: 0;
-    font-size: var(--text-lg);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+/* A small button is 36px; the link keeps a 44px tap area. */
+.app-add {
+  position: relative;
+}
+
+.app-add::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--control-height-sm) - var(--tap-target)) / 2) 0;
+}
+
+.app-add:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.menu-button {
+  display: none;
+  margin-left: auto;
+}
+
+/* A focused element never hides under the sticky header. */
+html {
+  scroll-padding-top: calc(var(--header-height) + var(--space-2));
+}
+
+.app-menu {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .app-links,
+  .app-actions {
+    display: none;
   }
 
   .menu-button {
     display: inline-flex;
   }
 
-  /* The menu panel opens below the bar, over the page, and scrolls on its own. */
-  .sidebar-panel {
-    display: none;
-  }
-
-  .sidebar.menu-open .sidebar-panel {
-    display: block;
-    position: absolute;
-    /* Just below the bar and its 1px bottom border. */
-    top: calc(100% + 1px);
-    left: 0;
-    box-sizing: border-box;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: var(--space-4);
-    background: var(--panel);
-    box-shadow: var(--shadow-menu);
-  }
-}
-
-/* Tablets: the opened panel is a drawer on the left with a scrim behind it. */
-@media (min-width: 641px) and (max-width: 1024px) {
-  .sidebar.menu-open .sidebar-panel {
-    width: min(320px, 85vw);
-    height: calc(100dvh - var(--bar-height) - 1px);
-    border-right: 1px solid var(--border);
-  }
-
-  .sidebar.menu-open .sidebar-scrim {
-    display: block;
+  /* A sibling of the header, so the header's backdrop filter does not trap it. */
+  .app-menu {
     position: fixed;
-    top: calc(var(--bar-height) + 1px);
+    top: var(--header-height);
     right: 0;
     bottom: 0;
     left: 0;
-    background: rgb(0 0 0 / 0.3);
+    z-index: 19;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-4) var(--page-gutter) var(--space-7);
+    background: var(--bg);
   }
-}
 
-/* Phones: the opened panel is a full-width dropdown. */
-@media (max-width: 640px) {
-  .sidebar.menu-open .sidebar-panel {
-    right: 0;
-    max-height: calc(100dvh - var(--bar-height) - 1px);
+  .app-menu-link {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap-target);
+    padding-block: var(--space-3);
     border-bottom: 1px solid var(--border);
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: var(--text-2xl);
+    line-height: var(--leading-tight);
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .app-menu-link[aria-current="page"] {
+    color: var(--accent);
+  }
+
+  .app-menu-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
   }
 }

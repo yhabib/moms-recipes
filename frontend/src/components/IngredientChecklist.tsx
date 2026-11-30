@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Button } from "./controls/Button";
+import { Checkbox } from "./controls/Checkbox";
 import "./IngredientChecklist.css";
 
 /**
@@ -57,10 +58,8 @@ export function IngredientChecklist({ ingredients }: { ingredients: string[] }) 
                       : "ingredient-checklist-item"
                   }
                 >
-                  <input
+                  <Checkbox
                     ref={index === 0 ? firstBoxRef : undefined}
-                    type="checkbox"
-                    className="ingredient-checklist-box"
                     checked={isChecked}
                     onChange={() => toggle(index)}
                   />
