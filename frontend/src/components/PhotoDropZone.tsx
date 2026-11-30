@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ChangeEvent, DragEvent } from "react";
 import { pickDroppedFile } from "../pickDroppedFile";
+import { Button, buttonClassName } from "./controls/Button";
 import "./PhotoDropZone.css";
 
 export interface PhotoDropZoneProps {
@@ -90,22 +91,28 @@ export function PhotoDropZone({
         </p>
       )}
       {!busy && !previewUrl && (
-        <p className="photo-drop-zone-text">
-          Drag a photo here or{" "}
-          <label className="photo-drop-zone-label" htmlFor={id}>
-            choose a file
+        <>
+          <p className="photo-drop-zone-text">Drag a photo here, or choose one.</p>
+          <label
+            className={buttonClassName({ variant: "secondary", className: "photo-drop-zone-label" })}
+            htmlFor={id}
+          >
+            Choose a file
           </label>
-        </p>
+        </>
       )}
       {!busy && previewUrl && (
-        <label className="photo-drop-zone-label" htmlFor={id}>
+        <label
+          className={buttonClassName({ variant: "secondary", className: "photo-drop-zone-label" })}
+          htmlFor={id}
+        >
           Choose another photo
         </label>
       )}
       {onRemove && (previewUrl || busy) && (
-        <button type="button" className="photo-drop-zone-remove" onClick={onRemove}>
+        <Button variant="secondary" className="photo-drop-zone-remove" onClick={onRemove}>
           {removeLabel}
-        </button>
+        </Button>
       )}
     </div>
   );

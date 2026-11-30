@@ -4,6 +4,7 @@ import { backend } from "../backend";
 import type { NewRecipe, Recipe } from "../backend/api/backend";
 import { recipeToFormValues, type RecipeFormValues } from "../recipeFormValues";
 import { hrefFor, navigate, refreshRecipes } from "../router";
+import { buttonClassName } from "./controls/Button";
 import { RecipeForm } from "./AddRecipeForm";
 import { RecipeFormSkeleton } from "./RecipeFormSkeleton";
 import { EmptyState, ErrorState } from "./StatusStates";
@@ -80,9 +81,12 @@ export function EditRecipePage({ id }: { id: string }) {
   if (state.recipe === null) {
     return (
       <EmptyState
-        illustration="notFound"
         message="This recipe doesn't exist any more."
-        action={<a href={hrefFor({ name: "home" })}>Back to all recipes</a>}
+        action={
+          <a href={hrefFor({ name: "home" })} className={buttonClassName({ variant: "secondary" })}>
+            Back to all recipes
+          </a>
+        }
       />
     );
   }
@@ -116,8 +120,8 @@ export function EditRecipePage({ id }: { id: string }) {
 function EditMessage({ recipeHref, children }: { recipeHref: string; children: string }) {
   return (
     <div className="recipe-form">
-      <h2>Edit recipe</h2>
-      <p>{children}</p>
+      <h2 className="page-title">Edit recipe</h2>
+      <p className="lede">{children}</p>
       <p>
         <a href={recipeHref}>Back to the recipe</a>
       </p>

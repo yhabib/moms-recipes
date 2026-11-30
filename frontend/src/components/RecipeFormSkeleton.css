@@ -1,5 +1,6 @@
 /* Mirrors the spacing of .recipe-form so the form replaces it without a jump. */
 .recipe-form-skeleton {
+  max-width: 720px;
   gap: 0;
 }
 
@@ -11,7 +12,7 @@
 .recipe-form-skeleton__field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 6px;
   margin-bottom: var(--space-5);
 }
 
@@ -36,10 +37,6 @@
 }
 
 @media (max-width: 640px) {
-  .recipe-form-skeleton__heading {
-    height: var(--text-lg);
-  }
-
   .recipe-form-skeleton__input--input {
     height: 44px;
   }

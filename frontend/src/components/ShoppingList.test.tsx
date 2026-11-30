@@ -41,9 +41,12 @@ describe("ShoppingListPage", () => {
     const html = renderToStaticMarkup(<ShoppingListPage />);
     expect(html).toContain("empty-state");
     expect(html).toContain("Your shopping list is empty.");
+    expect(html).toContain("Add ingredients from any recipe page.");
     expect(html).toContain('href="#/"');
+    expect(html).toContain("ui-button--secondary");
     expect(html).toContain("Browse recipes");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Clear list/);
+    expect(html).toContain("ui-button--ghost");
   });
 
   it("shows the recipe and no empty state when the list has one", () => {
@@ -51,6 +54,8 @@ describe("ShoppingListPage", () => {
     const html = renderToStaticMarkup(<ShoppingListPage />);
     expect(html).toContain("Cake");
     expect(html).toContain("2 eggs");
+    expect(html).toContain("ui-checkbox");
+    expect(html).toContain("overline");
     expect(html).not.toContain("empty-state");
   });
 });

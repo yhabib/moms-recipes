@@ -5,17 +5,8 @@ import {
   ErrorState,
   LoadingState,
   Skeleton,
-  type EmptyIllustration,
 } from "./StatusStates";
-
-const ILLUSTRATIONS: EmptyIllustration[] = [
-  "recipes",
-  "search",
-  "favourites",
-  "shopping",
-  "cook",
-  "notFound",
-];
+import { Button } from "./controls/Button";
 
 describe("Skeleton", () => {
   it("is aria-hidden with the shape class and inline size", () => {
@@ -49,28 +40,31 @@ describe("LoadingState", () => {
 });
 
 describe("EmptyState", () => {
-  it.each(ILLUSTRATIONS)("renders an svg for %s", (illustration) => {
+  it("renders the line, the sentence and no illustration", () => {
     const html = renderToStaticMarkup(
-      <EmptyState illustration={illustration} message="Nothing here" />,
+      <EmptyState message="Nothing here" detail="Add something." />,
     );
-    expect(html).toContain("<svg");
-    expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain('focusable="false"');
-    expect(html).toContain("Nothing here");
+    expect(html).not.toContain("<svg");
+    expect(html).toContain('<p class="empty-state__message">Nothing here</p>');
+    expect(html).toContain('<p class="empty-state__detail">Add something.</p>');
     expect(html).not.toContain("empty-state__action");
   });
 
-  it("renders the action and compact class", () => {
+  it("renders the action", () => {
     const html = renderToStaticMarkup(
-      <EmptyState
-        illustration="recipes"
-        message="No recipes"
-        action={<a href="#/new">Add one</a>}
-        compact
-      />,
+      <EmptyState message="No recipes" action={<a href="#/new">Add one</a>} />,
+    );
+    expect(html).toContain('<div class="empty-state__action"><a href="#/new">Add one</a></div>');
+  });
+
+  it("compact shows the muted sentence only", () => {
+    const html = renderToStaticMarkup(
+      <EmptyState compact message="No favourites yet." detail="x" action={<a href="#/">y</a>} />,
     );
     expect(html).toContain("empty-state empty-state--compact");
-    expect(html).toContain('<div class="empty-state__action"><a href="#/new">Add one</a></div>');
+    expect(html).toContain('<p class="empty-state__detail">No favourites yet.</p>');
+    expect(html).not.toContain("empty-state__message");
+    expect(html).not.toContain("empty-state__action");
   });
 });
 
@@ -82,8 +76,10 @@ describe("ErrorState", () => {
     expect(html).toContain('role="alert"');
     expect(html).toContain("Could not load");
     expect(html).toContain('<p class="error-state__detail">boom</p>');
+    expect(html).toContain("ui-button--secondary");
     expect(html).toContain("Try again");
     expect(html).not.toContain("disabled");
+    expect(html).not.toContain("<svg");
   });
 
   it("shows Retrying… and disables the button while retrying", () => {
@@ -101,7 +97,7 @@ describe("ErrorState", () => {
     const tree = ErrorState({ message: "Oops", onRetry });
     const children = (tree.props as { children: unknown[] }).children;
     const button = children.find(
-      (c) => (c as { type?: unknown } | null)?.type === "button",
+      (c) => (c as { type?: unknown } | null)?.type === Button,
     ) as { props: { onClick: () => void } };
     expect(button.props.onClick).toBe(onRetry);
     button.props.onClick();
