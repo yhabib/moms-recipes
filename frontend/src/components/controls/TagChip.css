@@ -1,4 +1,5 @@
 .ui-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
@@ -7,44 +8,46 @@
   text-align: left;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--muted);
+  background: transparent;
+  color: var(--fg);
   font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-ui);
   line-height: var(--leading-tight);
 }
 
-/* One line is exactly the size's height; a wrapped tag grows. */
-.ui-chip--small {
-  height: auto;
-  min-height: var(--control-height-sm);
-  padding: 0 var(--control-padding-x-sm);
-  font-size: var(--control-font-size-sm);
-}
-
+/* One line is exactly 32px; a wrapped tag grows. Both sizes are the same. */
+.ui-chip--small,
 .ui-chip--default {
   height: auto;
-  min-height: var(--control-height);
-  padding: 0 var(--control-padding-x);
-  font-size: var(--control-font-size);
+  min-height: 32px;
+  padding: 0 var(--space-3);
 }
 
 button.ui-chip {
   cursor: pointer;
 }
 
+/* An interactive chip keeps a 44px tap area. */
+button.ui-chip::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: max(100%, var(--tap-target));
+  transform: translateY(-50%);
+}
+
 button.ui-chip:hover:not(:disabled, [aria-disabled="true"]) {
-  border-color: var(--accent);
-  color: var(--fg);
+  background: var(--hover-bg);
 }
 
-button.ui-chip[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-fg);
-}
-
+button.ui-chip[aria-pressed="true"],
 button.ui-chip[aria-pressed="true"]:hover:not(:disabled, [aria-disabled="true"]) {
-  color: var(--accent-fg);
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
 }
 
 button.ui-chip:focus-visible {

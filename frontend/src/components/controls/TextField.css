@@ -1,23 +1,19 @@
 .ui-input {
   box-sizing: border-box;
   width: 100%;
-  border: 1px solid var(--border);
-  border-radius: var(--control-radius);
-  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
   color: inherit;
   font-family: inherit;
   line-height: var(--leading-normal);
   font-size: var(--text-input-min);
 }
 
-.ui-input--small {
-  height: var(--control-height-sm);
-  padding: 0 var(--control-padding-x-sm);
-}
-
+.ui-input--small,
 .ui-input--default {
   height: var(--control-height);
-  padding: 0 var(--control-padding-x);
+  padding: 0 var(--space-4);
 }
 
 .ui-textarea {
@@ -25,14 +21,10 @@
   resize: vertical;
 }
 
-.ui-textarea.ui-input--small {
-  min-height: var(--control-height-sm);
-  padding: var(--space-2) var(--control-padding-x-sm);
-}
-
+.ui-textarea.ui-input--small,
 .ui-textarea.ui-input--default {
   min-height: var(--control-height);
-  padding: var(--space-2) var(--control-padding-x);
+  padding: var(--space-2-5) var(--space-4);
 }
 
 .ui-input::placeholder {
@@ -41,13 +33,13 @@
 }
 
 .ui-input:hover:not(:disabled, :focus) {
-  border-color: var(--muted);
+  border-color: var(--fg);
 }
 
 .ui-input:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
-  border-color: var(--accent);
+  border-color: var(--fg);
 }
 
 .ui-input:disabled {
