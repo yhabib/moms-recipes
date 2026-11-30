@@ -15,35 +15,47 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-3) var(--space-5);
-  border-bottom: 1px solid var(--border);
-  background: var(--panel);
-}
-
-.cook-mode-heading {
-  min-width: 0;
+  background: none;
+  border: 0;
 }
 
 .cook-mode .cook-mode-title {
+  min-width: 0;
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--text-xl);
-  line-height: var(--leading-xl);
-  letter-spacing: var(--tracking-xl);
   overflow-wrap: anywhere;
-}
-
-.cook-mode-progress {
-  margin: var(--space-0-5) 0 0;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  letter-spacing: var(--tracking-sm);
-  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .cook-mode-exit {
   flex: none;
+}
+
+.cook-mode-segments {
+  display: flex;
+  gap: 4px;
+  padding: 0 var(--space-5);
+}
+
+.cook-mode-segment {
+  flex: 1;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+
+.cook-mode-segment-done {
+  background: var(--fg);
+}
+
+.cook-mode-segment-current {
+  background: var(--accent);
+}
+
+.cook-mode-progress {
+  margin: 0;
+  max-width: 26ch;
+  width: 100%;
+  align-self: center;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .cook-mode-body {
@@ -70,17 +82,17 @@
   max-width: 48rem;
   width: 100%;
   margin: 0 auto;
-  text-align: center;
-  font-size: clamp(var(--text-xl), 4vw, var(--text-2xl));
-  line-height: var(--leading-lg);
-  letter-spacing: var(--tracking-xl);
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: var(--text-cook-step);
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
 .cook-mode-step p {
-  margin: 0 auto 0.5em;
-  max-inline-size: var(--measure);
-  font-variant-numeric: tabular-nums lining-nums;
+  margin: 0 0 0.5em;
+  max-inline-size: 26ch;
+  font-variant-numeric: lining-nums;
 }
 
 .cook-mode-step p:last-child {
@@ -101,6 +113,7 @@
 
 .cook-mode-button {
   flex: 1;
+  height: 56px;
 }
 
 .cook-mode-note {
@@ -117,20 +130,18 @@
   width: min(22rem, 35vw);
   padding: var(--space-5);
   border-left: 1px solid var(--border);
-  background: var(--panel);
+  background: none;
   overflow-y: auto;
   box-sizing: border-box;
 }
 
 @media (max-width: 640px) {
-  .cook-mode .cook-mode-title {
-    font-size: var(--text-lg);
-    line-height: var(--leading-lg);
-    letter-spacing: var(--tracking-lg);
-  }
-
   .cook-mode-header {
     padding: var(--space-2-5) var(--space-4);
+  }
+
+  .cook-mode-segments {
+    padding: 0 var(--space-4);
   }
 
   .cook-mode-body {
