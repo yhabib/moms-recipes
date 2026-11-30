@@ -3,6 +3,7 @@ import type { Recipe } from "../backend/api/backend";
 import { ingredientLines, scaleRecipeMarkdown } from "../scaleIngredients";
 import { addRecipeToShoppingList } from "../shoppingList";
 import { Button } from "./controls/Button";
+import { ShoppingBasketIcon } from "./icons";
 import "./AddToShoppingListButton.css";
 
 /**
@@ -31,6 +32,7 @@ export function AddToShoppingListButton({ recipe, servings }: { recipe: Recipe; 
   return (
     <div className="add-to-shopping-list">
       <Button variant="secondary" disabled={!hasIngredients} onClick={add}>
+        <ShoppingBasketIcon size={18} aria-hidden="true" />
         Add to shopping list
       </Button>
       {!hasIngredients && <span className="muted add-to-shopping-list-note">No ingredients to add.</span>}
