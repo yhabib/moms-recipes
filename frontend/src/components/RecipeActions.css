@@ -1,14 +1,18 @@
+.recipe-actions-icons {
+  display: contents;
+}
+
 .recipe-actions-status {
   color: var(--muted);
   font-size: var(--text-ui-sm);
 }
 
-.recipe-actions .ui-button {
-  height: auto;
+.recipe-actions-icons .ui-button {
+  min-width: var(--tap-target);
   min-height: var(--tap-target);
 }
 
-.recipe-actions .ui-button:focus-visible {
+.recipe-actions-icons .ui-button:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }

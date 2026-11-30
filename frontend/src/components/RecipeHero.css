@@ -1,77 +1,79 @@
 .recipe-hero {
-  position: relative;
+  display: grid;
+  gap: var(--space-4);
   margin-bottom: var(--space-5);
 }
 
-.recipe-hero .recipe-photo {
-  width: 100%;
-  aspect-ratio: 21 / 9;
-  min-height: 240px;
-  max-height: 420px;
-  border-radius: var(--radius-lg);
-  object-fit: cover;
-}
-
-.recipe-hero-text {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: var(--space-5);
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
-  color: #fff;
+.recipe-hero-plate {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: 12rem;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  border-radius: var(--radius-2xl);
+  background: var(--plate);
+  color: var(--plate-ink);
+}
+
+.recipe-hero-overline {
+  color: var(--plate-ink);
 }
 
 .recipe-hero-title {
   margin: 0;
-  font-family: var(--font-serif);
+  max-width: 18ch;
+  font-family: var(--font-display);
   font-size: var(--text-3xl);
+  font-weight: 300;
   line-height: var(--leading-tight);
-  color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  color: var(--plate-ink);
 }
 
-@media (max-width: 640px) {
-  .recipe-hero .recipe-photo {
-    aspect-ratio: 4 / 3;
-    min-height: 0;
+/* The photo is above the plate on small screens. */
+.recipe-hero .recipe-photo--hero {
+  order: -1;
+  aspect-ratio: 4 / 3;
+  max-height: none;
+  border-radius: var(--radius-2xl);
+  object-fit: cover;
+}
+
+@media (min-width: 641px) {
+  .recipe-hero-plate {
+    min-height: 20rem;
+  }
+}
+
+@media (min-width: 1025px) {
+  .recipe-hero:has(img) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .recipe-hero-text {
-    position: static;
-    padding: var(--space-3) 0 0;
-    background: none;
-    color: var(--fg);
+  .recipe-hero:has(img) .recipe-photo--hero {
+    order: 0;
+    grid-column: 2;
+    grid-row: 1;
+    height: 100%;
+    aspect-ratio: auto;
   }
 
-  .recipe-hero-title {
-    font-size: var(--text-2xl);
-    color: var(--fg);
-    text-shadow: none;
+  .recipe-hero:has(img) .recipe-hero-plate {
+    grid-column: 1;
+    grid-row: 1;
   }
 }
 
 @media print {
-  .recipe-hero .recipe-photo {
+  .recipe-hero .recipe-photo--hero {
     aspect-ratio: auto;
-    min-height: 0;
     height: 6cm;
-    max-height: 6cm;
   }
 
-  .recipe-hero-text {
-    position: static;
-    padding: var(--space-3) 0 0;
-    background: none;
-    color: #000;
-  }
-
-  .recipe-hero-title {
-    color: #000;
-    text-shadow: none;
+  .recipe-hero-plate {
+    min-height: 0;
+    padding: var(--space-4);
   }
 }

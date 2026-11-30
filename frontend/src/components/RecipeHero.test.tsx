@@ -7,7 +7,7 @@ vi.mock("../backend", () => ({ backend: {}, agent: {}, rootKey: undefined }));
 import { RecipeHero } from "./RecipeHero";
 
 const html = renderToStaticMarkup(
-  <RecipeHero id="r1" title="Lemon Cake">
+  <RecipeHero id="r1" title="Lemon Cake" tags={["dessert", "baking"]}>
     <span className="badge">Added by you</span>
   </RecipeHero>,
 );
@@ -15,6 +15,7 @@ const html = renderToStaticMarkup(
 describe("RecipeHero", () => {
   it("renders the root as a recipe-hero header", () => {
     expect(html.startsWith('<header class="recipe-hero">')).toBe(true);
+    expect(html).toContain("recipe-hero-plate plate--beet");
   });
 
   it("has exactly one h1 holding the title", () => {
@@ -22,12 +23,18 @@ describe("RecipeHero", () => {
     expect(html).toContain('<h1 class="recipe-hero-title">Lemon Cake</h1>');
   });
 
+  it("shows the first tag as an overline before the title", () => {
+    expect(html).toContain('<span class="overline recipe-hero-overline">dessert</span>');
+    expect(html.indexOf("dessert")).toBeLessThan(html.indexOf("<h1"));
+    expect(html).not.toContain(">baking<");
+  });
+
   it("renders children after the title", () => {
     expect(html.indexOf("Added by you")).toBeGreaterThan(html.indexOf("</h1>"));
   });
 
-  it("shows the placeholder before a photo is loaded", () => {
-    expect(html).toContain('role="img"');
-    expect(html).toContain('aria-label="Lemon Cake"');
+  it("renders no photo element before a photo is loaded", () => {
+    expect(html).not.toContain("<img");
+    expect(html).not.toContain('role="img"');
   });
 });

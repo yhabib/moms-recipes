@@ -1,18 +1,17 @@
 /* Edit and Delete, only shown to the recipe's author. */
-.owner-actions {
-  margin-bottom: var(--space-3);
-}
-
+.owner-actions,
 .owner-actions-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  display: contents;
 }
 
 /* Edit, Delete and the confirm buttons: tap targets at every width. */
 .owner-actions .ui-button {
-  height: auto;
+  min-width: var(--tap-target);
   min-height: var(--tap-target);
+}
+
+.owner-actions .ui-button--icon {
+  height: var(--tap-target);
 }
 
 .owner-actions .ui-button:focus-visible {
@@ -22,7 +21,7 @@
 
 /* The inline "Delete this recipe?" box. */
 .delete-confirm {
-  margin-top: var(--space-3);
+  flex-basis: 100%;
   padding: var(--space-4);
   background: var(--panel);
   border: 1px solid var(--danger);

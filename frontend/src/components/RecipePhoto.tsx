@@ -8,7 +8,7 @@ type Variant = "hero" | "card";
 type PhotoState = { id: string; url: string | null };
 
 /**
- * A recipe's photo, or (on the hero) an empty panel when there is none. Pass `hasPhoto={false}` (from `RecipeSummary`) to skip the backend call.
+ * A recipe's photo, or nothing when there is none. Pass `hasPhoto={false}` (from `RecipeSummary`) to skip the backend call.
  */
 export function RecipePhoto({
   id,
@@ -58,7 +58,5 @@ export function RecipePhoto({
   if (url) {
     return <img className={`recipe-photo recipe-photo--${variant}`} src={url} alt={variant === "card" ? "" : title} />;
   }
-  // The hero keeps an empty panel so the title stays over a block; a card shows nothing.
-  if (variant === "hero") return <div className="recipe-photo recipe-photo--hero recipe-photo__empty" role="img" aria-label={title} />;
   return null;
 }

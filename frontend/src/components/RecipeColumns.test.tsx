@@ -47,4 +47,27 @@ describe("RecipeColumns", () => {
     expect(section(html, "recipe-columns-steps").inner).toContain("<ol><li>mix</li></ol>");
     expect(section(html, "recipe-columns-steps").inner).not.toContain("flour");
   });
+
+  it("renders tools below the heading and the footer below the list", () => {
+    const html = renderToStaticMarkup(
+      <RecipeColumns
+        ingredients={<ul><li>flour</li></ul>}
+        steps={<ol><li>mix</li></ol>}
+        ingredientsTools={<b>tools</b>}
+        ingredientsFooter={<i>footer</i>}
+      />,
+    );
+    const inner = section(html, "recipe-columns-ingredients").inner;
+    expect(inner).toContain('<div class="recipe-columns-tools"><b>tools</b></div>');
+    expect(inner).toContain('<div class="recipe-columns-footer"><i>footer</i></div>');
+    expect(inner.indexOf("</h2>")).toBeLessThan(inner.indexOf("tools"));
+    expect(inner.indexOf("tools")).toBeLessThan(inner.indexOf("<ul>"));
+    expect(inner.indexOf("</ul>")).toBeLessThan(inner.indexOf("footer"));
+  });
+
+  it("leaves out the tools and footer wrappers when not given", () => {
+    const html = render();
+    expect(html).not.toContain("recipe-columns-tools");
+    expect(html).not.toContain("recipe-columns-footer");
+  });
 });

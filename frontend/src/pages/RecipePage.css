@@ -26,21 +26,19 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin-bottom: var(--space-6);
 }
 
-.recipe-actions .add-to-shopping-list {
+.recipe-columns-footer .add-to-shopping-list {
   margin-bottom: 0;
 }
 
 /* The description: the first paragraph of the Markdown body. */
-.recipe-body > p:first-child {
+.recipe-body > p.lede {
+  max-inline-size: 60ch;
   margin-bottom: var(--space-5);
   color: var(--muted);
-  font-size: var(--text-lg);
-  line-height: var(--leading-lg);
-  letter-spacing: var(--tracking-lg);
 }
 
 /* Running text in the recipe body keeps a readable line length. */
