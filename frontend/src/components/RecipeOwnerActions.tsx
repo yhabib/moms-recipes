@@ -3,6 +3,7 @@ import { useAuth } from "../auth";
 import { backend } from "../backend";
 import { hrefFor, navigate, refreshRecipes } from "../router";
 import { Button, buttonClassName } from "./controls/Button";
+import { PencilIcon, Trash2Icon } from "./icons";
 import "./RecipeOwnerActions.css";
 
 /** The `canEditRecipe` reply for one recipe id and one signed-in user. */
@@ -107,18 +108,24 @@ function OwnerActions({ id, title }: { id: string; title: string }) {
   return (
     <div className="owner-actions no-print">
       <div className="owner-actions-buttons">
-        <a className={buttonClassName({ variant: "secondary", size: "small" })} href={hrefFor({ name: "editRecipe", id })}>
-          Edit
+        <a
+          className={buttonClassName({ variant: "icon" })}
+          href={hrefFor({ name: "editRecipe", id })}
+          aria-label="Edit recipe"
+          title="Edit recipe"
+        >
+          <PencilIcon />
         </a>
         <Button
           ref={deleteButtonRef}
-          variant="secondary"
-          size="small"
+          variant="icon"
+          aria-label="Delete recipe"
+          title="Delete recipe"
           onClick={() => setMode("confirming")}
           disabled={mode !== "idle"}
           aria-expanded={mode !== "idle"}
         >
-          Delete
+          <Trash2Icon />
         </Button>
       </div>
       {mode !== "idle" && (

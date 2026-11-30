@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { recipeShareUrl } from "../shareLink";
 import { Button } from "./controls/Button";
+import { LinkIcon, PrinterIcon } from "./icons";
 import "./RecipeActions.css";
 
 /** How long the "Link copied" message stays visible. */
 const MESSAGE_MS = 2000;
 
-/** Buttons to copy a link to the recipe and to print it. Hidden when printing. */
+/** Icon buttons to copy a link to the recipe and to print it, as part of the actions row. Hidden when printing. */
 export function RecipeActions({ id }: { id: string }) {
   const [message, setMessage] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -38,12 +39,12 @@ export function RecipeActions({ id }: { id: string }) {
   };
 
   return (
-    <div className="recipe-actions no-print">
-      <Button variant="secondary" size="small" onClick={copyLink}>
-        Copy link
+    <div className="recipe-actions-icons no-print">
+      <Button variant="icon" aria-label="Copy link" title="Copy link" onClick={copyLink}>
+        <LinkIcon />
       </Button>
-      <Button variant="secondary" size="small" onClick={() => window.print()}>
-        Print
+      <Button variant="icon" aria-label="Print" title="Print" onClick={() => window.print()}>
+        <PrinterIcon />
       </Button>
       <span role="status" className="recipe-actions-status">
         {message}

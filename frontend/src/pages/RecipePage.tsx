@@ -13,6 +13,7 @@ import { RecipeColumns } from "../components/RecipeColumns";
 import { RecipeHero } from "../components/RecipeHero";
 import { RecipeMeta } from "../components/RecipeMeta";
 import { RecipeOwnerActions } from "../components/RecipeOwnerActions";
+import { PlayIcon } from "../components/icons";
 import { UnitSwitch } from "../components/UnitSwitch";
 import { convertRecipeMarkdown, type UnitSystem } from "../convertUnits";
 import { splitRecipeBody } from "../recipeBodyParts";
@@ -61,6 +62,20 @@ const markdownComponents = {
   },
 };
 
+/** Markdown whose first paragraph (the description) gets the `lede` class. */
+function LedeMarkdown({ children }: { children: string }) {
+  // A paragraph is the first block when it starts at the first non-blank character.
+  const firstOffset = children.search(/\S/);
+  const components = {
+    ...markdownComponents,
+    p: (props: ComponentPropsWithoutRef<"p"> & { node?: { position?: { start: { offset?: number } } } }) => {
+      const { node, ...rest } = props;
+      return <p className={node?.position?.start.offset === firstOffset ? "lede" : undefined} {...rest} />;
+    },
+  };
+  return <Markdown components={components}>{children}</Markdown>;
+}
+
 function RecipeView({ recipe }: { recipe: Recipe }) {
   const baseServings = Number(recipe.servings);
   const [servings, setServings] = useState(baseServings);
@@ -93,7 +108,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
 
   return (
     <article className="recipe">
-      <RecipeHero id={recipe.id} title={recipe.title}>
+      <RecipeHero id={recipe.id} title={recipe.title} tags={recipe.tags}>
         <AddedByYou author={recipe.author ?? null} />
       </RecipeHero>
       <RecipeMeta
@@ -101,19 +116,13 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
         cookMinutes={recipe.cookMinutes}
         difficulty={recipe.difficulty}
         tags={recipe.tags}
-        servings={
-          baseServings > 0 ? (
-            <ServingScaler servings={servings} onChange={setServings} baseServings={baseServings} />
-          ) : undefined
-        }
       />
       <div className="recipe-actions">
-        <FavouriteButton recipeId={recipe.id} />
-        <UnitSwitch value={unitSystem} onChange={changeUnitSystem} />
-        <AddToShoppingListButton recipe={recipe} servings={servings} />
         <Button variant="primary" ref={startButtonRef} onClick={() => setCooking(true)}>
+          <PlayIcon />
           Start cooking
         </Button>
+        <FavouriteButton recipeId={recipe.id} />
         <RecipeActions id={recipe.id} />
         <RecipeOwnerActions id={recipe.id} title={recipe.title} />
       </div>
@@ -121,12 +130,21 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
         <>
           {parts.intro.trim() !== "" && (
             <div className="recipe-body">
-              <Markdown components={markdownComponents}>{parts.intro}</Markdown>
+              <LedeMarkdown>{parts.intro}</LedeMarkdown>
             </div>
           )}
           <RecipeColumns
             ingredients={<Markdown components={markdownComponents}>{parts.ingredients}</Markdown>}
             steps={<Markdown components={markdownComponents}>{parts.steps}</Markdown>}
+            ingredientsTools={
+              <>
+                {baseServings > 0 && (
+                  <ServingScaler servings={servings} onChange={setServings} baseServings={baseServings} />
+                )}
+                <UnitSwitch value={unitSystem} onChange={changeUnitSystem} />
+              </>
+            }
+            ingredientsFooter={<AddToShoppingListButton recipe={recipe} servings={servings} />}
           />
           {parts.rest.trim() !== "" && (
             <div className="recipe-body">
@@ -136,7 +154,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
         </>
       ) : (
         <div className="recipe-body">
-          <Markdown components={markdownComponents}>{body}</Markdown>
+          <LedeMarkdown>{body}</LedeMarkdown>
         </div>
       )}
       {cooking && <CookMode title={recipe.title} markdown={markdown} onExit={() => setCooking(false)} />}

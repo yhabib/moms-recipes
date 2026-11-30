@@ -1,0 +1,24 @@
+.plate--oat {
+  --plate: var(--plate-oat);
+  --plate-ink: var(--plate-oat-ink);
+}
+.plate--butter {
+  --plate: var(--plate-butter);
+  --plate-ink: var(--plate-butter-ink);
+}
+.plate--sage {
+  --plate: var(--plate-sage);
+  --plate-ink: var(--plate-sage-ink);
+}
+.plate--clay {
+  --plate: var(--plate-clay);
+  --plate-ink: var(--plate-clay-ink);
+}
+.plate--steam {
+  --plate: var(--plate-steam);
+  --plate-ink: var(--plate-steam-ink);
+}
+.plate--beet {
+  --plate: var(--plate-beet);
+  --plate-ink: var(--plate-beet-ink);
+}

@@ -1,21 +1,12 @@
-/* The heart next to the tags that marks a recipe as a favourite. */
+/* The heart in the actions row that marks a recipe as a favourite. */
 .favourite {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+  display: contents;
 }
 
 .favourite-button.ui-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: auto;
-  height: auto;
   min-width: var(--tap-target);
   min-height: var(--tap-target);
-  color: var(--muted);
-  font-size: var(--text-xl);
+  color: var(--fg);
 }
 
 .favourite-button:focus-visible {
@@ -29,12 +20,11 @@
   cursor: default;
 }
 
-.favourite-button.favourited {
-  color: var(--danger);
-}
-
-.favourite-button:hover:not(:disabled, [aria-disabled="true"]) {
-  color: var(--danger);
+/* A favourite keeps the icon look: a filled accent heart, not the inverted pressed state. */
+.favourite-button.ui-button.favourited,
+.favourite-button.ui-button.favourited:hover:not(:disabled) {
+  background: transparent;
+  color: var(--accent);
 }
 
 .favourite-error {

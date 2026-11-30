@@ -32,10 +32,9 @@ describe("RecipeMeta", () => {
         cookMinutes={40n}
         difficulty="easy"
         tags={["soup"]}
-        servings={<span>4 servings</span>}
       />,
     );
-    const at = ["Time", "Servings", "Difficulty", "Tags"].map((l) => html.indexOf(`>${l}</dt>`));
+    const at = ["Time", "Difficulty", "Tags"].map((l) => html.indexOf(`>${l}</dt>`));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(html).toContain("<dl");
@@ -49,13 +48,13 @@ describe("RecipeMeta", () => {
     const html = renderToStaticMarkup(<RecipeMeta difficulty="hard" tags={[]} />);
     expect(html).toContain(">Difficulty</dt>");
     expect(html).not.toContain(">Time</dt>");
-    expect(html).not.toContain(">Servings</dt>");
     expect(html).not.toContain(">Tags</dt>");
   });
 
-  it("renders the servings node as given", () => {
-    const html = renderToStaticMarkup(<RecipeMeta tags={[]} servings={<b id="scaler">x</b>} />);
-    expect(html).toContain('<b id="scaler">x</b>');
+  it("has no servings item and uses the overline for labels", () => {
+    const html = renderToStaticMarkup(<RecipeMeta difficulty="easy" tags={[]} />);
+    expect(html).not.toContain("Servings");
+    expect(html).toContain('class="overline recipe-meta-row-label"');
   });
 
   it("renders nothing when nothing is given", () => {

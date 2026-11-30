@@ -26,19 +26,17 @@ export function timeSummary(
   return null;
 }
 
-/** One row with a recipe's time, servings, difficulty and tags. Renders nothing when none is given. */
+/** One row with a recipe's time, difficulty and tags. Renders nothing when none is given. */
 export function RecipeMeta({
   prepMinutes,
   cookMinutes,
   difficulty,
   tags,
-  servings,
 }: {
   prepMinutes?: bigint;
   cookMinutes?: bigint;
   difficulty?: Difficulty;
   tags: string[];
-  servings?: ReactNode;
 }) {
   const time = timeSummary(
     prepMinutes === undefined ? undefined : Number(prepMinutes),
@@ -57,9 +55,6 @@ export function RecipeMeta({
       ),
     });
   }
-  if (servings !== null && servings !== undefined) {
-    items.push({ key: "servings", label: "Servings", value: servings });
-  }
   if (difficulty !== undefined) {
     items.push({ key: "difficulty", label: "Difficulty", value: difficultyLabel(difficulty) });
   }
@@ -72,7 +67,7 @@ export function RecipeMeta({
     <dl className="recipe-meta-row">
       {items.map((item) => (
         <div key={item.key} className="recipe-meta-row-item">
-          <dt className="recipe-meta-row-label">{item.label}</dt>
+          <dt className="overline recipe-meta-row-label">{item.label}</dt>
           <dd className="recipe-meta-row-value">{item.value}</dd>
         </div>
       ))}
