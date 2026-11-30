@@ -89,7 +89,7 @@ export function useRoute(): Route {
 // after a recipe has been added or changed.
 const recipeListeners = new Set<() => void>();
 
-/** Reloads the recipe list shown in the sidebar. */
+/** Reloads the recipe list shown on the home page. */
 export function refreshRecipes(): void {
   recipeListeners.forEach((listener) => listener());
 }
