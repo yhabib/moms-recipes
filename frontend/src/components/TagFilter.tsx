@@ -1,43 +1,45 @@
 import { TagChip } from "./controls/TagChip";
+import { HeartIcon } from "./icons";
 import "./TagFilter.css";
+
+/** What the home page shows: every recipe, the favourites or the recipes of one tag. */
+export type Filter = { kind: "all" } | { kind: "favourites" } | { kind: "tag"; tag: string };
+
 type TagFilterProps = {
   /** The tags to offer, in display order. */
   tags: string[];
-  /** The selected tag, or `null` for none. */
-  selected: string | null;
-  /** Called with the new selection; `null` clears it. */
-  onChange: (tag: string | null) => void;
+  /** The current selection. */
+  selected: Filter;
+  /** Whether to offer the Favourites chip; only true when signed in. */
+  showFavourites: boolean;
+  /** Called with the new selection. */
+  onChange: (filter: Filter) => void;
 };
 
 /**
- * Toggle chips that narrow the recipe list to one tag. Clicking the
- * selected tag again clears it. Renders nothing without tags.
+ * One line of toggle chips: All, Favourites (when signed in), then each tag.
+ * Clicking the selected tag again goes back to All.
  */
-export function TagFilter({ tags, selected, onChange }: TagFilterProps) {
-  if (tags.length === 0) return null;
+export function TagFilter({ tags, selected, showFavourites, onChange }: TagFilterProps) {
+  const all: Filter = { kind: "all" };
   return (
-    <div className="tag-filter" role="group" aria-label="Filter by tag">
+    <div className="tag-filter" role="group" aria-label="Filter recipes">
+      <TagChip pressed={selected.kind === "all"} onClick={() => onChange(all)}>
+        All
+      </TagChip>
+      {showFavourites && (
+        <TagChip
+          pressed={selected.kind === "favourites"}
+          onClick={() => onChange(selected.kind === "favourites" ? all : { kind: "favourites" })}
+        >
+          <HeartIcon size={14} className="tag-filter-icon" />
+          Favourites
+        </TagChip>
+      )}
       {tags.map((tag) => {
-        const pressed = tag === selected;
+        const pressed = selected.kind === "tag" && selected.tag === tag;
         return (
-          <TagChip key={tag} pressed={pressed} onClick={() => onChange(pressed ? null : tag)}>
-            {pressed && (
-              <svg
-                className="tag-filter-icon"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d="M5 12l5 5L20 7" />
-              </svg>
-            )}
+          <TagChip key={tag} pressed={pressed} onClick={() => onChange(pressed ? all : { kind: "tag", tag })}>
             {tag}
           </TagChip>
         );

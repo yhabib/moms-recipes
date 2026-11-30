@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { TextInput } from "./controls/TextInput";
+import { SearchIcon } from "./icons";
 import "./RecipeSearch.css";
 /** The longest query the backend's `searchRecipes` accepts. */
 const MAX_SEARCH_LENGTH = 100;
@@ -11,7 +12,7 @@ type RecipeSearchProps = {
   onChange: (query: string) => void;
 };
 
-/** A search box that filters the recipe list by name or ingredient. */
+/** A search box that filters the recipes by name or ingredient. */
 export function RecipeSearch({ value, onChange }: RecipeSearchProps) {
   const inputId = useId();
   return (
@@ -19,6 +20,7 @@ export function RecipeSearch({ value, onChange }: RecipeSearchProps) {
       <label htmlFor={inputId} className="visually-hidden">
         Search recipes by name or ingredient
       </label>
+      <SearchIcon size={18} className="recipe-search-icon" />
       <TextInput
         id={inputId}
         type="search"

@@ -1,8 +1,21 @@
 .recipe-search {
-  margin-bottom: var(--space-3);
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 320px;
+  min-width: 0;
+}
+
+.recipe-search-icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
 }
 
 .recipe-search input {
   min-height: var(--tap-target);
+  padding-left: var(--space-7);
   border-color: var(--border-strong);
 }
