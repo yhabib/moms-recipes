@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 
 // A tiny hash router. Hash URLs (`#/recipes/apple-cake`) keep working on a
 // page reload because the asset canister always serves index.html for `/`,
@@ -72,12 +73,60 @@ export function navigate(path: string): void {
   window.location.hash = path.startsWith("#") ? path : `#${path}`;
 }
 
+/** True when the user asked the system for less motion. */
+export function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** The part of the View Transitions API this file uses. */
+type TransitionDocument = {
+  startViewTransition?: (update: () => void) => { finished: Promise<unknown> };
+};
+
+/** The element that morphs into the recipe page's plate, and its fallback timer. */
+let plateSource: HTMLElement | null = null;
+let plateTimer: ReturnType<typeof setTimeout> | undefined;
+
+function clearPlateSource(): void {
+  clearTimeout(plateTimer);
+  plateSource?.style.removeProperty("view-transition-name");
+  plateSource = null;
+}
+
+/**
+ * Names a recipe card as the source of the card-to-header transition. Only one
+ * element holds the name at a time. The name is removed after the next route
+ * change, or after a second if the click did not change the route.
+ */
+export function markPlateSource(element: HTMLElement): void {
+  clearPlateSource();
+  plateSource = element;
+  element.style.setProperty("view-transition-name", "recipe-plate");
+  plateTimer = setTimeout(clearPlateSource, 1000);
+}
+
+/**
+ * Runs `update` inside a view transition when the browser has them and reduced
+ * motion is off. Otherwise it calls `update` at once.
+ */
+export function withViewTransition(update: () => void, doc: TransitionDocument = typeof document === "undefined" ? {} : document): void {
+  if (typeof doc.startViewTransition !== "function" || prefersReducedMotion()) {
+    update();
+    clearPlateSource();
+    return;
+  }
+  const transition = doc.startViewTransition(update);
+  transition.finished.then(clearPlateSource, clearPlateSource);
+}
+
 /** Returns the current route and re-renders when the hash changes. */
 export function useRoute(): Route {
   const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
 
   useEffect(() => {
-    const onHashChange = () => setRoute(parseRoute(window.location.hash));
+    // flushSync makes React update the page inside the transition callback.
+    const onHashChange = () =>
+      withViewTransition(() => flushSync(() => setRoute(parseRoute(window.location.hash))));
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);

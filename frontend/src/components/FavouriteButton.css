@@ -30,3 +30,14 @@
 .favourite-error {
   font-size: var(--text-sm);
 }
+
+/* Becoming a favourite: the heart grows and settles back. */
+@keyframes favourite-pop {
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+.favourite-button.favourite-pop svg {
+  animation: favourite-pop 300ms var(--ease-out);
+}

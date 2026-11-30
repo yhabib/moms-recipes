@@ -77,3 +77,8 @@
     padding: var(--space-4);
   }
 }
+
+/* The recipe card morphs into this plate during the page transition. */
+.recipe-hero-plate {
+  view-transition-name: recipe-plate;
+}

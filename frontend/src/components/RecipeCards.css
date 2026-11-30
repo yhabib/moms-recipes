@@ -66,7 +66,7 @@
   border: 0;
   border-radius: var(--radius-xl);
   box-shadow: none;
-  transition: transform 0.15s ease;
+  transition: transform var(--dur-press) var(--ease-out);
 }
 
 @media (max-width: 640px) {
@@ -106,9 +106,33 @@
   transform: scale(0.985);
 }
 
+/* First load: each of the first nine cards fades and rises in, 30ms after the one before. */
+@keyframes recipe-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes recipe-card-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.recipe-cards__card--enter {
+  animation: recipe-card-in var(--dur-base) var(--ease-out) backwards;
+  animation-delay: calc(var(--enter-index) * 30ms);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .recipe-cards__card {
     transition: none;
+  }
+  /* The fade stays; the rise does not. */
+  .recipe-cards__card--enter {
+    animation-name: recipe-card-fade-in;
+    animation-duration: var(--dur-base) !important;
   }
   .recipe-cards__card:not(.recipe-cards__card--skeleton):active {
     transform: none;

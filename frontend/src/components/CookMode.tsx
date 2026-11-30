@@ -33,6 +33,14 @@ export function CookMode({
   const isFirst = current === 0;
   const isLast = current === count - 1;
 
+  // Which way the step moved, so it can slide in from that side. Null until the first move.
+  const [prevIndex, setPrevIndex] = useState(current);
+  const [direction, setDirection] = useState<"forward" | "back" | null>(null);
+  if (current !== prevIndex) {
+    setPrevIndex(current);
+    setDirection(current < prevIndex ? "back" : "forward");
+  }
+
   const { supported } = useWakeLock(true);
 
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -147,7 +155,12 @@ export function CookMode({
             {count === 0 ? (
               <p className="cook-mode-empty">This recipe has no steps.</p>
             ) : (
-              <Markdown key={current}>{steps[current]}</Markdown>
+              <div
+                key={current}
+                className={direction === null ? undefined : `cook-mode-step-enter cook-mode-step-enter--${direction}`}
+              >
+                <Markdown>{steps[current]}</Markdown>
+              </div>
             )}
           </div>
 

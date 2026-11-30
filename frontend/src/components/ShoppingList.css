@@ -94,7 +94,26 @@
   overflow-wrap: anywhere;
 }
 
+.shopping-list-text {
+  position: relative;
+}
+
+/* The strike-through is a 1px line that grows from the left. */
+.shopping-list-text::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
 .shopping-list-item-checked .shopping-list-text {
   color: var(--muted);
-  text-decoration: line-through;
+}
+
+.shopping-list-item-checked .shopping-list-text::after {
+  transform: scaleX(1);
 }
