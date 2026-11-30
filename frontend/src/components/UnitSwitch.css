@@ -2,16 +2,23 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 var(--space-1);
   margin: 0;
   background: var(--panel);
-  border: 1px solid var(--border-strong);
+  border: 0;
   border-radius: var(--radius-pill);
 }
 
 .unit-switch .ui-button {
-  height: auto;
-  min-height: var(--tap-target);
+  height: 40px;
+}
+
+/* The selected option: --fg on --bg, no accent color. */
+.unit-switch .ui-button[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
 }
 
 .unit-switch .ui-button:focus-visible {

@@ -1,9 +1,8 @@
 .add-to-shopping-list {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  margin-bottom: var(--space-4);
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
 }
 
 .add-to-shopping-list-note,
@@ -11,8 +10,12 @@
   font-size: var(--text-sm);
 }
 
+.add-to-shopping-list-status:empty {
+  display: none;
+}
+
 .add-to-shopping-list .ui-button {
-  height: auto;
+  width: 100%;
   min-height: var(--tap-target);
 }
 
