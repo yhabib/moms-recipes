@@ -1,12 +1,12 @@
 import type { RecipeSummary } from "../backend/api/backend";
+import { plateFor } from "../recipePlate";
 import { hrefFor } from "../router";
 import { RecipePhoto } from "./RecipePhoto";
-import { RecipeTags } from "./RecipeTags";
 import "./RecipeCards.css";
 
 /**
- * A grid of recipe cards, in the given order. Each card shows the photo (or a
- * coloured placeholder) and the title as one link, then the short details.
+ * A grid of recipe cards, in the given order. Each card is a coloured plate
+ * with the first tag, the title, the description and one line of details.
  * The whole card is clickable, but there is still one link per card for
  * keyboard and screen reader users.
  */
@@ -19,11 +19,9 @@ export function RecipeCards({ recipes }: { recipes: RecipeSummary[] }) {
     );
   }
   return (
-    <ul className="recipe-cards">
+    <ul className={`recipe-cards${recipes.length >= 4 ? " recipe-cards--feature" : ""}`}>
       {recipes.map((r) => (
-        <li key={r.id} className="recipe-cards__card">
-          <RecipeCardItem recipe={r} />
-        </li>
+        <RecipeCardItem key={r.id} recipe={r} />
       ))}
     </ul>
   );
@@ -31,17 +29,22 @@ export function RecipeCards({ recipes }: { recipes: RecipeSummary[] }) {
 
 function RecipeCardItem({ recipe }: { recipe: RecipeSummary }) {
   const servings = Number(recipe.servings);
+  const details = [servings > 0 ? `Serves ${servings}` : null, ...recipe.tags.slice(0, 2)].filter(Boolean).join(" · ");
+  const classes = ["recipe-cards__card", `plate--${plateFor(recipe.id, recipe.tags)}`];
+  if (recipe.hasPhoto) classes.push("recipe-cards__card--photo");
   return (
-    <>
-      <a className="recipe-cards__link" href={hrefFor({ name: "recipe", id: recipe.id })}>
-        <RecipePhoto variant="card" id={recipe.id} title={recipe.title} hasPhoto={recipe.hasPhoto} />
-        <span className="recipe-cards__title">{recipe.title}</span>
-      </a>
-      <div className="recipe-cards__details">
-        {recipe.description !== "" && <p className="recipe-cards__description">{recipe.description}</p>}
-        {servings > 0 && <p className="recipe-cards__servings muted">Serves {servings}</p>}
-        <RecipeTags tags={recipe.tags} />
+    <li className={classes.join(" ")}>
+      {recipe.hasPhoto && <RecipePhoto variant="card" id={recipe.id} title={recipe.title} hasPhoto />}
+      <div className="recipe-cards__top">
+        <span className="overline recipe-cards__overline">{recipe.tags[0] ?? "Recipe"}</span>
       </div>
-    </>
+      <div className="recipe-cards__body">
+        <a className="recipe-cards__link" href={hrefFor({ name: "recipe", id: recipe.id })}>
+          <span className="recipe-cards__title">{recipe.title}</span>
+        </a>
+        {recipe.description !== "" && <p className="recipe-cards__description">{recipe.description}</p>}
+        {details !== "" && <p className="recipe-cards__details">{details}</p>}
+      </div>
+    </li>
   );
 }

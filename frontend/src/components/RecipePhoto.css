@@ -14,6 +14,7 @@
   aspect-ratio: 4 / 3;
   height: auto;
   flex-shrink: 0;
+  border-radius: var(--radius-lg);
 }
 
 img.recipe-photo {
@@ -21,21 +22,6 @@ img.recipe-photo {
   object-fit: cover;
 }
 
-.recipe-photo__placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  line-height: 1;
-  letter-spacing: var(--tracking-3xl);
-  user-select: none;
-}
-
-.recipe-photo--hero.recipe-photo__placeholder {
-  font-size: var(--text-display-fluid);
-}
-
-.recipe-photo--card.recipe-photo__placeholder {
-  font-size: var(--text-display);
+.recipe-photo__empty {
+  background: var(--panel);
 }
