@@ -4,6 +4,7 @@ import { parseRecipeSections } from "../recipeSections";
 import { useWakeLock } from "../useWakeLock";
 import { nextStepIndex, shouldIgnoreKey, trapFocusIndex } from "./cookModeNavigation";
 import { Button } from "./controls/Button";
+import { XIcon } from "./icons";
 import { IngredientChecklist } from "./IngredientChecklist";
 import "./CookMode.css";
 
@@ -106,21 +107,42 @@ export function CookMode({
   return (
     <div ref={dialogRef} className="cook-mode" role="dialog" aria-modal="true" aria-label={`Cook mode: ${title}`}>
       <header className="cook-mode-header">
-        <div className="cook-mode-heading">
-          <h1 className="cook-mode-title">{title}</h1>
-          {count > 0 && (
-            <p className="cook-mode-progress">
-              Step {current + 1} of {count}
-            </p>
-          )}
-        </div>
-        <Button variant="secondary" ref={exitRef} className="cook-mode-exit" onClick={onExit}>
-          Exit cook mode
+        <h1 className="cook-mode-title overline">{title}</h1>
+        <Button
+          variant="icon"
+          ref={exitRef}
+          className="cook-mode-exit"
+          aria-label="Exit cook mode"
+          onClick={onExit}
+        >
+          <XIcon size={22} />
         </Button>
       </header>
 
+      {count > 0 && (
+        <div className="cook-mode-segments" aria-hidden="true">
+          {steps.map((_, index) => (
+            <span
+              key={index}
+              className={
+                index < current
+                  ? "cook-mode-segment cook-mode-segment-done"
+                  : index === current
+                    ? "cook-mode-segment cook-mode-segment-current"
+                    : "cook-mode-segment"
+              }
+            />
+          ))}
+        </div>
+      )}
+
       <div className="cook-mode-body">
         <div className="cook-mode-main">
+          {count > 0 && (
+            <p className="cook-mode-progress overline">
+              Step {current + 1} of {count}
+            </p>
+          )}
           <div className="cook-mode-step" aria-live="polite">
             {count === 0 ? (
               <p className="cook-mode-empty">This recipe has no steps.</p>
@@ -132,7 +154,7 @@ export function CookMode({
           {count > 0 && (
             <nav className="cook-mode-nav" aria-label="Steps">
               <Button
-                variant="secondary"
+                variant="ghost"
                 className="cook-mode-button"
                 onClick={goBack}
                 disabled={isFirst}

@@ -20,30 +20,19 @@
   outline-offset: var(--focus-ring-offset);
 }
 
-/* The main column is centered next to the sidebar, and its text lines stay
-   at a readable length of about 70 characters. */
+/* The page column: centered, at most --page-max wide. */
 .content {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  max-width: calc(var(--measure) + 2 * var(--space-7));
+  max-width: var(--page-max);
   margin-inline: auto;
-  padding: var(--space-6) var(--space-7) var(--space-8);
+  padding: var(--space-7) var(--page-gutter) var(--space-8);
 }
 
 /* Focused only by script after navigation, so it needs no ring. */
 .content:focus {
   outline: none;
-}
-
-/* The home page grid may use more of the main column. */
-.content.content-wide {
-  max-width: calc(1200px + 2 * var(--space-7));
-}
-
-/* The recipe page fits two columns. */
-.content.content-recipe {
-  max-width: calc(1120px + 2 * var(--space-7));
 }
 
 /* One vertical rhythm for headings and paragraphs in the main column.
@@ -107,12 +96,6 @@
 
 .error {
   color: var(--danger);
-}
-
-@media (max-width: 640px) {
-  .content {
-    padding: var(--space-5) var(--space-4) var(--space-7);
-  }
 }
 
 .form-actions {
