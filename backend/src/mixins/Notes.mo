@@ -1,4 +1,3 @@
-import Array "mo:core/Array";
 import List "mo:core/List";
 import Principal "mo:core/Principal";
 import Result "mo:core/Result";
@@ -6,16 +5,13 @@ import Time "mo:core/Time";
 import Notes "../lib/Notes";
 import Types "../types";
 
-/// Public notes API. main.mo injects the hard-coded `placeholders`, the
-/// persistent `added` recipes (to check that a recipe exists) and the
-/// persistent `notes` store.
+/// Public notes API. main.mo injects the persistent `added` recipes (to check
+/// that a recipe exists) and the persistent `notes` store.
 mixin (
-  placeholders : [Types.Recipe],
   added : List.List<Types.Recipe>,
   notes : Notes.Store,
 ) {
   func noteRecipeExists(id : Text) : Bool {
-    Array.any<Types.Recipe>(placeholders, func r = r.id == id) or
     List.any<Types.Recipe>(added, func r = r.id == id);
   };
 

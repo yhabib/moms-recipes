@@ -25,15 +25,14 @@ module {
     if (sorted.size() <= maxTop) sorted else Array.sliceToArray<T>(sorted, 0, maxTop);
   };
 
-  /// Statistics over `placeholders` (placeholder and seed recipes) and `added`.
+  /// Statistics over the `added` recipes.
   public func compute(
-    placeholders : [Types.Recipe],
     added : List.List<Types.Recipe>,
     favourites : Favourites.Store,
     addedAt : Map.Map<Text, Int>,
   ) : Types.RecipeStats {
     // All recipes in `listRecipes` order.
-    let all = Array.concat<Types.Recipe>(placeholders, List.toArray(added));
+    let all = List.toArray(added);
 
     // Tags: recipes per tag.
     let tagCounts = Map.empty<Text, Nat>();

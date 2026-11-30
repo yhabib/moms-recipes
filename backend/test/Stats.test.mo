@@ -20,21 +20,21 @@ let store = func() : Favourites.Store = Map.empty<Principal, Set.Set<Text>>();
 
 suite("Stats", func() {
   test("empty added list", func() {
-    let s = Stats.compute([recipe("a", ["x"])], List.empty(), store(), Map.empty());
-    expect.nat(s.totalRecipes).equal(1);
+    let s = Stats.compute(List.empty(), store(), Map.empty());
+    expect.nat(s.totalRecipes).equal(0);
     expect.nat(s.userRecipes).equal(0);
     expect.bool(s.newestRecipeAt == null).isTrue();
     expect.nat(s.topFavourites.size()).equal(0);
   });
 
   test("tags count once per recipe, ties by tag, max 10", func() {
-    let added = List.fromArray<Types.Recipe>([recipe("b", ["z", "z", "a"])]);
-    let s = Stats.compute([recipe("a", ["z"])], added, store(), Map.empty());
+    let added = List.fromArray<Types.Recipe>([recipe("a", ["z"]), recipe("b", ["z", "z", "a"])]);
+    let s = Stats.compute(added, store(), Map.empty());
     expect.nat(s.topTags.size()).equal(2);
     expect.text(s.topTags[0].tag).equal("z");
     expect.nat(s.topTags[0].count).equal(2);
     expect.text(s.topTags[1].tag).equal("a");
-    let many = Stats.compute([recipe("m", ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"])], List.empty(), store(), Map.empty());
+    let many = Stats.compute(List.fromArray([recipe("m", ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"])]), store(), Map.empty());
     expect.nat(many.topTags.size()).equal(10);
     expect.text(many.topTags[0].tag).equal("a");
   });
@@ -45,7 +45,7 @@ suite("Stats", func() {
     Favourites.add(st, bob, "b");
     Favourites.add(st, alice, "a");
     Favourites.add(st, alice, "gone");
-    let s = Stats.compute([recipe("a", [])], List.fromArray([recipe("b", [])]), st, Map.empty());
+    let s = Stats.compute(List.fromArray([recipe("a", []), recipe("b", [])]), st, Map.empty());
     expect.nat(s.topFavourites.size()).equal(2);
     expect.text(s.topFavourites[0].id).equal("b");
     expect.nat(s.topFavourites[0].count).equal(2);
@@ -57,7 +57,7 @@ suite("Stats", func() {
     Map.add(at, Text.compare, "b", 5);
     Map.add(at, Text.compare, "c", 9);
     Map.add(at, Text.compare, "deleted", 99);
-    let s = Stats.compute([], List.fromArray([recipe("b", []), recipe("c", [])]), store(), at);
+    let s = Stats.compute(List.fromArray([recipe("b", []), recipe("c", [])]), store(), at);
     expect.bool(s.newestRecipeAt == ?9).isTrue();
   });
 });

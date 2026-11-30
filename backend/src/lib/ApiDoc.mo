@@ -3,7 +3,7 @@
 module {
   public let markdown : Text = "# Mom's Recipes backend API
 
-Mom's Recipes is a recipe collection. It holds hard-coded placeholder and seed recipes, followed by the recipes users added. A recipe id is a slug such as `apple-cake`. `markdown` holds the full recipe text. The interface is in the canister's `candid:service` metadata; this guide adds the behaviour.
+Mom's Recipes is a recipe collection. It holds the recipes users added. A recipe id is a slug such as `apple-cake`. `markdown` holds the full recipe text. The interface is in the canister's `candid:service` metadata; this guide adds the behaviour.
 
 ## Conventions
 
@@ -13,18 +13,18 @@ Mom's Recipes is a recipe collection. It holds hard-coded placeholder and seed r
 - Time values (`replacedAt`, `createdAt`, `newestRecipeAt`) are nanoseconds since 1970-01-01 UTC.
 - `prepMinutes` and `cookMinutes` are whole minutes, 0 to 1440. `difficulty` is `easy`, `medium` or `hard`.
 - `Photo` is `{ contentType: text; data: blob }`. `contentType` is `image/jpeg`, `image/png` or `image/webp`; `data` is not empty and at most 1 MiB (1,048,576 bytes).
-- `RecipeSummary` is `{ id; title; description; servings; tags; hasPhoto }`. `Recipe` is `{ id; title; markdown; servings; tags; prepMinutes; cookMinutes; difficulty; author }`. `author` is null for placeholder and seed recipes and for recipes added before authors were stored.
+- `RecipeSummary` is `{ id; title; description; servings; tags; hasPhoto }`. `Recipe` is `{ id; title; markdown; servings; tags; prepMinutes; cookMinutes; difficulty; author }`. `author` is null for recipes added before authors were stored.
 - `NewRecipe` is `{ name; description; servings; ingredients; steps; tags; prepMinutes; cookMinutes; difficulty; photo }`. Input is trimmed. `name` is required, up to 100 characters. `description` is optional, up to 500. `servings` is at least 1. `ingredients` and `steps` each need at least one non-blank line; up to 100 lines of up to 300 characters, blank lines are dropped. `tags` is optional: at most 10 tags of up to 30 characters, lowercased, duplicates dropped. `prepMinutes`, `cookMinutes`, `difficulty` and `photo` are optional (null means not given).
 
 ## Read-only queries (anonymous callers allowed)
 
-- `listRecipes() -> vec RecipeSummary`: all recipes, placeholder and seed recipes first, then added recipes in the order they were added.
+- `listRecipes() -> vec RecipeSummary`: all recipes in the order they were added.
 - `getRecipe(id)` -> `opt Recipe`: null for an unknown id.
 - `searchRecipes(searchText)` -> `vec RecipeSummary`: matches title and ingredient lines, best first (whole word in title, part of word in title, whole word in ingredient, part of word in ingredient; ties keep `listRecipes` order). Case and simple plurals are ignored. Blank or over 100 characters returns [].
 - `matchIngredients(have: vec text)` -> `vec IngredientMatch`: recipes using at least one of the ingredients, as `{ recipe; matched; missing }` with ingredient lines as written. Best first: most matched, then fewest missing, then `listRecipes` order. Blank entries and entries over 100 characters are ignored; at most 50 entries are used.
 - `getStats()` -> `RecipeStats`: `totalRecipes`, `userRecipes`, `topTags` (up to 10, by count then tag), `topFavourites` (up to 10, by count then `listRecipes` order) and `newestRecipeAt` (null if no added recipe has a recorded time).
 - `getRecipePhoto(id)` -> `opt Photo`: null if the recipe has no photo or does not exist.
-- `listRecipeVersions(id)` -> `vec RecipeVersionSummary` (`{ version; replacedAt; title }`): previous versions, newest first. [] for unknown ids, placeholder and seed recipes, and recipes never edited. At most 20 versions are kept per recipe; the oldest is dropped first.
+- `listRecipeVersions(id)` -> `vec RecipeVersionSummary` (`{ version; replacedAt; title }`): previous versions, newest first. [] for unknown ids and recipes never edited. At most 20 versions are kept per recipe; the oldest is dropped first.
 - `getRecipeVersion(id, n)` -> `opt RecipeVersion` (`{ version; replacedAt; recipe }`): null if the id or number is unknown or the version was dropped.
 - `listNotes(recipeId)` -> `vec Note` (`{ id; recipeId; author; text; createdAt }`): newest first. [] for unknown recipes or no notes.
 - `canEditRecipe(id)` -> `bool`: true only if the caller is signed in and is the `author` of this user-added recipe. Anonymous callers always get false.
@@ -43,7 +43,7 @@ Anonymous callers get `err`.
 - `addNote(recipeId, text)` -> `ok: nat` (the note id): the text is trimmed, 1 to 500 characters. The caller becomes the note's author.
 - `deleteNote(noteId: nat)`: only the note's author may call it. **Irreversible:** the note is removed for good.
 
-Placeholder and seed recipes, and recipes added before authors were stored, can never be updated or deleted.
+Recipes added before authors were stored can never be updated or deleted.
 
 ## Outcall: importRecipeFromUrl
 

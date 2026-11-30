@@ -14,15 +14,13 @@ import Search "../lib/Search";
 import Summary "../lib/Summary";
 import Types "../types";
 
-/// Public recipe API. main.mo injects the hard-coded `placeholders` and the
-/// persistent `added` list, which keeps user-added recipes in insertion order,
+/// Public recipe API. main.mo injects the persistent `added` list, which keeps user-added recipes in insertion order,
 /// the persistent `photos` map from recipe id to that recipe's photo, and the
 /// persistent `favourites` store, keyed by the caller's principal, and the
 /// persistent `addedAt` map from recipe id to the time the recipe was added,
 /// and the persistent `versions` store of previous recipe versions, and the
 /// persistent `limits` store of daily write counts per caller.
 mixin (
-  placeholders : [Types.Recipe],
   added : List.List<Types.Recipe>,
   photos : Map.Map<Text, Types.Photo>,
   favourites : Favourites.Store,
@@ -33,10 +31,7 @@ mixin (
   let signInError = "Sign in to save favourites.";
 
   func findRecipe(id : Text) : ?Types.Recipe {
-    switch (Array.find<Types.Recipe>(placeholders, func r = r.id == id)) {
-      case (?r) ?r;
-      case null List.find<Types.Recipe>(added, func r = r.id == id);
-    };
+    List.find<Types.Recipe>(added, func r = r.id == id);
   };
 
   func summary(r : Types.Recipe) : Types.RecipeSummary = {
@@ -49,10 +44,7 @@ mixin (
   };
 
   public query func listRecipes() : async [Types.RecipeSummary] {
-    Array.concat(
-      Array.map<Types.Recipe, Types.RecipeSummary>(placeholders, summary),
-      List.toArray(List.map<Types.Recipe, Types.RecipeSummary>(added, summary)),
-    );
+    List.toArray(List.map<Types.Recipe, Types.RecipeSummary>(added, summary));
   };
 
   /// Recipes whose title or ingredient lines match `searchText`, best match first.
@@ -63,7 +55,7 @@ mixin (
   /// same rank keep `listRecipes` order. Steps and description are not searched.
   /// Blank or over-long (more than 100 characters) queries return [].
   public query func searchRecipes(searchText : Text) : async [Types.RecipeSummary] {
-    Array.map<Types.Recipe, Types.RecipeSummary>(Search.search(Array.concat(placeholders, List.toArray(added)), searchText), summary);
+    Array.map<Types.Recipe, Types.RecipeSummary>(Search.search(List.toArray(added), searchText), summary);
   };
 
   /// Recipes that use at least one of the ingredients in `have`, best match first:
@@ -73,7 +65,7 @@ mixin (
   /// written. Blank entries and entries over 100 characters are ignored, at most 50
   /// are used; no usable entries returns [].
   public query func matchIngredients(have : [Text]) : async [Types.IngredientMatch] {
-    Catalog.rankMatches(Array.concat(placeholders, List.toArray(added)), have, summary);
+    Catalog.rankMatches(List.toArray(added), have, summary);
   };
 
   public query func getRecipe(id : Text) : async ?Types.Recipe {
@@ -125,7 +117,7 @@ mixin (
   /// The caller's favourite recipes, in `listRecipes` order. Anonymous callers
   /// and callers without favourites get []; ids of missing recipes are skipped.
   public shared query ({ caller }) func listFavourites() : async [Types.RecipeSummary] {
-    Array.map<Types.Recipe, Types.RecipeSummary>(Catalog.favourites(Array.concat(placeholders, List.toArray(added)), favourites, caller), summary);
+    Array.map<Types.Recipe, Types.RecipeSummary>(Catalog.favourites(List.toArray(added), favourites, caller), summary);
   };
 
   /// The photo of the recipe with this id, or null if it has none or does not exist.
@@ -137,13 +129,12 @@ mixin (
   /// otherwise a short readable reason. Shared by `canEditRecipe`,
   /// `updateRecipe` and `deleteRecipe`.
   func editableIndex(id : Text, caller : Principal) : Result.Result<Nat, Text> {
-    Catalog.editableIndex(placeholders, List.toArray(added), id, caller);
+    Catalog.editableIndex(List.toArray(added), id, caller);
   };
 
   /// True if the caller may edit the recipe: the caller is not anonymous and
-  /// is the stored `author` of this user-added recipe. Placeholder and seed
-  /// recipes, recipes added before authors were stored, and unknown ids
-  /// return false.
+  /// is the stored `author` of this recipe. Recipes added before authors were
+  /// stored, and unknown ids, return false.
   public shared query ({ caller }) func canEditRecipe(id : Text) : async Bool {
     Result.isOk(editableIndex(id, caller));
   };

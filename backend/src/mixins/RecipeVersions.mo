@@ -6,8 +6,7 @@ import Types "../types";
 /// `deleteRecipe`.
 mixin (versions : RecipeVersionsLib.Store) {
   /// The kept previous versions of the recipe with this id, newest first.
-  /// Returns [] for unknown ids, placeholder and seed recipes and recipes that
-  /// were never edited.
+  /// Returns [] for unknown ids and recipes that were never edited.
   public query func listRecipeVersions(id : Text) : async [Types.RecipeVersionSummary] {
     RecipeVersionsLib.list(versions, id);
   };
