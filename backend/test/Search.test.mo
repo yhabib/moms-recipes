@@ -5,7 +5,6 @@ import Principal "mo:core/Principal";
 import { test; suite; expect } "mo:test";
 import Search "../src/lib/Search";
 import Types "../src/types";
-import PlaceholderRecipes "../src/lib/PlaceholderRecipes";
 
 func recipe(title : Text, markdown : Text) : Types.Recipe = {
   id = "test";
@@ -52,8 +51,9 @@ suite("Search.ingredients", func() {
     let md = "## Ingredients\n\nsome text\n- a\n* b\n-c\n  - d  \n";
     expect.array<Text>(Search.ingredients(md), func(t) = t, Text.equal).equal(["a", "d"]);
   });
-  test("works with the first placeholder recipe", func() {
-    let r = Search.ingredients(PlaceholderRecipes.all[0].markdown);
+  test("works with a full recipe body", func() {
+    let md = "# Lentil Soup\n\nA cozy soup.\n\n## Ingredients\n\n- 1 cup brown lentils, rinsed\n- 1 onion, diced\n- 2 carrots, diced\n- 2 cloves garlic, minced\n- 1 tsp ground cumin\n- 6 cups vegetable stock\n- Juice of 1/2 lemon\n- Salt and pepper\n\n## Steps\n\n1. Cook it.\n- not an ingredient\n";
+    let r = Search.ingredients(md);
     expect.nat(r.size()).equal(8);
     expect.text(r[0]).equal("1 cup brown lentils, rinsed");
     expect.text(r[7]).equal("Salt and pepper");

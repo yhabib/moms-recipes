@@ -134,14 +134,13 @@ suite("Catalog.favourites", func() {
 
 suite("Catalog.editableIndex", func() {
   let msg = "Only the recipe's author can change it";
-  let builtIn = [recipe("seed", "Seed", ["x"], ?alice)];
   let added = [
     recipe("one", "One", ["x"], ?bob),
     recipe("two", "Two", ["x"], ?alice),
     recipe("old", "Old", ["x"], null),
   ];
   func check(id : Text, who : Principal, expected : { #ok : Nat; #err : Text }) {
-    switch (Catalog.editableIndex(builtIn, added, id, who), expected) {
+    switch (Catalog.editableIndex(added, id, who), expected) {
       case (#ok i, #ok j) expect.nat(i).equal(j);
       case (#err e, #err f) expect.text(e).equal(f);
       case _ expect.bool(true).equal(false);
@@ -154,6 +153,5 @@ suite("Catalog.editableIndex", func() {
   test("other principal is refused", func() { check("two", bob, #err msg) });
   test("anonymous is refused", func() { check("two", anon, #err msg) });
   test("recipe without author is refused", func() { check("old", alice, #err msg) });
-  test("built-in recipe is refused", func() { check("seed", alice, #err msg) });
   test("unknown id", func() { check("nope", alice, #err "Recipe not found") });
 });

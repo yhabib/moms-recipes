@@ -169,7 +169,7 @@ module {
     base # "-" # Nat.toText(n);
   };
 
-  /// Markdown body in the same shape as the placeholder recipes.
+  /// Markdown body of a recipe.
   public func toMarkdown(r : ValidRecipe) : Text {
     var md = "# " # r.name # "\n\n";
     if (r.description != "") md #= r.description # "\n\n";

@@ -10,7 +10,7 @@ import Search "Search";
 import Types "../types";
 
 /// Pure logic behind the public recipe queries. `recipes` is the full catalog in
-/// `listRecipes` order: placeholders and seed recipes first, then added recipes.
+/// `listRecipes` order: the added recipes in insertion order.
 module {
   /// Recipes whose title or ingredient lines contain `searchText` (trimmed,
   /// case-insensitive), in input order. Empty or over-long queries give [].
@@ -55,16 +55,14 @@ module {
   };
 
   /// Index in `added` of the recipe with this id if `caller` may edit it,
-  /// otherwise the reason. Built-in recipes are never editable.
-  public func editableIndex(builtIn : [Types.Recipe], added : [Types.Recipe], id : Text, caller : Principal) : Result.Result<Nat, Text> {
+  /// otherwise the reason.
+  public func editableIndex(added : [Types.Recipe], id : Text, caller : Principal) : Result.Result<Nat, Text> {
     switch (Array.findIndex<Types.Recipe>(added, func r = r.id == id)) {
       case (?i) switch (Recipes.checkEditor(added[i], caller)) {
         case (#ok) #ok(i);
         case (#err(e)) #err(e);
       };
-      case null {
-        if (Array.any<Types.Recipe>(builtIn, func r = r.id == id)) #err(Recipes.notAuthorMessage) else #err("Recipe not found");
-      };
+      case null #err("Recipe not found");
     };
   };
 };
