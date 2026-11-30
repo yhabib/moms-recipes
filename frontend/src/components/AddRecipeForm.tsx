@@ -220,10 +220,10 @@ export function RecipeForm({
 
   return (
     <form ref={formRef} className="recipe-form" onSubmit={handleSubmit} noValidate>
-      <h2>{heading}</h2>
+      <h2 className="page-title">{heading}</h2>
 
       <fieldset className="form-section">
-        <legend>About the recipe</legend>
+        <legend className="overline">About the recipe</legend>
         <div className="field">
           <label htmlFor="recipe-name">Name</label>
           <TextInput
@@ -285,7 +285,7 @@ export function RecipeForm({
       </fieldset>
 
       <fieldset className="form-section">
-        <legend>Servings and time</legend>
+        <legend className="overline">Servings and time</legend>
         <div className="form-grid">
           <div className="field">
             <label htmlFor="recipe-servings">Servings</label>
@@ -411,7 +411,7 @@ export function RecipeForm({
 
       {withPhoto && (
         <fieldset className="form-section">
-          <legend>Photo</legend>
+          <legend className="overline">Photo</legend>
           <div className="field">
             <label htmlFor="recipe-photo">Photo</label>
             <p className="field-hint" id="recipe-photo-hint">
@@ -442,7 +442,7 @@ export function RecipeForm({
       )}
 
       <fieldset className="form-section">
-        <legend>Ingredients</legend>
+        <legend className="overline">Ingredients</legend>
         <div className="field">
           <label htmlFor="recipe-ingredients">Ingredients</label>
           <p className="field-hint" id="recipe-ingredients-hint">
@@ -473,7 +473,7 @@ export function RecipeForm({
       </fieldset>
 
       <fieldset className="form-section">
-        <legend>Steps</legend>
+        <legend className="overline">Steps</legend>
         <div className="field">
           <label htmlFor="recipe-steps">Steps</label>
           <p className="field-hint" id="recipe-steps-hint">
@@ -557,8 +557,8 @@ export function AddRecipeForm() {
   if (status === "signedOut") {
     return (
       <div className="recipe-form">
-        <h2>Add a recipe</h2>
-        <p>Sign in with Internet Identity to add a recipe.</p>
+        <h2 className="page-title">Add a recipe</h2>
+        <p className="lede">Sign in with Internet Identity to add a recipe.</p>
         <div className="form-actions">
           <Button variant="primary" onClick={() => void signIn()}>
             Sign in

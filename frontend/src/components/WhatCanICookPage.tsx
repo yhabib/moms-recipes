@@ -5,7 +5,6 @@ import { parseIngredients } from "../cookIngredients";
 import { hrefFor } from "../router";
 import { Button } from "./controls/Button";
 import { TextArea } from "./controls/TextArea";
-import { RecipePhoto } from "./RecipePhoto";
 import { EmptyState, ErrorState, LoadingState, Skeleton } from "./StatusStates";
 import "./WhatCanICookPage.css";
 
@@ -24,8 +23,8 @@ export function hasEverything(match: IngredientMatch): boolean {
 }
 
 export const EMPTY_INPUT_MESSAGE = "Add at least one ingredient to search.";
-export const NO_MATCHES_MESSAGE =
-  "No recipes use these ingredients. Try adding more, or check the spelling.";
+export const NO_MATCHES_MESSAGE = "No recipes use these ingredients.";
+export const NO_MATCHES_DETAIL = "Try adding more, or check the spelling.";
 
 export const ERROR_MESSAGE = "Could not find recipes.";
 
@@ -117,8 +116,8 @@ export function WhatCanICookPage() {
 
   return (
     <section className="cook-page">
-      <h2>What can I cook?</h2>
-      <p className="muted" id="cook-hint">
+      <h2 className="page-title">What can I cook?</h2>
+      <p className="lede" id="cook-hint">
         One ingredient per line, or separate them with commas.
       </p>
       <form className="cook-form" onSubmit={onSubmit}>
@@ -126,6 +125,7 @@ export function WhatCanICookPage() {
         <TextArea
           id="cook-ingredients"
           rows={6}
+          className="cook-textarea"
           value={text}
           aria-describedby="cook-hint"
           onChange={(e) => setText(e.target.value)}
@@ -140,13 +140,8 @@ export function WhatCanICookPage() {
         <LoadingState label="Finding recipes" className="cook-loading">
           {[0, 1, 2].map((i) => (
             <div className="cook-match cook-match--skeleton" key={i}>
-              <Skeleton shape="block" width="4rem" height="4rem" className="cook-skeleton-photo" />
-              <div className="cook-skeleton-body">
-                <Skeleton width="60%" height="1.25rem" />
-                <Skeleton width="30%" />
-                <Skeleton width="45%" />
-                <Skeleton width="40%" />
-              </div>
+              <Skeleton width="60%" height="1.25rem" />
+              <Skeleton width="45%" />
             </div>
           ))}
         </LoadingState>
@@ -155,7 +150,7 @@ export function WhatCanICookPage() {
         <ErrorState message={ERROR_MESSAGE} detail={state.error} onRetry={onRetry} />
       )}
       {state.status === "done" && state.matches.length === 0 && (
-        <EmptyState illustration="cook" message={NO_MATCHES_MESSAGE} />
+        <EmptyState message={NO_MATCHES_MESSAGE} detail={NO_MATCHES_DETAIL} />
       )}
       {state.status === "done" && state.matches.length > 0 && (
         <ul className="cook-results">
@@ -172,29 +167,13 @@ function MatchItem({ match }: { match: IngredientMatch }) {
   const { recipe } = match;
   return (
     <li className="cook-match">
-      {recipe.hasPhoto && (
-        <div className="cook-match-photo">
-          <RecipePhoto variant="card" id={recipe.id} title={recipe.title} hasPhoto={recipe.hasPhoto} />
-        </div>
-      )}
-      <div>
-        <a className="cook-match-title" href={hrefFor({ name: "recipe", id: recipe.id })}>
-          {recipe.title}
-        </a>
-        <p className="cook-match-count muted">{haveLabel(match)}</p>
-        {hasEverything(match) ? (
-          <p>You have everything!</p>
-        ) : (
-          <>
-            <p>Missing:</p>
-            <ul className="cook-missing">
-              {match.missing.map((line, i) => (
-                <li key={i}>{line}</li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
+      <a className="cook-match-title" href={hrefFor({ name: "recipe", id: recipe.id })}>
+        {recipe.title}
+      </a>
+      <p className="cook-match-count">
+        {haveLabel(match)}
+        {hasEverything(match) ? ". You have everything!" : `. Missing: ${match.missing.join(", ")}`}
+      </p>
     </li>
   );
 }
