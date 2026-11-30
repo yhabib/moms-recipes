@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useFavourites } from "../favourites";
 import { Button } from "./controls/Button";
 import { HeartIcon } from "./icons";
@@ -10,6 +11,8 @@ import "./FavouriteButton.css";
  */
 export function FavouriteButton({ recipeId }: { recipeId: string }) {
   const { signedIn, isFavourite, isPending, toggleFavourite, error } = useFavourites();
+  // Set by a click that adds a favourite, so the heart pops then and not when the list first loads.
+  const [popArmed, setPopArmed] = useState(false);
 
   if (!signedIn) {
     return (
@@ -33,12 +36,17 @@ export function FavouriteButton({ recipeId }: { recipeId: string }) {
     <div className="favourite no-print">
       <Button
         variant="icon"
-        className={favourite ? "favourite-button favourited" : "favourite-button"}
+        className={
+          favourite ? `favourite-button favourited${popArmed ? " favourite-pop" : ""}` : "favourite-button"
+        }
         aria-pressed={favourite}
         aria-label={label}
         title={label}
         disabled={isPending(recipeId)}
-        onClick={() => void toggleFavourite(recipeId)}
+        onClick={() => {
+          setPopArmed(!favourite);
+          void toggleFavourite(recipeId);
+        }}
       >
         <HeartIcon fill={favourite ? "currentColor" : "none"} />
       </Button>

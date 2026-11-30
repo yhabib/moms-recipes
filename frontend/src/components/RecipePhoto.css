@@ -10,11 +10,16 @@
   border-radius: var(--radius-lg);
 }
 
-.recipe-photo--card {
+.recipe-photo-frame {
+  display: block;
   aspect-ratio: 4 / 3;
-  height: auto;
   flex-shrink: 0;
+  overflow: hidden;
   border-radius: var(--radius-lg);
+}
+
+.recipe-photo--card {
+  height: 100%;
 }
 
 img.recipe-photo {
@@ -24,4 +29,37 @@ img.recipe-photo {
 
 .recipe-photo__empty {
   background: var(--panel);
+}
+
+/* The photo fades in once it has loaded. */
+img.recipe-photo {
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+img.recipe-photo.is-loaded {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  img.recipe-photo--card {
+    transition:
+      opacity var(--dur-slow) var(--ease-out),
+      transform var(--dur-slow) var(--ease-out);
+  }
+
+  .recipe-cards__card:hover img.recipe-photo--card {
+    transform: scale(1.03);
+  }
+}
+
+/* The fade stays under reduced motion; the zoom does not. */
+@media (prefers-reduced-motion: reduce) {
+  img.recipe-photo {
+    transition-duration: var(--dur-slow) !important;
+  }
+
+  .recipe-cards__card:hover img.recipe-photo--card {
+    transform: none;
+  }
 }

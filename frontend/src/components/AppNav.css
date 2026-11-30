@@ -7,6 +7,30 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 0;
+  /* Named so the page transition leaves the header alone. */
+  view-transition-name: site-header;
+}
+
+/* The hairline under the header, shown once the page has scrolled. */
+.app-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--border);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+  pointer-events: none;
+}
+
+.app-header.is-scrolled::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-header::after {
+    transition-duration: var(--dur-fast) !important;
+  }
 }
 
 .app-header-inner {

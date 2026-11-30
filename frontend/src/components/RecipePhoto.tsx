@@ -22,6 +22,8 @@ export function RecipePhoto({
   variant: Variant;
 }) {
   const [photo, setPhoto] = useState<PhotoState | null>(null);
+  // The url whose image has finished loading; the image fades in then.
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const shouldFetch = hasPhoto !== false;
 
   useEffect(() => {
@@ -56,7 +58,16 @@ export function RecipePhoto({
   const url = shouldFetch && photo?.id === id ? photo.url : null;
 
   if (url) {
-    return <img className={`recipe-photo recipe-photo--${variant}`} src={url} alt={variant === "card" ? "" : title} />;
+    const img = (
+      <img
+        className={`recipe-photo recipe-photo--${variant}${loadedUrl === url ? " is-loaded" : ""}`}
+        src={url}
+        alt={variant === "card" ? "" : title}
+        onLoad={() => setLoadedUrl(url)}
+      />
+    );
+    // The card photo sits in a clipping frame so it can grow on hover without spilling out.
+    return variant === "card" ? <span className="recipe-photo-frame">{img}</span> : img;
   }
   return null;
 }

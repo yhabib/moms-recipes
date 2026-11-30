@@ -25,6 +25,15 @@ export function AppNav({ route }: AppNavProps) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  // A hairline appears under the header once the page has scrolled a little.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Close the menu when the page changes, for example after tapping a link.
   const [prevRoute, setPrevRoute] = useState(route);
@@ -63,7 +72,7 @@ export function AppNav({ route }: AppNavProps) {
 
   return (
     <>
-      <header className="app-header">
+      <header className={scrolled ? "app-header is-scrolled" : "app-header"}>
         <div className="app-header-inner">
           <a className="app-wordmark" href={hrefFor({ name: "home" })}>
             Mom’s Recipes

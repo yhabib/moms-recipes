@@ -43,9 +43,28 @@
   overflow-wrap: anywhere;
 }
 
+.ingredient-checklist-text {
+  position: relative;
+}
+
+/* The strike-through is a 1px line that grows from the left. */
+.ingredient-checklist-text::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
 .ingredient-checklist-item-checked .ingredient-checklist-text {
   color: var(--muted);
-  text-decoration: line-through;
+}
+
+.ingredient-checklist-item-checked .ingredient-checklist-text::after {
+  transform: scaleX(1);
 }
 
 @media (max-width: 640px) {
