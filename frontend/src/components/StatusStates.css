@@ -1,26 +1,19 @@
 /* Skeleton */
 .skeleton {
   display: inline-block;
-  background: linear-gradient(
-    90deg,
-    var(--panel) 0%,
-    var(--border) 50%,
-    var(--panel) 100%
-  );
-  background-size: 200% 100%;
-  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  background: var(--panel);
+  border-radius: var(--radius);
+  animation: skeleton-pulse 1.2s ease-in-out infinite alternate;
 }
 
 .skeleton--line {
   display: block;
   width: 100%;
   height: 1em;
-  border-radius: var(--radius);
 }
 
 .skeleton--block {
   display: block;
-  border-radius: var(--radius-lg);
 }
 
 .skeleton--circle {
@@ -31,19 +24,18 @@
   border-radius: var(--radius-pill);
 }
 
-@keyframes skeleton-shimmer {
+@keyframes skeleton-pulse {
   from {
-    background-position: 200% 0;
+    opacity: 0.6;
   }
   to {
-    background-position: -200% 0;
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .skeleton {
     animation: none;
-    background: var(--border);
   }
 }
 
@@ -70,123 +62,68 @@
 .empty-state {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-6) var(--space-4);
-  text-align: center;
-  color: var(--muted);
-}
-
-.empty-state__illustration {
-  width: 96px;
-  height: 96px;
-  color: var(--muted);
-}
-
-.empty-state__illustration .state-accent {
-  stroke: var(--accent);
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-5) 0;
+  text-align: left;
 }
 
 .empty-state__message {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+}
+
+.empty-state__detail {
   margin: 0;
   font-size: var(--text-base);
   color: var(--muted);
 }
 
 .empty-state__action {
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
 }
 
 .empty-state--compact {
-  align-items: flex-start;
-  gap: var(--space-2);
   padding: var(--space-3) 0;
-  text-align: left;
 }
 
-.empty-state--compact .empty-state__illustration {
-  width: 48px;
-  height: 48px;
-}
-
-.empty-state--compact .empty-state__message {
-  font-size: var(--text-sm);
-}
-
-/* ErrorState */
+/* ErrorState: text only, no fill and no border. */
 .error-state {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
-  padding: var(--space-4) var(--space-5);
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--danger);
-  border-radius: var(--radius-lg);
-}
-
-.error-state__icon {
-  width: 28px;
-  height: 28px;
+  padding: var(--space-3) 0;
   color: var(--danger);
 }
 
-.error-state__message {
+.error-state__message,
+.error-state__detail {
   margin: 0;
-  color: var(--fg);
-  font-size: var(--text-base);
+  color: var(--danger);
   overflow-wrap: anywhere;
+}
+
+.error-state__message {
+  font-size: var(--text-base);
 }
 
 .error-state__detail {
-  margin: 0;
-  color: var(--muted);
   font-size: var(--text-sm);
-  overflow-wrap: anywhere;
 }
 
-.error-state__retry {
+.error-state > .ui-button {
   margin-top: var(--space-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-4);
-  background: var(--bg);
-  color: var(--fg);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.error-state__retry:hover:not(:disabled) {
-  background: var(--border);
-}
-
-.error-state__retry:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.error-state__retry:disabled {
-  opacity: 0.6;
-  cursor: default;
 }
 
 .error-state--compact {
-  padding: var(--space-3);
-}
-
-.error-state--compact .error-state__icon {
-  width: 20px;
-  height: 20px;
+  padding: var(--space-2) 0;
 }
 
 .error-state--compact .error-state__message {
   font-size: var(--text-sm);
-}
-
-@media (max-width: 640px) {
-  .error-state__retry {
-    min-height: 44px;
-  }
 }

@@ -1,10 +1,20 @@
 .cook-page {
-  max-width: 40rem;
+  max-width: 720px;
+  margin: 0;
 }
 
-.cook-page p,
-.cook-missing,
-.cook-match-title {
+.cook-page h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-2xl);
+  font-weight: 300;
+  line-height: var(--leading-tight);
+}
+
+.cook-page .lede {
+  margin: 0 0 var(--space-5);
+}
+
+.cook-page p {
   max-inline-size: var(--measure);
 }
 
@@ -16,67 +26,55 @@
 }
 
 .cook-form label {
-  font-weight: var(--weight-strong);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.cook-form textarea.cook-textarea {
+  height: 8rem;
+}
+
+.cook-form .ui-button {
+  margin-top: var(--space-3);
 }
 
 .cook-results {
   list-style: none;
   padding: 0;
-  margin: var(--space-4) 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
 }
 
 .cook-match {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-}
-
-.cook-match-photo {
-  flex: none;
-  width: 4rem;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
 }
 
 .cook-match-title {
+  display: inline-block;
+  color: var(--fg);
   font-family: var(--font-display);
   font-weight: var(--weight-display);
   font-size: var(--text-lg);
-  line-height: var(--leading-lg);
-  letter-spacing: var(--tracking-lg);
+  line-height: var(--leading-snug);
+  text-decoration: none;
+}
+
+.cook-match-title:hover {
+  text-decoration: underline;
 }
 
 .cook-match-count {
-  margin: var(--space-0-5) 0;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  letter-spacing: var(--tracking-sm);
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-.cook-missing {
   margin: var(--space-1) 0 0;
-  padding-left: var(--space-4-5);
-}
-
-.cook-missing li {
+  color: var(--muted);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums lining-nums;
 }
 
 .cook-loading {
-  margin-top: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  margin-top: var(--space-5);
 }
 
-.cook-skeleton-photo {
-  flex: none;
-}
-
-.cook-skeleton-body {
-  flex: 1;
+.cook-match--skeleton {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);

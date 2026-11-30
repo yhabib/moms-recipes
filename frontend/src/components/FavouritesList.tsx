@@ -38,7 +38,6 @@ export function FavouritesList({ activeId }: { activeId: string | null }) {
     body = (
       <EmptyState
         compact
-        illustration="favourites"
         message="No favourites yet. Tap ♡ on a recipe to keep it here."
       />
     );

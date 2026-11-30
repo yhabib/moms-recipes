@@ -6,7 +6,8 @@ import {
   useShoppingList,
   type ShoppingListRecipe,
 } from "../shoppingList";
-import { Button } from "./controls/Button";
+import { Button, buttonClassName } from "./controls/Button";
+import { Checkbox } from "./controls/Checkbox";
 import { EmptyState } from "./StatusStates";
 import "./ShoppingList.css";
 
@@ -24,7 +25,7 @@ function ShoppingListSection({ recipe }: { recipe: ShoppingListRecipe }) {
   return (
     <section className="shopping-list-recipe" aria-labelledby={headingId}>
       <div className="shopping-list-recipe-header">
-        <h3 id={headingId} className="shopping-list-recipe-title">
+        <h3 id={headingId} className="shopping-list-recipe-title overline">
           <a href={hrefFor({ name: "recipe", id: recipe.recipeId })}>{recipe.title}</a>
           {servings && <span className="shopping-list-servings"> {servings}</span>}
         </h3>
@@ -42,9 +43,7 @@ function ShoppingListSection({ recipe }: { recipe: ShoppingListRecipe }) {
                   : "shopping-list-item"
               }
             >
-              <input
-                type="checkbox"
-                className="shopping-list-box"
+              <Checkbox
                 checked={item.checked}
                 onChange={() => toggleShoppingItem(recipe.recipeId, index)}
               />
@@ -73,11 +72,11 @@ export function ShoppingListPage() {
   return (
     <div className="shopping-list">
       <div className="shopping-list-header">
-        <h2 ref={headingRef} tabIndex={-1}>
+        <h2 ref={headingRef} tabIndex={-1} className="page-title">
           Shopping list
         </h2>
         <Button
-          variant="secondary"
+          variant="ghost"
           size="small"
           disabled={list.length === 0}
           onClick={clear}
@@ -88,9 +87,13 @@ export function ShoppingListPage() {
       <div role="status">
         {list.length === 0 && (
           <EmptyState
-            illustration="shopping"
-            message="Your shopping list is empty. Add ingredients from any recipe page."
-            action={<a href={hrefFor({ name: "home" })}>Browse recipes</a>}
+            message="Your shopping list is empty."
+            detail="Add ingredients from any recipe page."
+            action={
+              <a href={hrefFor({ name: "home" })} className={buttonClassName({ variant: "secondary" })}>
+                Browse recipes
+              </a>
+            }
           />
         )}
       </div>
