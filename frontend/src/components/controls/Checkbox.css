@@ -1,0 +1,72 @@
+.ui-checkbox {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  align-items: center;
+  justify-content: center;
+}
+
+/* The real input covers the 44px tap area and stays invisible. */
+.ui-checkbox__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ui-checkbox__box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--bg);
+  pointer-events: none;
+}
+
+.ui-checkbox__box svg {
+  opacity: 0;
+}
+
+.ui-checkbox__input:checked + .ui-checkbox__box {
+  background: var(--fg);
+  border-color: var(--fg);
+}
+
+.ui-checkbox__input:checked + .ui-checkbox__box svg {
+  opacity: 1;
+}
+
+.ui-checkbox__input:focus-visible + .ui-checkbox__box {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.ui-checkbox__input:disabled {
+  cursor: not-allowed;
+}
+
+.ui-checkbox__input:disabled + .ui-checkbox__box {
+  opacity: var(--disabled-opacity);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-checkbox__box {
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .ui-checkbox__box svg {
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+}
