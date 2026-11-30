@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { backend } from "../backend";
-import { placeholderColor, placeholderInitial } from "../placeholderColor";
 import "./RecipePhoto.css";
 
 type Variant = "hero" | "card";
@@ -9,8 +8,7 @@ type Variant = "hero" | "card";
 type PhotoState = { id: string; url: string | null };
 
 /**
- * A recipe's photo, or a coloured box with the title's initial when there is
- * none. Pass `hasPhoto={false}` (from `RecipeSummary`) to skip the backend call.
+ * A recipe's photo, or (on the hero) an empty panel when there is none. Pass `hasPhoto={false}` (from `RecipeSummary`) to skip the backend call.
  */
 export function RecipePhoto({
   id,
@@ -58,21 +56,9 @@ export function RecipePhoto({
   const url = shouldFetch && photo?.id === id ? photo.url : null;
 
   if (url) {
-    return <img className={`recipe-photo recipe-photo--${variant}`} src={url} alt={title} />;
+    return <img className={`recipe-photo recipe-photo--${variant}`} src={url} alt={variant === "card" ? "" : title} />;
   }
-  return <RecipePhotoPlaceholder id={id} title={title} variant={variant} />;
-}
-
-function RecipePhotoPlaceholder({ id, title, variant }: { id: string; title: string; variant: Variant }) {
-  const { background, foreground } = placeholderColor(id);
-  return (
-    <div
-      className={`recipe-photo recipe-photo--${variant} recipe-photo__placeholder`}
-      role="img"
-      aria-label={title}
-      style={{ background, color: foreground }}
-    >
-      <span aria-hidden="true">{placeholderInitial(title)}</span>
-    </div>
-  );
+  // The hero keeps an empty panel so the title stays over a block; a card shows nothing.
+  if (variant === "hero") return <div className="recipe-photo recipe-photo--hero recipe-photo__empty" role="img" aria-label={title} />;
+  return null;
 }
