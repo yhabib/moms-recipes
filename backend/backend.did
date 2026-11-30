@@ -137,9 +137,8 @@ service : {
   /// the recipe's `author`.
   addRecipe: (input: NewRecipe) -> (Result_2);
   /// True if the caller may edit the recipe: the caller is not anonymous and
-  /// is the stored `author` of this user-added recipe. Placeholder and seed
-  /// recipes, recipes added before authors were stored, and unknown ids
-  /// return false.
+  /// is the stored `author` of this recipe. Recipes added before authors were
+  /// stored, and unknown ids, return false.
   canEditRecipe: (id: text) -> (bool) query;
   /// Deletes a note. Only its author, who must be signed in, may do so.
   deleteNote: (noteId: nat) -> (Result);
@@ -157,8 +156,7 @@ service : {
   /// number is unknown or the version was dropped.
   getRecipeVersion: (id: text, n: nat) -> (opt RecipeVersion) query;
   /// Statistics about the recipe catalog; anyone may call it. `totalRecipes`
-  /// counts placeholder, seed and added recipes; `userRecipes` counts added
-  /// recipes that still exist. `topTags` lists up to 10 tags by number of
+  /// and `userRecipes` both count the added recipes that still exist. `topTags` lists up to 10 tags by number of
   /// recipes (ties by tag); `topFavourites` lists up to 10 existing recipes by
   /// number of users who favourited them (ties in `listRecipes` order).
   /// `newestRecipeAt` is the add time of the newest added recipe, in
@@ -178,8 +176,7 @@ service : {
   /// notes return an empty list.
   listNotes: (recipeId: text) -> (vec Note) query;
   /// The kept previous versions of the recipe with this id, newest first.
-  /// Returns [] for unknown ids, placeholder and seed recipes and recipes that
-  /// were never edited.
+  /// Returns [] for unknown ids and recipes that were never edited.
   listRecipeVersions: (id: text) -> (vec RecipeVersionSummary) query;
   listRecipes: () -> (vec RecipeSummary) query;
   /// Recipes that use at least one of the ingredients in `have`, best match first:

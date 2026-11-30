@@ -11,8 +11,8 @@ module {
     servings : Nat;
     /// Short lowercase labels such as "soup" or "vegetarian"; may be empty.
     tags : [Text];
-    /// The principal that added the recipe; `null` for placeholder recipes and
-    /// for recipes added before authors were stored.
+    /// The principal that added the recipe; `null` for recipes added
+    /// before authors were stored.
     author : ?Principal;
     /// Preparation time in minutes; `null` if not given.
     prepMinutes : ?Nat;
@@ -123,7 +123,7 @@ module {
 
   /// Statistics about the recipe catalog, returned by `getStats`.
   public type RecipeStats = {
-    /// Placeholder, seed and added recipes (the length of `listRecipes`).
+    /// All recipes (the length of `listRecipes`).
     totalRecipes : Nat;
     /// Recipes added through `addRecipe` that still exist.
     userRecipes : Nat;

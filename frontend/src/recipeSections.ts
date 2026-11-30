@@ -1,6 +1,6 @@
 /**
  * Pulls the ingredient list and the step list out of a recipe's Markdown body,
- * as written by the backend's `Recipes.toMarkdown` and the seed recipes.
+ * as written by the backend's `Recipes.toMarkdown`.
  */
 export interface RecipeSections {
   ingredients: string[];
