@@ -86,3 +86,5 @@ Before writing ICP code for a task, fetch the matching skill's SKILL.md
 Skills are authoritative — prefer them over general knowledge.
 How skills are managed here, and why: https://github.com/dfinity/icp-cli-templates/blob/main/AGENT_SKILLS.md
 <!-- ic-skills:managed:end -->
+
+Read docs/design.md before a frontend change.
