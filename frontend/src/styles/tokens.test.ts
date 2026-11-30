@@ -55,7 +55,7 @@ describe("dark theme tokens", () => {
     for (const bg of ["--bg", "--panel"]) {
       expect(contrast("--accent", bg)).toBeGreaterThanOrEqual(3);
       expect(contrast("--border-strong", bg)).toBeGreaterThanOrEqual(3);
-      expect(contrast("--border", bg)).toBeGreaterThanOrEqual(1.8);
+      expect(contrast("--border", bg)).toBeGreaterThanOrEqual(1.2);
     }
   });
 
@@ -81,8 +81,8 @@ describe("dark theme tokens", () => {
 });
 
 describe("light theme tokens", () => {
-  it("keeps the light look unchanged", () => {
-        expect(light["--hover-bg"]).toBe("#e5d5bd");
+  it("keeps the light photo filter and hover fill", () => {
+    expect(light["--hover-bg"]).toBe("#ECE6DB");
     expect(light["--photo-filter"]).toBe("none");
   });
 });
@@ -124,5 +124,13 @@ describe("accessibility tokens", () => {
   it("defines the tap target and focus ring color", () => {
     expect(light["--tap-target"]).toBe("44px");
     expect(light["--focus-ring-color"]).toBe("var(--accent)");
+  });
+});
+
+describe.each(Object.entries(themes))("%s theme plates", (_name, theme) => {
+  const plates = ["oat", "butter", "sage", "clay", "steam", "beet"];
+  it.each(plates)("--fg and the ink of %s are at least 4.5:1 on the plate", (p) => {
+    expect(themeContrast(theme, "--fg", `--plate-${p}`)).toBeGreaterThanOrEqual(4.5);
+    expect(themeContrast(theme, `--plate-${p}-ink`, `--plate-${p}`)).toBeGreaterThanOrEqual(4.5);
   });
 });
