@@ -25,6 +25,7 @@
 img.recipe-photo {
   height: auto;
   object-fit: cover;
+  filter: var(--photo-filter);
 }
 
 .recipe-photo__empty {
