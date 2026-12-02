@@ -26,12 +26,22 @@
 }
 
 .cook-form label {
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
 .cook-form textarea.cook-textarea {
-  height: 8rem;
+  height: calc(var(--space-8) * 2);
+  min-height: var(--tap-target);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: inherit;
+}
+
+.cook-form textarea.cook-textarea:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .cook-form .ui-button {
@@ -50,7 +60,9 @@
 }
 
 .cook-match-title {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
   color: var(--fg);
   font-family: var(--font-display);
   font-weight: var(--weight-display);

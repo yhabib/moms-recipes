@@ -87,20 +87,20 @@
 .recipe-cards__card:not(.recipe-cards__card--photo):not(.recipe-cards__card--skeleton)::before {
   content: "";
   position: absolute;
-  inset: 8px;
+  inset: var(--space-2);
   border: 1px solid color-mix(in srgb, var(--plate-ink) 22%, transparent);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   pointer-events: none;
 }
 
 .recipe-cards__card--photo {
-  padding: 6px;
+  padding: var(--space-1-5);
   justify-content: flex-start;
 }
 
 .recipe-cards__card--photo .recipe-cards__top,
 .recipe-cards__card--photo .recipe-cards__body {
-  padding-inline: calc(var(--space-4-5) - 6px);
+  padding-inline: calc(var(--space-4-5) - var(--space-1-5));
 }
 
 .recipe-cards__card--photo .recipe-cards__top {
@@ -108,7 +108,7 @@
 }
 
 .recipe-cards__card--photo .recipe-cards__body {
-  padding-bottom: calc(var(--space-4-5) - 6px);
+  padding-bottom: calc(var(--space-4-5) - var(--space-1-5));
 }
 
 .recipe-cards__card:not(.recipe-cards__card--skeleton):active {
@@ -119,7 +119,7 @@
 @keyframes recipe-card-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(var(--space-2));
   }
 }
 
@@ -183,12 +183,12 @@
 }
 
 .recipe-cards__card:has(.recipe-cards__link:focus-visible) {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .recipe-cards__title {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-weight: 400;
   font-size: var(--text-lg);
   line-height: var(--leading-lg);
