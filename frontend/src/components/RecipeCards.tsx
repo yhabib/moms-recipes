@@ -2,7 +2,9 @@ import { useEffect, useState, type CSSProperties, type MouseEvent } from "react"
 import type { RecipeSummary } from "../backend/api/backend";
 import { plateFor } from "../recipePlate";
 import { hrefFor, markPlateSource } from "../router";
+import { buttonClassName } from "./controls/Button";
 import { RecipePhoto } from "./RecipePhoto";
+import { EmptyState, LoadingState, Skeleton } from "./StatusStates";
 import "./RecipeCards.css";
 
 /** Set once the grid has been shown, so the entrance plays only on the first load. */
@@ -10,6 +12,27 @@ let entranceShown = false;
 
 /** How many cards take part in the entrance, and the extra delay for each one. */
 const ENTRANCE_CARDS = 9;
+
+/** Fills 3×2, 2×3 or 1×6 depending on the grid columns. */
+export const RECIPE_CARD_SKELETON_COUNT = 6;
+
+/** Placeholder cards in the grid of the recipe cards, shown while the recipes load. */
+export function RecipeCardsSkeleton({ label = "Loading recipes" }: { label?: string }) {
+  return (
+    <LoadingState label={label}>
+      <ul className="recipe-cards" aria-hidden="true">
+        {Array.from({ length: RECIPE_CARD_SKELETON_COUNT }, (_, i) => (
+          <li key={i} className="recipe-cards__card recipe-cards__card--skeleton">
+            <Skeleton shape="block" height="7rem" />
+            <Skeleton width="70%" height="1.25rem" />
+            <Skeleton width="90%" />
+            <Skeleton width="55%" />
+          </li>
+        ))}
+      </ul>
+    </LoadingState>
+  );
+}
 
 /**
  * A grid of recipe cards, in the given order. Each card is a coloured plate
@@ -33,9 +56,15 @@ export function RecipeCards({ recipes }: { recipes: RecipeSummary[] }) {
 
   if (recipes.length === 0) {
     return (
-      <p className="muted">
-        No recipes yet. <a href={hrefFor({ name: "newRecipe" })}>Add the first one</a>
-      </p>
+      <EmptyState
+        message="No recipes yet."
+        detail="Add the first one to start the family cookbook."
+        action={
+          <a className={buttonClassName({ variant: "secondary" })} href={hrefFor({ name: "newRecipe" })}>
+            Add a recipe
+          </a>
+        }
+      />
     );
   }
   return (

@@ -7,21 +7,17 @@ import { EditRecipePage } from "./components/EditRecipePage";
 import { NotFound } from "./components/NotFound";
 import { ShoppingListPage } from "./components/ShoppingList";
 import { WhatCanICookPage } from "./components/WhatCanICookPage";
-import { HomePage, type HomeSearch } from "./pages/HomePage";
+import { HomePage } from "./pages/HomePage";
 import type { Filter } from "./components/TagFilter";
 import { RecipePage } from "./pages/RecipePage";
 import { pickRandomRecipeId } from "./randomRecipe";
+import { recipeListStatus, type SearchReply } from "./recipeListStatus";
 import { hrefFor, onRefreshRecipes, useRoute, type Route } from "./router";
 import { distinctTags } from "./tagFilter";
 import "./App.css";
 
 /** How long to wait after the last keystroke before searching. */
 const SEARCH_DEBOUNCE_MS = 250;
-
-/** The latest search reply, with the query it answers. */
-type SearchState =
-  | { query: string; status: "done"; results: RecipeSummary[] }
-  | { query: string; status: "error"; error: string };
 
 function App() {
   const route = useRoute();
@@ -56,13 +52,20 @@ function App() {
     []
   );
 
+  // "Try again" on the list error: clear it so the skeleton shows, then reload.
+  const retryList = () => {
+    setError(null);
+    void refreshRecipes();
+  };
+
   useEffect(() => {
     refreshRecipes();
     return onRefreshRecipes(refreshRecipes);
   }, [refreshRecipes]);
 
   const [query, setQuery] = useState("");
-  const [search, setSearch] = useState<SearchState | null>(null);
+  const [searchRetry, setSearchRetry] = useState(0);
+  const [search, setSearch] = useState<SearchReply | null>(null);
   const searchText = query.trim();
 
   const changeQuery = (text: string) => {
@@ -89,7 +92,13 @@ function App() {
       clearTimeout(timer);
     };
     // `recipes` is a dependency so that the results follow a reloaded list.
-  }, [searchText, recipes]);
+  }, [searchText, recipes, searchRetry]);
+
+  // "Try again" on the search error: forget the failed reply and run the same search again.
+  const retrySearch = () => {
+    setSearch(null);
+    setSearchRetry((n) => n + 1);
+  };
 
   // The recipe being edited counts as open too.
   const activeId = route.name === "recipe" || route.name === "editRecipe" ? route.id : null;
@@ -103,19 +112,7 @@ function App() {
     if (id !== null) window.location.hash = hrefFor({ name: "recipe", id });
   };
 
-  let homeSearch: HomeSearch = { status: "idle" };
-  if (searchText !== "") {
-    // Only a reply for the current query counts; an older reply stays "searching"
-    // until the new one arrives.
-    if (search?.query === searchText) {
-      homeSearch =
-        search.status === "done"
-          ? { status: "done", results: search.results }
-          : { status: "error", error: search.error };
-    } else {
-      homeSearch = { status: "searching" };
-    }
-  }
+  const status = recipeListStatus(recipes, error, searchText, search, filter.kind === "tag" ? filter.tag : null);
 
   return (
     <div className="layout">
@@ -133,15 +130,15 @@ function App() {
       <AppNav route={route} />
       {/* The key remounts <main> on each page change, which restarts its fade-in animation. */}
       <main key={routeKey} id="main-content" tabIndex={-1} ref={mainRef} className="content">
-        {error && <p className="error">Could not reach the backend: {error}</p>}
         <Page
           route={route}
           recipes={recipes}
-          failed={error !== null}
           home={{
             query,
             onQueryChange: changeQuery,
-            search: homeSearch,
+            status,
+            onRetryList: retryList,
+            onRetrySearch: retrySearch,
             filter,
             onFilterChange: setFilter,
             tags,
@@ -154,22 +151,20 @@ function App() {
   );
 }
 
-type HomeProps = Omit<ComponentProps<typeof HomePage>, "recipes" | "failed">;
+type HomeProps = Omit<ComponentProps<typeof HomePage>, "recipes">;
 
 function Page({
   route,
   recipes,
-  failed,
   home,
 }: {
   route: Route;
   recipes: RecipeSummary[] | null;
-  failed: boolean;
   home: HomeProps;
 }) {
   switch (route.name) {
     case "home":
-      return <HomePage recipes={recipes} failed={failed} {...home} />;
+      return <HomePage recipes={recipes} {...home} />;
     case "newRecipe":
       return <AddRecipeForm />;
     case "recipe":
