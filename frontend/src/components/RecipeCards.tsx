@@ -1,6 +1,7 @@
-import { useEffect, useState, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import type { RecipeSummary } from "../backend/api/backend";
 import { plateFor } from "../recipePlate";
+import { useFlipList } from "../useFlipList";
 import { hrefFor, markPlateSource } from "../router";
 import { buttonClassName } from "./controls/Button";
 import { RecipePhoto } from "./RecipePhoto";
@@ -42,10 +43,19 @@ export function RecipeCardsSkeleton({ label = "Loading recipes" }: { label?: str
  */
 export function RecipeCards({ recipes }: { recipes: RecipeSummary[] }) {
   // The first cards fade in on the first load only, never when the filter or the search changes.
-  const [enter] = useState(() => !entranceShown);
+  // Only the cards shown on the very first render take part, so cards that arrive later never fade in.
+  const [entering] = useState<ReadonlyMap<string, number> | null>(() =>
+    entranceShown ? null : new Map(recipes.slice(0, ENTRANCE_CARDS).map((r, i) => [r.id, i])),
+  );
   useEffect(() => {
     entranceShown = true;
   }, []);
+
+  const listRef = useRef<HTMLUListElement>(null);
+  useFlipList(
+    listRef,
+    recipes.map((r) => r.id),
+  );
 
   // The clicked card gets the view-transition name that the recipe page's plate also has.
   const onClick = (event: MouseEvent<HTMLUListElement>) => {
@@ -68,9 +78,13 @@ export function RecipeCards({ recipes }: { recipes: RecipeSummary[] }) {
     );
   }
   return (
-    <ul className={`recipe-cards${recipes.length >= 4 ? " recipe-cards--feature" : ""}`} onClick={onClick}>
-      {recipes.map((r, index) => (
-        <RecipeCardItem key={r.id} recipe={r} enterIndex={enter && index < ENTRANCE_CARDS ? index : null} />
+    <ul
+      ref={listRef}
+      className={`recipe-cards${recipes.length >= 4 ? " recipe-cards--feature" : ""}`}
+      onClick={onClick}
+    >
+      {recipes.map((r) => (
+        <RecipeCardItem key={r.id} recipe={r} enterIndex={entering?.get(r.id) ?? null} />
       ))}
     </ul>
   );
@@ -83,20 +97,22 @@ function RecipeCardItem({ recipe, enterIndex }: { recipe: RecipeSummary; enterIn
   if (recipe.hasPhoto) classes.push("recipe-cards__card--photo");
   if (enterIndex !== null) classes.push("recipe-cards__card--enter");
   return (
-    <li
-      className={classes.join(" ")}
-      style={enterIndex !== null ? ({ "--enter-index": enterIndex } as CSSProperties) : undefined}
-    >
-      {recipe.hasPhoto && <RecipePhoto variant="card" decorative id={recipe.id} title={recipe.title} hasPhoto />}
-      <div className="recipe-cards__top">
-        <span className="overline recipe-cards__overline">{recipe.tags[0] ?? "Recipe"}</span>
-      </div>
-      <div className="recipe-cards__body">
-        <a className="recipe-cards__link" href={hrefFor({ name: "recipe", id: recipe.id })}>
-          <span className="recipe-cards__title">{recipe.title}</span>
-        </a>
-        {recipe.description !== "" && <p className="recipe-cards__description">{recipe.description}</p>}
-        {details !== "" && <p className="recipe-cards__details">{details}</p>}
+    <li className="recipe-cards__item" data-flip-key={recipe.id}>
+      <div
+        className={classes.join(" ")}
+        style={enterIndex !== null ? ({ "--enter-index": enterIndex } as CSSProperties) : undefined}
+      >
+        {recipe.hasPhoto && <RecipePhoto variant="card" decorative id={recipe.id} title={recipe.title} hasPhoto />}
+        <div className="recipe-cards__top">
+          <span className="overline recipe-cards__overline">{recipe.tags[0] ?? "Recipe"}</span>
+        </div>
+        <div className="recipe-cards__body">
+          <a className="recipe-cards__link" href={hrefFor({ name: "recipe", id: recipe.id })}>
+            <span className="recipe-cards__title">{recipe.title}</span>
+          </a>
+          {recipe.description !== "" && <p className="recipe-cards__description">{recipe.description}</p>}
+          {details !== "" && <p className="recipe-cards__details">{details}</p>}
+        </div>
       </div>
     </li>
   );

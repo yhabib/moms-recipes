@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { RecipeSummary } from "../backend/api/backend";
 import { Button } from "../components/controls/Button";
 import { ShuffleIcon } from "../components/icons";
@@ -48,12 +48,21 @@ export function HomePage({
   const { signedIn, favourites } = useFavourites();
   const searchText = query.trim();
 
+  // The last list that was on screen (search results or all recipes, before the favourites filter).
+  // While a new search reply is pending it stays, so the cards can glide to their new places.
+  const [lastSource, setLastSource] = useState<RecipeSummary[] | null>(null);
+  const source: RecipeSummary[] | null = status.kind === "list" ? status.recipes : null;
+  const nextLastSource = source ?? (status.kind === "searching" ? lastSource : null);
+  if (nextLastSource !== lastSource) setLastSource(nextLastSource);
+
   // The tag already narrowed the list; the favourites filter is applied here.
-  let shown: RecipeSummary[] | null = status.kind === "list" ? status.recipes : null;
+  let shown: RecipeSummary[] | null = nextLastSource;
   if (shown !== null && filter.kind === "favourites") {
     const ids = new Set((favourites ?? []).map((r) => r.id));
     shown = shown.filter((r) => ids.has(r.id));
   }
+  // Nothing was on screen before: show "Searching…" instead.
+  if (source === null && shown !== null && shown.length === 0) shown = null;
 
   const title =
     searchText !== ""
