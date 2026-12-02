@@ -4,7 +4,7 @@ import type { RecipeSummary } from "./backend/api/backend";
 import { AddRecipeForm } from "./components/AddRecipeForm";
 import { AppNav } from "./components/AppNav";
 import { EditRecipePage } from "./components/EditRecipePage";
-import { NotFound } from "./components/NotFound";
+import { NotFound } from "./components/RecipePageStates";
 import { ShoppingListPage } from "./components/ShoppingList";
 import { WhatCanICookPage } from "./components/WhatCanICookPage";
 import { HomePage } from "./pages/HomePage";
