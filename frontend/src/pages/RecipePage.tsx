@@ -7,11 +7,11 @@ import { AddToShoppingListButton } from "../components/AddToShoppingListButton";
 import { Button } from "../components/controls/Button";
 import { CookMode } from "../components/CookMode";
 import { FavouriteButton } from "../components/FavouriteButton";
-import { NotFound } from "../components/NotFound";
 import { RecipeActions } from "../components/RecipeActions";
 import { RecipeColumns } from "../components/RecipeColumns";
 import { RecipeHero } from "../components/RecipeHero";
 import { RecipeMeta } from "../components/RecipeMeta";
+import { NotFound, RecipeLoadError, RecipePageSkeleton } from "../components/RecipePageStates";
 import { RecipeOwnerActions } from "../components/RecipeOwnerActions";
 import { PlayIcon } from "../components/icons";
 import { UnitSwitch } from "../components/UnitSwitch";
@@ -29,6 +29,7 @@ type RecipeState =
 
 export function RecipePage({ id }: { id: string }) {
   const [state, setState] = useState<RecipeState | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,12 +44,17 @@ export function RecipePage({ id }: { id: string }) {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, attempt]);
+
+  const retry = () => {
+    setState(null);
+    setAttempt((n) => n + 1);
+  };
 
   // State left over from a previous id counts as still loading.
-  if (state === null || state.id !== id) return <p className="muted">Loading…</p>;
+  if (state === null || state.id !== id) return <RecipePageSkeleton />;
   if (state.status === "error") {
-    return <p className="error">Could not load the recipe: {state.error}</p>;
+    return <RecipeLoadError error={state.error} onRetry={retry} />;
   }
   if (state.recipe === null) return <NotFound message="Recipe not found." />;
   return <RecipeView key={id} recipe={state.recipe} />;
