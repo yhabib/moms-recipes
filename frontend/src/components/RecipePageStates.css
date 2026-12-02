@@ -1,0 +1,52 @@
+.recipe-page-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.recipe-page-skeleton__title {
+  height: var(--text-3xl);
+  max-width: 100%;
+}
+
+.recipe-page-skeleton__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+
+.recipe-page-skeleton__facts {
+  height: var(--text-base);
+}
+
+.recipe-page-skeleton__hero {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 360px;
+}
+
+.recipe-page-skeleton__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+
+.recipe-page-skeleton__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .recipe-page-skeleton__title,
+  .recipe-page-skeleton__facts {
+    width: 100%;
+  }
+}
