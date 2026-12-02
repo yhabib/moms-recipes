@@ -1,5 +1,6 @@
 import { shortPrincipal, useAuth } from "../auth";
 import { Button } from "./controls/Button";
+import { LoadingState, Skeleton } from "./StatusStates";
 import "./AuthButton.css";
 
 /** Signs the user in or out with Internet Identity. */
@@ -9,7 +10,9 @@ export function AuthButton() {
   if (status === "loading") {
     return (
       <div className="auth">
-        <span className="muted">Checking sign-in…</span>
+        <LoadingState label="Checking sign-in">
+          <Skeleton shape="pill" className="auth-skeleton" />
+        </LoadingState>
       </div>
     );
   }

@@ -93,6 +93,11 @@
   pointer-events: none;
 }
 
+.recipe-cards__card--skeleton {
+  justify-content: flex-start;
+  background: var(--panel);
+}
+
 .recipe-cards__card--photo {
   padding: var(--space-1-5);
   justify-content: flex-start;

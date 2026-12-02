@@ -18,3 +18,9 @@
 .auth-action {
   flex: none;
 }
+
+/* The size of the "Sign in" button. */
+.auth-skeleton {
+  width: var(--space-8);
+  height: var(--control-height-sm);
+}

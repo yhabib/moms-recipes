@@ -2,26 +2,21 @@ import type { ReactNode } from "react";
 import type { RecipeSummary } from "../backend/api/backend";
 import { Button } from "../components/controls/Button";
 import { ShuffleIcon } from "../components/icons";
-import { RecipeCards } from "../components/RecipeCards";
-import { RecipeCardSkeletons } from "../components/RecipeCardSkeletons";
+import { RecipeCards, RecipeCardsSkeleton } from "../components/RecipeCards";
 import { RecipeSearch } from "../components/RecipeSearch";
 import { TagFilter, type Filter } from "../components/TagFilter";
+import { EmptyState, ErrorState } from "../components/StatusStates";
 import { useFavourites } from "../favourites";
+import type { RecipeListStatus } from "../recipeListStatus";
 import "./HomePage.css";
-
-/** The search state of the page: the text and what the backend answered for it. */
-export type HomeSearch =
-  | { status: "idle" }
-  | { status: "searching" }
-  | { status: "done"; results: RecipeSummary[] }
-  | { status: "error"; error: string };
 
 type HomePageProps = {
   recipes: RecipeSummary[] | null;
-  failed: boolean;
   query: string;
   onQueryChange: (query: string) => void;
-  search: HomeSearch;
+  status: RecipeListStatus;
+  onRetryList: () => void;
+  onRetrySearch: () => void;
   filter: Filter;
   onFilterChange: (filter: Filter) => void;
   tags: string[];
@@ -39,10 +34,11 @@ function capitalize(text: string): string {
  */
 export function HomePage({
   recipes,
-  failed,
   query,
   onQueryChange,
-  search,
+  status,
+  onRetryList,
+  onRetrySearch,
   filter,
   onFilterChange,
   tags,
@@ -52,14 +48,11 @@ export function HomePage({
   const { signedIn, favourites } = useFavourites();
   const searchText = query.trim();
 
-  // The source is the search results while searching, else the full list.
-  let shown: RecipeSummary[] | null = searchText === "" ? recipes : search.status === "done" ? search.results : null;
+  // The tag already narrowed the list; the favourites filter is applied here.
+  let shown: RecipeSummary[] | null = status.kind === "list" ? status.recipes : null;
   if (shown !== null && filter.kind === "favourites") {
     const ids = new Set((favourites ?? []).map((r) => r.id));
     shown = shown.filter((r) => ids.has(r.id));
-  } else if (shown !== null && filter.kind === "tag") {
-    const tag = filter.tag;
-    shown = shown.filter((r) => r.tags.includes(tag));
   }
 
   const title =
@@ -72,15 +65,24 @@ export function HomePage({
           : "All recipes";
 
   let body: ReactNode;
-  if (searchText !== "" && search.status === "error") {
-    body = <p className="error" role="status">Could not search the recipes: {search.error}</p>;
-  } else if (shown === null) {
-    // When loading failed, the error above the page already says so.
-    body = failed ? null : searchText !== "" ? <p className="muted" role="status">Searching…</p> : <RecipeCardSkeletons />;
-  } else if (shown.length === 0 && (recipes?.length ?? 0) > 0) {
-    body = <p className="lede" role="status">No recipes match.</p>;
-  } else {
+  if (shown !== null && shown.length > 0) {
     body = <RecipeCards recipes={shown} />;
+  } else if (shown !== null || status.kind === "noMatches") {
+    body = <EmptyState message="No recipes match." detail="Try another word or clear the tag." />;
+  } else {
+    switch (status.kind) {
+      case "empty":
+        body = <RecipeCards recipes={[]} />;
+        break;
+      case "listError":
+        body = <ErrorState message="Could not load the recipes." detail={status.error} onRetry={onRetryList} />;
+        break;
+      case "searchError":
+        body = <ErrorState message="Could not search the recipes." detail={status.error} onRetry={onRetrySearch} />;
+        break;
+      default:
+        body = <RecipeCardsSkeleton label={status.kind === "searching" ? "Searching" : "Loading recipes"} />;
+    }
   }
 
   return (
