@@ -44,14 +44,23 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .recipe-cards--feature > .recipe-cards__card:first-child {
+  .recipe-cards--feature > .recipe-cards__item:first-child {
     grid-column: span 2;
   }
 
-  .recipe-cards--feature > .recipe-cards__card:first-child .recipe-cards__title {
+  .recipe-cards--feature > .recipe-cards__item:first-child .recipe-cards__title {
     font-size: var(--text-2xl);
     font-weight: 300;
   }
+}
+
+.recipe-cards__item {
+  display: flex;
+  min-width: 0;
+}
+
+.recipe-cards__item > .recipe-cards__card {
+  flex: 1;
 }
 
 .recipe-cards__card {
