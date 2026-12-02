@@ -65,8 +65,17 @@
   background: var(--plate);
   border: 0;
   border-radius: var(--radius-xl);
-  box-shadow: none;
-  transition: transform var(--dur-press) var(--ease-out);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease),
+    box-shadow var(--motion-duration-fast) var(--motion-ease),
+    transform var(--motion-duration-fast) var(--motion-ease);
+}
+
+.recipe-cards__card:not(.recipe-cards__card--skeleton):hover,
+.recipe-cards__card:not(.recipe-cards__card--skeleton):has(.recipe-cards__link:focus-visible) {
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(var(--motion-lift));
 }
 
 @media (max-width: 640px) {
@@ -126,8 +135,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .recipe-cards__card {
+  .recipe-cards__card,
+  .recipe-cards__card:not(.recipe-cards__card--skeleton):hover,
+  .recipe-cards__card:not(.recipe-cards__card--skeleton):has(.recipe-cards__link:focus-visible) {
     transition: none;
+    transform: none;
   }
   /* The fade stays; the rise does not. */
   .recipe-cards__card--enter {

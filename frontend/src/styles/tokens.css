@@ -89,6 +89,12 @@
   --dur-base: 240ms;
   --dur-slow: 400ms;
 
+  /* Motion tokens for hover lifts, page fades and list reordering. */
+  --motion-duration-fast: 150ms;
+  --motion-duration-base: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --motion-lift: -2px;
+
   /* Page layout. */
   --page-max: 1200px;
   --page-gutter: clamp(1rem, 4vw, 3rem);
@@ -164,5 +170,14 @@
     --plate-steam-ink: #9CC3D4;
     --plate-beet: #33202A;
     --plate-beet-ink: #E5A3C2;
+  }
+}
+
+/* Turns motion off for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-fast: 0ms;
+    --motion-duration-base: 0ms;
+    --motion-lift: 0px;
   }
 }
