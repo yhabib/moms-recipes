@@ -131,7 +131,8 @@ function App() {
         Skip to main content
       </a>
       <AppNav route={route} />
-      <main id="main-content" tabIndex={-1} ref={mainRef} className="content">
+      {/* The key remounts <main> on each page change, which restarts its fade-in animation. */}
+      <main key={routeKey} id="main-content" tabIndex={-1} ref={mainRef} className="content">
         {error && <p className="error">Could not reach the backend: {error}</p>}
         <Page
           route={route}
