@@ -7,6 +7,12 @@ type Variant = "hero" | "card";
 /** The photo found for an id: an object URL, or null for "no photo" (or an error). */
 type PhotoState = { id: string; url: string | null };
 
+/** Alt text of a recipe photo: empty when decorative (a nearby title already names it). */
+// eslint-disable-next-line react-refresh/only-export-components
+export function photoAltText(title: string, decorative: boolean): string {
+  return decorative ? "" : `Photo of ${title}`;
+}
+
 /**
  * A recipe's photo, or nothing when there is none. Pass `hasPhoto={false}` (from `RecipeSummary`) to skip the backend call.
  */
@@ -15,11 +21,14 @@ export function RecipePhoto({
   title,
   hasPhoto,
   variant,
+  decorative = false,
 }: {
   id: string;
   title: string;
   hasPhoto?: boolean;
   variant: Variant;
+  /** True when the photo sits next to its title, so it needs no alt text. */
+  decorative?: boolean;
 }) {
   const [photo, setPhoto] = useState<PhotoState | null>(null);
   // The url whose image has finished loading; the image fades in then.
@@ -62,7 +71,7 @@ export function RecipePhoto({
       <img
         className={`recipe-photo recipe-photo--${variant}${loadedUrl === url ? " is-loaded" : ""}`}
         src={url}
-        alt={variant === "card" ? "" : title}
+        alt={photoAltText(title, decorative)}
         onLoad={() => setLoadedUrl(url)}
       />
     );
