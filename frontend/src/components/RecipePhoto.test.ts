@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { photoAltText } from "./RecipePhoto";
+
+// The real module reads the browser's `ic_env` cookie on import.
+vi.mock("../backend", () => ({ backend: { getRecipePhoto: vi.fn() } }));
 
 const dir = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(resolve(dir, "RecipePhoto.css"), "utf8");
@@ -24,5 +28,14 @@ describe("RecipePhoto.css", () => {
   it("does not transition filter", () => {
     const transitions = css.match(/transition(?:-property)?\s*:[^;]*;/g) ?? [];
     for (const t of transitions) expect(t).not.toMatch(/filter/);
+  });
+});
+
+describe("photoAltText", () => {
+  it("is empty for a decorative photo", () => {
+    expect(photoAltText("Pancakes", true)).toBe("");
+  });
+  it("describes the photo otherwise", () => {
+    expect(photoAltText("Pancakes", false)).toBe("Photo of Pancakes");
   });
 });

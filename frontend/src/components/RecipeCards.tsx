@@ -58,7 +58,7 @@ function RecipeCardItem({ recipe, enterIndex }: { recipe: RecipeSummary; enterIn
       className={classes.join(" ")}
       style={enterIndex !== null ? ({ "--enter-index": enterIndex } as CSSProperties) : undefined}
     >
-      {recipe.hasPhoto && <RecipePhoto variant="card" id={recipe.id} title={recipe.title} hasPhoto />}
+      {recipe.hasPhoto && <RecipePhoto variant="card" decorative id={recipe.id} title={recipe.title} hasPhoto />}
       <div className="recipe-cards__top">
         <span className="overline recipe-cards__overline">{recipe.tags[0] ?? "Recipe"}</span>
       </div>

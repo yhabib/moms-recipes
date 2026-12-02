@@ -135,23 +135,25 @@ export function WhatCanICookPage() {
         </Button>
       </form>
 
-      {state.status === "empty-input" && <p className="muted">{EMPTY_INPUT_MESSAGE}</p>}
-      {state.status === "searching" && (
-        <LoadingState label="Finding recipes" className="cook-loading">
-          {[0, 1, 2].map((i) => (
-            <div className="cook-match cook-match--skeleton" key={i}>
-              <Skeleton width="60%" height="1.25rem" />
-              <Skeleton width="45%" />
-            </div>
-          ))}
-        </LoadingState>
-      )}
-      {state.status === "error" && (
-        <ErrorState message={ERROR_MESSAGE} detail={state.error} onRetry={onRetry} />
-      )}
-      {state.status === "done" && state.matches.length === 0 && (
-        <EmptyState message={NO_MATCHES_MESSAGE} detail={NO_MATCHES_DETAIL} />
-      )}
+      <div role="status" className="cook-status">
+        {state.status === "empty-input" && <p className="muted">{EMPTY_INPUT_MESSAGE}</p>}
+        {state.status === "searching" && (
+          <LoadingState label="Finding recipes" className="cook-loading">
+            {[0, 1, 2].map((i) => (
+              <div className="cook-match cook-match--skeleton" key={i}>
+                <Skeleton width="60%" height="1.25rem" />
+                <Skeleton width="45%" />
+              </div>
+            ))}
+          </LoadingState>
+        )}
+        {state.status === "error" && (
+          <ErrorState message={ERROR_MESSAGE} detail={state.error} onRetry={onRetry} />
+        )}
+        {state.status === "done" && state.matches.length === 0 && (
+          <EmptyState message={NO_MATCHES_MESSAGE} detail={NO_MATCHES_DETAIL} />
+        )}
+      </div>
       {state.status === "done" && state.matches.length > 0 && (
         <ul className="cook-results">
           {state.matches.map((match) => (
