@@ -28,6 +28,21 @@
   max-width: var(--page-max);
   margin-inline: auto;
   padding: var(--space-7) var(--page-gutter) var(--space-8);
+  /* Fill mode "backwards", never "forwards"/"both": a filled opacity animation would keep a
+     stacking context on <main> and could put the cook mode overlay under the phone top bar. */
+  animation: page-fade-in var(--motion-duration-base) var(--motion-ease) backwards;
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content {
+    animation: none;
+  }
 }
 
 /* Focused only by script after navigation, so it needs no ring. */
