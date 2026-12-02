@@ -43,7 +43,10 @@ export function RecipeCardsSkeleton({ label = "Loading recipes" }: { label?: str
  */
 export function RecipeCards({ recipes }: { recipes: RecipeSummary[] }) {
   // The first cards fade in on the first load only, never when the filter or the search changes.
-  const [enter] = useState(() => !entranceShown);
+  // Only the cards shown on the very first render take part, so cards that arrive later never fade in.
+  const [entering] = useState<ReadonlyMap<string, number> | null>(() =>
+    entranceShown ? null : new Map(recipes.slice(0, ENTRANCE_CARDS).map((r, i) => [r.id, i])),
+  );
   useEffect(() => {
     entranceShown = true;
   }, []);
@@ -80,8 +83,8 @@ export function RecipeCards({ recipes }: { recipes: RecipeSummary[] }) {
       className={`recipe-cards${recipes.length >= 4 ? " recipe-cards--feature" : ""}`}
       onClick={onClick}
     >
-      {recipes.map((r, index) => (
-        <RecipeCardItem key={r.id} recipe={r} enterIndex={enter && index < ENTRANCE_CARDS ? index : null} />
+      {recipes.map((r) => (
+        <RecipeCardItem key={r.id} recipe={r} enterIndex={entering?.get(r.id) ?? null} />
       ))}
     </ul>
   );
