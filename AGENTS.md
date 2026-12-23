@@ -88,3 +88,8 @@ How skills are managed here, and why: https://github.com/dfinity/icp-cli-templat
 <!-- ic-skills:managed:end -->
 
 Read docs/design.md before a frontend change.
+
+## Validation
+
+Run `npm ci` in `frontend/`, then run `scripts/check.sh` before each push. It runs all the checks of `ci`.
+It needs `icp`, `ic-wasm` and `mops` on the PATH. `.github/actions/setup-tools/action.yml` has the versions.
