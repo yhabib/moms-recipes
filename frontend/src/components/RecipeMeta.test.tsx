@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../backend", () => ({ backend: {}, agent: {}, rootKey: undefined }));
 
+import { Difficulty } from "../backend/api/backend";
 import { RecipeMeta, timeSummary } from "./RecipeMeta";
 
 describe("timeSummary", () => {
@@ -30,7 +31,7 @@ describe("RecipeMeta", () => {
       <RecipeMeta
         prepMinutes={10n}
         cookMinutes={40n}
-        difficulty="easy"
+        difficulty={Difficulty.easy}
         tags={["soup"]}
       />,
     );
@@ -45,14 +46,14 @@ describe("RecipeMeta", () => {
   });
 
   it("leaves out missing items", () => {
-    const html = renderToStaticMarkup(<RecipeMeta difficulty="hard" tags={[]} />);
+    const html = renderToStaticMarkup(<RecipeMeta difficulty={Difficulty.hard} tags={[]} />);
     expect(html).toContain(">Difficulty</dt>");
     expect(html).not.toContain(">Time</dt>");
     expect(html).not.toContain(">Tags</dt>");
   });
 
   it("has no servings item and uses the overline for labels", () => {
-    const html = renderToStaticMarkup(<RecipeMeta difficulty="easy" tags={[]} />);
+    const html = renderToStaticMarkup(<RecipeMeta difficulty={Difficulty.easy} tags={[]} />);
     expect(html).not.toContain("Servings");
     expect(html).toContain('class="overline recipe-meta-row-label"');
   });
