@@ -1,4 +1,5 @@
 # Deploys both canisters to mainnet on each push to `main`: first the backend, then the frontend.
+# If the backend did not change, the deploy skips it.
 # The `ICP_CI_PEM` secret holds the PEM key of an identity that controls both canisters.
 name: Deploy
 
@@ -25,22 +26,12 @@ jobs:
     environment:
       name: production
       url: https://xr3gt-2yaaa-aaack-aabsq-cai.icp.net
-    env:
-      ICP_CLI_VERSION: 1.8.0
-      IC_WASM_VERSION: 0.11.1
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install icp-cli, ic-wasm and mops
-        run: npm install --global --no-audit --no-fund "@icp-sdk/icp-cli@$ICP_CLI_VERSION" "@icp-sdk/ic-wasm@$IC_WASM_VERSION" ic-mops
+      - uses: ./.github/actions/setup-tools
 
       - name: Import the CI identity
         env:
@@ -53,9 +44,15 @@ jobs:
           rm ci.pem
 
       # Stop, snapshot, upgrade, then start and check. If a step fails, restore the snapshot.
+      # Skip all of it if the backend already runs the code of this commit.
       - name: Upgrade the backend
-        run: scripts/upgrade-backend.sh ic ci
+        run: |
+          if scripts/backend-is-current.sh ic ci; then
+            echo "Skipping the backend upgrade"
+          else
+            scripts/upgrade-backend.sh ic ci
+          fi
 
-      # Runs only if the backend upgrade succeeds.
+      # Runs only if the backend upgrade succeeds or is not needed.
       - name: Deploy the frontend
         run: icp deploy frontend -e ic --identity ci

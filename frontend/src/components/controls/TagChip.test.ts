@@ -12,7 +12,7 @@ describe("TagChip", () => {
   });
 
   it("renders a toggle button with onClick", () => {
-    const html = renderToStaticMarkup(createElement(TagChip, { onClick: () => {} }, "soup"));
+    const html = renderToStaticMarkup(createElement(TagChip, { onClick: () => {}, children: "soup" }));
     expect(html).toContain("<button");
     expect(html).toContain('type="button"');
     expect(html).toContain('aria-pressed="false"');
@@ -20,21 +20,21 @@ describe("TagChip", () => {
 
   it("reflects pressed", () => {
     const html = renderToStaticMarkup(
-      createElement(TagChip, { onClick: () => {}, pressed: true }, "soup"),
+      createElement(TagChip, { onClick: () => {}, pressed: true, children: "soup" }),
     );
     expect(html).toContain('aria-pressed="true"');
   });
 
   it("applies size and className", () => {
     const html = renderToStaticMarkup(
-      createElement(TagChip, { size: "small", className: "mt" }, "soup"),
+      createElement(TagChip, { size: "small", className: "mt", children: "soup" }),
     );
     expect(html).toContain('class="ui-chip ui-chip--small ui-chip--static mt"');
   });
 
   it("passes disabled to the button", () => {
     const html = renderToStaticMarkup(
-      createElement(TagChip, { onClick: () => {}, disabled: true }, "soup"),
+      createElement(TagChip, { onClick: () => {}, disabled: true, children: "soup" }),
     );
     expect(html).toContain("disabled");
   });

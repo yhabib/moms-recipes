@@ -42,7 +42,6 @@ export function RecipeLoadError({ error, onRetry }: { error: string; onRetry: ()
 export function NotFound({ message }: { message: string }) {
   return (
     <EmptyState
-      illustration="notFound"
       message={message}
       action={<a href={hrefFor({ name: "home" })}>Back to all recipes</a>}
     />

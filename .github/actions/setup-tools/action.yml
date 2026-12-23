@@ -1,0 +1,42 @@
+# Installs Node, icp-cli, ic-wasm and mops, with a cache.
+# `ci.yml` and `deploy.yml` use this action, so both run the same tool versions.
+# A run on `main` cannot read a cache that a PR saved.
+name: Set up the tools
+description: Install Node, icp-cli, ic-wasm and mops
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 24
+        cache: npm
+        cache-dependency-path: frontend/package-lock.json
+
+    # The key holds the hash of this file, so a new version gives a new cache.
+    - name: Restore icp-cli, ic-wasm and mops
+      id: tools
+      uses: actions/cache@v5
+      with:
+        path: ~/icp-tools
+        key: icp-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/actions/setup-tools/action.yml') }}
+
+    - name: Install icp-cli, ic-wasm and mops
+      if: steps.tools.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        ICP_CLI_VERSION: 1.8.0
+        IC_WASM_VERSION: 0.11.1
+        MOPS_VERSION: 3.8.0
+      run: npm install --global --prefix ~/icp-tools --no-audit --no-fund "@icp-sdk/icp-cli@$ICP_CLI_VERSION" "@icp-sdk/ic-wasm@$IC_WASM_VERSION" "ic-mops@$MOPS_VERSION"
+
+    - name: Add the tools to the PATH
+      shell: bash
+      run: echo "$HOME/icp-tools/bin" >> "$GITHUB_PATH"
+
+    # The Motoko compiler and packages. `mops.toml` and `mops.lock` pin them.
+    - name: Restore the mops cache
+      uses: actions/cache@v5
+      with:
+        path: ~/.cache/mops
+        key: mops-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('backend/mops.toml', 'backend/mops.lock') }}
