@@ -10,7 +10,8 @@ recipe:
     build:
       # Install the dependencies
       # Eventually you might want to use `npm ci` to lock your dependencies
-      - npm install
+      # The audit request can take more than 30 seconds in CI. Run `npm audit` by hand.
+      - npm install --no-audit --no-fund
       - npm run build
     dir: dist
     # Publishes the ICP MCP discovery manifest at /.well-known/ic-architecture.
